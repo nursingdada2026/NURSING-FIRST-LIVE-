@@ -2744,7 +2744,7 @@
         return qs;
       }
 
-      var DEFAULT_ADMIN_PASS = 'a1$afd758b9c7d15e9f$h2:e07c520fe7c766e19e8312911b827e69eea320bd3570e7b712beb2d73fd0ce69';
+      var DEFAULT_ADMIN_PASS = '';
       var DEFAULT_TG_TOKEN = '';
       var DEFAULT_TG_CHAT = '';
       var SUPABASE_URL = 'https://zsicnozosylekooinzom.supabase.co';
@@ -4386,6 +4386,8 @@
               : '<div class="instr-rule-item"><span>⏱️</span><span><b>Continuous Full Paper:</b> Attempt all <b>' + totalQ + ' Questions</b> in <b>' + durationMins + ' Minutes</b>; <b>Submit</b> button appears on the last question.</span></div>') +
             '<div class="instr-rule-item"><span>💡</span><span>Instant Net Score, Rank Analysis & <b>Clinical Rationales</b> unlock right after submit.</span></div>' +
           '</div>' +
+
+          (window.__nflInstrHtml ? window.__nflInstrHtml(title) : '') +
 
           '<label id="instrDeclLabel" class="decl-box instr-anim-4">' +
             '<input type="checkbox" id="instrAgreeCheck" style="width:17px;height:17px;margin-top:2px;accent-color:#16a34a;flex-shrink:0;" />' +
@@ -6331,6 +6333,7 @@
           }
           case 'drawer-important-links': {
             closeDrawer();
+            if (window.__nflLinksHtml && window.__nflLinksHtml()) { openModal('🔗 Important Links', window.__nflLinksHtml(), '<button type="button" data-action="close-modal" class="btn btn-navy">Close</button>'); break; }
             openModal('🔗 Important Nursing Exam Links',
               '<div class="stack-sm">' +
                 '<a href="https://www.aiimsexams.ac.in" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="justify-content:space-between;"><span>🏥 AIIMS Exams Official (NORCET)</span><span>↗</span></a>' +
@@ -6684,6 +6687,7 @@
           }
           case 'drawer-terms-privacy': {
             closeDrawer();
+            if (window.__nflTermsHtml && window.__nflTermsHtml()) { openModal('🔗 Terms & Privacy', window.__nflTermsHtml(), '<button type="button" data-action="close-modal" class="btn btn-navy">Close</button>'); break; }
             var ppHtml =
               '<div class="card stack-sm" style="padding:15px;font-size:13px;line-height:1.6;">' +
                 '<div class="row-between">' +
@@ -9231,7 +9235,7 @@
         var done = false;
         function fin() { if (!done) { done = true; go(); } }
         var isStu = (APP_ROLE === 'student');
-        var OWN = ['examPortals', 'tests', 'liveClasses', 'liveNotes', 'socials', 'brand', 'slides', 'alerts', 'subjects', 'books', 'notifications', 'careEmail', 'emailjsConfig', 'howToUse', 'customTabs', 'featureFlags', 'screenshotRules', 'apkUrl'];
+        var OWN = ['examPortals', 'tests', 'liveClasses', 'liveNotes', 'socials', 'brand', 'slides', 'alerts', 'subjects', 'books', 'notifications', 'careEmail', 'emailjsConfig', 'howToUse', 'customTabs', 'featureFlags', 'screenshotRules', 'apkUrl', 'siteContent', 'testTypeInstructions'];
         var cols = ['posts', 'deletedPostIds', 'students', 'ratings'].concat(isStu ? OWN : []);
         var sel = cols.map(function (k) { return k + ':payload->' + k; }).join(',');
         try {
@@ -9295,6 +9299,8 @@
           },
           howToUse: STATE.howToUse,
           customTabs: STATE.customTabs,
+          siteContent: STATE.siteContent || {},
+          testTypeInstructions: STATE.testTypeInstructions || {},
           featureFlags: STATE.featureFlags,
           screenshotRules: STATE.screenshotRules,
           apkUrl: STATE.apkUrl
@@ -9316,7 +9322,7 @@
                 if (manual) toast('All updates pushed to Supabase Cloud!', 'success');
                 return;
               }
-              if (allowFallback && keyToUse !== SUPABASE_PUB_KEY) {
+              if (allowFallback && SUPABASE_PUB_KEY && keyToUse !== SUPABASE_PUB_KEY) {
                 attemptPush(SUPABASE_PUB_KEY, false);
                 return;
               }
@@ -9414,7 +9420,7 @@
             headers: buildSupaHeaders(keyToUse, {})
           })
             .then(function (r) {
-              if (!r.ok && allowFallback && keyToUse !== SUPABASE_PUB_KEY) {
+              if (!r.ok && allowFallback && SUPABASE_PUB_KEY && keyToUse !== SUPABASE_PUB_KEY) {
                 attemptPull(SUPABASE_PUB_KEY, false);
                 return null;
               }
@@ -9439,7 +9445,7 @@
               if (Array.isArray(p.examPortals) && p.examPortals.length) { STATE.examPortals = p.examPortals; safeJsonSet(K.EXAMS, p.examPortals); }
               if (Array.isArray(p.tests)) {
                 var localPdfs = STATE.tests.filter(function (t) { return t.isPdfPaper; });
-                STATE.tests = p.tests.concat(localPdfs);
+                STATE.tests = p.tests.filter(function (t) { return !isNflAutoSampleTest(t); }).concat(localPdfs);
                 var wasRepaired = autoRepairCorruptedTests(STATE.tests);
                 safeJsonSet(K.TESTS, STATE.tests);
                 if (wasRepaired) pushCloudState(false);
@@ -9454,6 +9460,8 @@
               if (Array.isArray(p.subjects) && p.subjects.length) { STATE.subjects = p.subjects; safeJsonSet(K.QBANK, p.subjects); }
               if (Array.isArray(p.books) && p.books.length) { STATE.books = p.books; safeJsonSet(K.BOOKS, p.books); }
               if (Array.isArray(p.customTabs)) { STATE.customTabs = p.customTabs; safeJsonSet('nfl_v9_custom_tabs', p.customTabs); }
+              if (p.testTypeInstructions && typeof p.testTypeInstructions === 'object') { STATE.testTypeInstructions = Object.assign({}, STATE.testTypeInstructions || {}, p.testTypeInstructions); safeJsonSet('nfl_v9_test_type_instr', STATE.testTypeInstructions); }
+              if (p.siteContent && typeof p.siteContent === 'object') { STATE.siteContent = p.siteContent; safeJsonSet('nfl_v15_site', p.siteContent); if (window.__nflApplySite) window.__nflApplySite(); }
               if (p.featureFlags && typeof p.featureFlags === 'object') {
                 STATE.featureFlags = p.featureFlags;
                 if (safeGet('nfl_v9_qbank_restored_fix', '') !== '1' && STATE.featureFlags.qbank === false) {
@@ -9660,6 +9668,11 @@
           { key: 'community', label: '💬 Student Community Tab' },
           { key: 'buy', label: '🛒 Book Store (Buy) Tab' },
           { key: 'homeSlider', label: '🖼️ Home Banner Slider' },
+          { key: 'homeSocials', label: '📣 Home Social Links Bar' },
+          { key: 'homeNotes', label: '📚 Home Quick Revision Notes' },
+          { key: 'homeNews', label: '📰 Home Latest News' },
+          { key: 'qotd', label: '❓ Question of the Day' },
+          { key: 'tests', label: '📝 Tests Tab' },
         ];
         var tBox = document.getElementById('admFeatureTogglesList');
         if (tBox) {
@@ -11406,7 +11419,7 @@ try { (function nflV10() {
     el.innerHTML = '<div class="v10lv"><div><span class="v10dot"></span><b>LIVE NOW</b></div><div class="v10lt">' + esc(t.title) + '</div><div class="v10lm">' + (t.duration || 0) + ' mins • ' + n + ' questions</div><button type="button" class="btn btn-sm v10go" data-action="open-published-test" data-val="' + i + '">Attempt Paper →</button></div>';
   }
   function renderQ() {
-    var el = $('v10Q'); if (!el) return; var d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), q = QS[doy % QS.length], key = 'nfl_qotd_' + dkey(), ans = -1; try { var o = JSON.parse(localStorage.getItem(key) || 'null'); if (o) ans = o.i; } catch (e) { console.warn('[NFL]', e); }
+    var el = $('v10Q'); if (!el) return; var d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), q = (window.__nflQsOverride && window.__nflQsOverride.length ? window.__nflQsOverride : QS)[doy % (window.__nflQsOverride && window.__nflQsOverride.length ? window.__nflQsOverride : QS).length], key = 'nfl_qotd_' + dkey(), ans = -1; try { var o = JSON.parse(localStorage.getItem(key) || 'null'); if (o) ans = o.i; } catch (e) { console.warn('[NFL]', e); }
     el.innerHTML = '<div class="row-between"><div class="v10h">🧠 Question of the Day</div><span class="badge badge-emerald">NEW EVERY DAY</span></div><div class="v10q">' + esc(q.q) + '</div>' + q.o.map(function (o, i) { var cls = ans < 0 ? '' : (i === q.a ? ' ok' : (i === ans ? ' bad' : ' dim')); return '<button type="button" class="v10o' + cls + '" data-v10o="' + i + '"' + (ans >= 0 ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>'; }).join('') + (ans >= 0 ? '<div class="v10r"><b>' + (ans === q.a ? '✅ Correct!' : '❌ Not quite. Correct answer: ' + String.fromCharCode(65 + q.a)) + '</b><br>' + esc(q.r) + '</div><div class="v5m" style="margin-top:6px">Come back tomorrow for a new question.</div>' : '');
     if (!el.__w) { el.__w = 1; el.addEventListener('click', function (e) { var b = e.target.closest('[data-v10o]'); if (!b || b.disabled) return; try { localStorage.setItem(key, JSON.stringify({ i: Number(b.getAttribute('data-v10o')) })); } catch (e2) { console.warn('[NFL]', e2); } renderQ(); }); }
   }
@@ -12443,139 +12456,36 @@ try { (function nflV14AnalyticsAndImageMcqs() {
     }
   ];
 
-  // Auto-populate Image-Based Clinical Test Series across ALL 5 Test Options (Live, Daily, Mini, PYQ, Subject)
-  var AUTO_SERIES_LIST = [
-    {
-      id: 'nfl_auto_img_test_2026',
-      title: '🖼️ Auto-Generated Image-Based Clinical MCQs (NORCET Special)',
-      category: 'NORCET',
-      subjectName: 'Medical Surgical Nursing',
-      testMode: 'Live',
-      duration: 10,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: AUTO_IMAGE_QUESTIONS
-    },
-    {
-      id: 'nfl_auto_img_daily_2026',
-      title: '🖼️ Daily Image-Based Clinical Challenge (ECG, Burns & BMW)',
-      category: 'NORCET',
-      subjectName: 'Medical Surgical Nursing',
-      testMode: 'Daily',
-      duration: 10,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: AUTO_IMAGE_QUESTIONS
-    },
-    {
-      id: 'nfl_auto_img_mini_2026',
-      title: '🖼️ Mini Image-Based Rapid Drill (Cardiology, OBG & Cold Chain)',
-      category: 'NORCET',
-      subjectName: 'Medical Surgical Nursing',
-      testMode: 'Mini',
-      duration: 6,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: AUTO_IMAGE_QUESTIONS.slice(0, 5)
-    },
-    {
-      id: 'nfl_auto_img_pyq_norcet_2026',
-      title: '🖼️ AIIMS NORCET Image-Based PYQ Series (Set 01)',
-      category: 'NORCET',
-      subjectName: 'Medical Surgical Nursing',
-      testMode: 'PYQ',
-      duration: 10,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: AUTO_IMAGE_QUESTIONS
-    },
-    {
-      id: 'nfl_auto_img_pyq_rrb_2026',
-      title: '🖼️ RRB Nursing Supdt. Image-Based PYQ Series (Set 01)',
-      category: 'RRB NURSING SUPERINTENDENT EXAM',
-      subjectName: 'Medical Surgical Nursing',
-      testMode: 'PYQ',
-      duration: 10,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: AUTO_IMAGE_QUESTIONS
-    },
-    {
-      id: 'nfl_auto_img_subj_msn_2026',
-      title: '🖼️ Medical-Surgical Image-Based Series (ECG & Rule of Nines)',
-      category: 'NORCET',
-      subjectName: 'Medical Surgical Nursing',
-      testMode: 'Subject',
-      duration: 8,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: [AUTO_IMAGE_QUESTIONS[0], AUTO_IMAGE_QUESTIONS[1], AUTO_IMAGE_QUESTIONS[2]]
-    },
-    {
-      id: 'nfl_auto_img_subj_obg_2026',
-      title: '🖼️ OBG & Midwifery Image-Based Series (CTG & Fetal Monitoring)',
-      category: 'NORCET',
-      subjectName: 'Obstetrics & Gynecology',
-      testMode: 'Subject',
-      duration: 6,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: [AUTO_IMAGE_QUESTIONS[4], AUTO_IMAGE_QUESTIONS[5]]
-    },
-    {
-      id: 'nfl_auto_img_subj_chn_2026',
-      title: '🖼️ Community Health Image-Based Series (BMW Bins & ILR Cold Chain)',
-      category: 'CHO EXAMS',
-      subjectName: 'Community Health Nursing',
-      testMode: 'Subject',
-      duration: 6,
-      posMark: 1,
-      negMark: 0.33,
-      status: 'Live',
-      resultAnnounced: true,
-      qs: [AUTO_IMAGE_QUESTIONS[3], AUTO_IMAGE_QUESTIONS[5]]
-    }
+  // Auto-generated sample tests disabled: purge any built-in/auto-seeded repeat tests
+  var AUTO_TEST_RX = [
+    /Auto-Generated Image-Based Clinical MCQs/i,
+    /Daily Image-Based Clinical Challenge/i,
+    /Mini Image-Based Rapid Drill/i,
+    /Image-Based PYQ Series \(Set 01\)/i,
+    /Medical-Surgical Image-Based Series \(ECG/i,
+    /OBG & Midwifery Image-Based Series \(CTG/i,
+    /Community Health Image-Based Series \(BMW/i
   ];
+
+  function isNflAutoSampleTest(t) {
+    if (!t) return false;
+    var id = String(t.id || '');
+    if (id.indexOf('nfl_auto_img_') === 0) return true;
+    if (t.builtin === true || t.isAuto === true || t.autoGenerated === true) return true;
+    var title = String(t.title || t.name || '');
+    for (var r = 0; r < AUTO_TEST_RX.length; r++) {
+      if (AUTO_TEST_RX[r].test(title)) return true;
+    }
+    return false;
+  }
 
   function ensureAutoImageTests() {
     if (!Array.isArray(STATE.tests)) STATE.tests = [];
-    var changed = false;
-
-    // Upgrade any previously saved auto-image tests to resultAnnounced: true
-    for (var i = 0; i < STATE.tests.length; i++) {
-      if (STATE.tests[i] && String(STATE.tests[i].id || '').indexOf('nfl_auto_img_') === 0) {
-        if (!STATE.tests[i].resultAnnounced) {
-          STATE.tests[i].resultAnnounced = true;
-          changed = true;
-        }
-      }
+    var beforeLen = STATE.tests.length;
+    STATE.tests = STATE.tests.filter(function (t) { return !isNflAutoSampleTest(t); });
+    if (STATE.tests.length !== beforeLen) {
+      safeJsonSet(K.TESTS, STATE.tests);
     }
-
-    // Add missing auto-image test series across all 5 modes (Live, Daily, Mini, PYQ, Subject)
-    for (var j = AUTO_SERIES_LIST.length - 1; j >= 0; j--) {
-      var tpl = AUTO_SERIES_LIST[j];
-      var exists = STATE.tests.some(function (t) { return t && t.id === tpl.id; });
-      if (!exists) {
-        STATE.tests.unshift(JSON.parse(JSON.stringify(tpl)));
-        changed = true;
-      }
-    }
-
-    if (changed) safeJsonSet(K.TESTS, STATE.tests);
   }
 
   // Track Marked Questions & Auto-Render Clinical Diagram inside Active CBT Question Screen
@@ -12819,6 +12729,167 @@ try { (function nflV14AnalyticsAndImageMcqs() {
   };
 })(); } catch (e) { console.warn('[NFL v14]', e); }
 
+
+/* ===== NFL v15: admin-controlled content (instructions, links, terms, QOTD, extra toggles) ===== */
+try { (function nflV15() {
+  function $(i) { return document.getElementById(i); }
+  function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function jget(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (x) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) { console.warn('[NFL]', x); } }
+  var ADMIN = (typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin');
+  var DEF_INSTR = {
+    Mini: 'Rapid Mini Drill: Read each clinical question carefully and manage time per question.\nNegative marking applies as displayed above.\nSubmit the test on the last question to view instant score & clinical rationales.',
+    Subject: 'Subject-Wise Practice Test: Focuses on core subject concepts & clinical application.\nEach question carries positive & negative marks as shown above.\nReview detailed explanations after submitting the paper.',
+    Daily: 'Daily Clinical Challenge: Attempt all questions within the allotted time.\nMarked questions can be revisited from the top question strip before final submission.',
+    PYQ: 'Previous Year Question (PYQ) Paper: Based on official nursing officer exam pattern.\nAttempt all questions carefully; net score & rank analysis unlock immediately after submit.',
+    Live: 'All-India Live Test: Attempt within the live window.\nDo not refresh or close the exam screen during the live test; results are announced as scheduled.'
+  };
+  if (!STATE.siteContent || typeof STATE.siteContent !== 'object') STATE.siteContent = jget('nfl_v15_site', {});
+  if (!STATE.testTypeInstructions || typeof STATE.testTypeInstructions !== 'object') STATE.testTypeInstructions = jget('nfl_v9_test_type_instr', {});
+
+  function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+  window.__nflApplySite = function () {
+    var sc = STATE.siteContent || {};
+    window.__nflQsOverride = Array.isArray(sc.qotd) ? sc.qotd.filter(function (q) { return q && q.q && Array.isArray(q.o) && q.o.length >= 2 && q.a >= 0 && q.a < q.o.length; }) : [];
+  };
+  window.__nflApplySite();
+
+  window.__nflLinksHtml = function () {
+    var L = ((STATE.siteContent || {}).links || []).filter(function (x) { return x && x.t && safeUrl(x.u); });
+    if (!L.length) return '';
+    return '<div class="stack-sm">' + L.map(function (x) {
+      return '<a href="' + e(safeUrl(x.u)) + '" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="justify-content:space-between;"><span>' + e(x.t) + '</span><span>↗</span></a>';
+    }).join('') + '</div>';
+  };
+  window.__nflTermsHtml = function () {
+    var t = String((STATE.siteContent || {}).terms || '').trim();
+    if (!t) return '';
+    return '<div class="card" style="padding:14px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;">' + e(t) + '</div>';
+  };
+  window.__nflInstrHtml = function (title) {
+    try {
+      var t = (STATE.tests || []).filter(function (x) { return x && x.title === title; })[0];
+      if (!t) return '';
+      var map = Object.assign({}, DEF_INSTR, STATE.testTypeInstructions || {});
+      var lines = String(map[t.testMode] || '').split(/\r?\n/).concat(String(t.instructions || '').split(/\r?\n/))
+        .map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!lines.length) return '';
+      return '<div class="instr-anim-3 stack-sm" style="padding:10px 11px;border-radius:11px;background:var(--soft);border:1px solid var(--border);">' +
+        '<div style="font-size:11.5px;font-weight:900;color:var(--navy);">📝 TEST INSTRUCTIONS</div>' +
+        lines.map(function (l) { return '<div class="instr-rule-item"><span>▪️</span><span>' + e(l) + '</span></div>'; }).join('') + '</div>';
+    } catch (x) { return ''; }
+  };
+
+  /* extra ON/OFF switches, applied on top of the existing flag handler */
+  var FLAG_MAP = { homeSocials: 'homeSocialBarCard', homeNotes: 'homeLiveNotesSection', homeNews: 'homePentPane-news', tests: 'nav-tests' };
+  function applyExtra() {
+    var ff = STATE.featureFlags || {};
+    Object.keys(FLAG_MAP).forEach(function (k) {
+      var el = $(FLAG_MAP[k]); if (!el) return;
+      if (ff[k] === false) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display');
+    });
+    var q = $('v10Q'); if (q) { if (ff.qotd === false) q.style.setProperty('display', 'none', 'important'); else q.style.removeProperty('display'); }
+  }
+  var _af = applyFeatureFlagsAndCustomTabs;
+  applyFeatureFlagsAndCustomTabs = function () { var r = _af.apply(this, arguments); try { applyExtra(); } catch (x) { console.warn('[NFL]', x); } return r; };
+  setTimeout(applyExtra, 800); setTimeout(applyExtra, 2500);
+
+  /* admin editor card */
+  if (!ADMIN) return;
+  function toText() {
+    var sc = STATE.siteContent || {};
+    return {
+      links: (sc.links || []).map(function (x) { return x.t + ' | ' + x.u; }).join('\n'),
+      terms: sc.terms || '',
+      qotd: (sc.qotd || []).map(function (q) { return [q.q].concat(q.o).concat([String(q.a + 1), q.r || '']).join(' | '); }).join('\n')
+    };
+  }
+  function inject() {
+    var host = $('admFeatureTogglesList'); if (!host || $('v15Site')) return;
+    var card = host.closest('.card'); if (!card) return;
+    var tx = toText();
+    card.insertAdjacentHTML('beforebegin',
+      '<div id="v15Site" class="card stack-sm">' +
+      '<strong style="font-size:14.5px;">🧩 Student App Content (live)</strong>' +
+      '<div style="font-size:11.5px;color:var(--muted);">Blank chhodoge to app ka built-in default dikhega.</div>' +
+      '<label style="font-size:12px;font-weight:800;">🔗 Important Links (ek line = Title | https://link)</label>' +
+      '<textarea id="v15Links" class="textarea" rows="5" placeholder="AIIMS Exams | https://www.aiimsexams.ac.in"></textarea>' +
+      '<label style="font-size:12px;font-weight:800;">📜 Terms &amp; Privacy (plain text)</label>' +
+      '<textarea id="v15Terms" class="textarea" rows="6" placeholder="Apni Terms &amp; Privacy yahan likho..."></textarea>' +
+      '<label style="font-size:12px;font-weight:800;">❓ Question of the Day (ek line = Question | A | B | C | D | sahi option 1-4 | explanation)</label>' +
+      '<textarea id="v15Qotd" class="textarea" rows="6" placeholder="Antidote of heparin? | Vitamin K | Protamine sulfate | Naloxone | Atropine | 2 | Protamine binds heparin."></textarea>' +
+      '<div class="row-between" style="gap:8px;"><button type="button" id="v15Save" class="btn btn-emerald">💾 Save &amp; Push Live</button><button type="button" id="v15Reset" class="btn btn-soft">↺ Default par wapas</button></div>' +
+      '</div>');
+    $('v15Links').value = tx.links; $('v15Terms').value = tx.terms; $('v15Qotd').value = tx.qotd;
+    $('v15Save').addEventListener('click', function () {
+      var links = [], bad = 0;
+      $('v15Links').value.split(/\r?\n/).forEach(function (ln) {
+        if (!ln.trim()) return; var i = ln.lastIndexOf('|'); var t = i > 0 ? ln.slice(0, i).trim() : '', u = i > 0 ? ln.slice(i + 1).trim() : '';
+        if (t && safeUrl(u)) links.push({ t: t, u: u }); else bad++;
+      });
+      var qotd = [];
+      $('v15Qotd').value.split(/\r?\n/).forEach(function (ln) {
+        if (!ln.trim()) return; var p = ln.split('|').map(function (x) { return x.trim(); });
+        var a = parseInt(p[5], 10) - 1;
+        if (p.length >= 6 && p[0] && p[1] && p[2] && p[3] && p[4] && a >= 0 && a <= 3) qotd.push({ q: p[0], o: [p[1], p[2], p[3], p[4]], a: a, r: p.slice(6).join(' | ') }); else bad++;
+      });
+      STATE.siteContent = { links: links, terms: $('v15Terms').value.trim(), qotd: qotd };
+      jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
+      try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+      toast('Saved: ' + links.length + ' links, ' + qotd.length + ' QOTD' + (bad ? ' (' + bad + ' galat line skip hui)' : '') + '.', bad ? 'info' : 'success');
+    });
+    $('v15Reset').addEventListener('click', function () {
+      STATE.siteContent = {}; jset('nfl_v15_site', {}); window.__nflApplySite();
+      $('v15Links').value = ''; $('v15Terms').value = ''; $('v15Qotd').value = '';
+      try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+      toast('Default content restore ho gaya.', 'success');
+    });
+  }
+  inject(); setTimeout(inject, 1200);
+  document.addEventListener('click', function () { setTimeout(inject, 80); });
+  try { var sc0 = (localStorage.getItem('nfl_v8_supa_url') || '') && (localStorage.getItem('nfl_v8_supa_key') || ''); if (!sc0) setTimeout(function () { toast('Pehle ☁️ Supabase panel mein Project URL aur anon key save karo.', 'info'); }, 2000); } catch (x) { }
+})(); } catch (err) { console.warn('[NFL v15]', err); }
+    })();
+  </script>
+  <script>
+    (function () {
+      var AUTO_PATTERNS = [
+        /Auto-Generated Image-Based Clinical MCQs/i,
+        /Daily Image-Based Clinical Challenge/i,
+        /Mini Image-Based Rapid Drill/i,
+        /Image-Based PYQ Series \(Set 01\)/i,
+        /Medical-Surgical Image-Based Series \(ECG/i,
+        /OBG & Midwifery Image-Based Series \(CTG/i,
+        /Community Health Image-Based Series \(BMW/i
+      ];
+      function isAuto(t) {
+        if (!t) return false;
+        if (String(t.id || '').indexOf('nfl_auto_img_') === 0) return true;
+        if (t.builtin === true || t.isAuto === true || t.autoGenerated === true) return true;
+        var title = String(t.title || t.name || '');
+        return AUTO_PATTERNS.some(function (rx) { return rx.test(title); });
+      }
+      var origSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k === 'nfl_v7_tests' && typeof v === 'string') {
+          try {
+            var arr = JSON.parse(v);
+            if (Array.isArray(arr)) {
+              v = JSON.stringify(arr.filter(function (t) { return !isAuto(t); }));
+            }
+          } catch (e) {}
+        }
+        return origSet.call(this, k, v);
+      };
+      try {
+        var raw = localStorage.getItem('nfl_v7_tests');
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            origSet.call(localStorage, 'nfl_v7_tests', JSON.stringify(arr.filter(function (t) { return !isAuto(t); })));
+          }
+        }
+      } catch (e) {}
     })();
   </script>
 </body>

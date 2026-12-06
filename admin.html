@@ -63,21 +63,7 @@
       user-select: none !important;
       -webkit-touch-callout: none !important;
     }
-    @media print {
-      body.student-test-protected * {
-        display: none !important;
-        visibility: hidden !important;
-      }
-      body.student-test-protected::after {
-        content: "🔒 Printing & Screenshots are strictly blocked for Students on Nursing First Live (NFL).";
-        display: block !important;
-        visibility: visible !important;
-        font-size: 20px;
-        font-weight: 900;
-        padding: 40px;
-        text-align: center;
-      }
-    }
+
 
     #screenshotShieldOverlay {
       position: fixed !important;
@@ -1830,19 +1816,7 @@
     </div>
   </div>
 
-  <!-- Student Test Paper Anti-Screenshot Shield -->
-  <div id="screenshotShieldOverlay" style="display:none;" role="alert">
-    <div style="font-size:48px;margin-bottom:10px;">🛡️</div>
-    <span class="badge" style="background:rgba(225,29,72,0.25);color:#fecdd3;margin-bottom:8px;">ANTI-PIRACY PROTECTION</span>
-    <h2 style="margin:0;font-size:20px;font-weight:900;">Screenshot &amp; Screen Recording Blocked</h2>
-    <p style="margin:8px 0 16px;font-size:13px;color:#cbd5e1;max-width:320px;line-height:1.5;">
-      Students are not permitted to capture screenshots or record test papers on <b>Nursing First Live (NFL)</b>. Only authorized Admin is permitted.
-    </p>
-    <button type="button" data-action="dismiss-screenshot-shield" class="btn btn-emerald">Resume Exam Safely →</button>
-  </div>
 
-  <!-- Dynamic Student Watermark During Protected Tests -->
-  <div id="testAntiPiracyWatermark" style="display:none;" aria-hidden="true"></div>
 
   <!-- Safe App Closed Screen -->
   <div id="appClosedScreen" class="hidden" style="position:fixed;inset:0;z-index:99990;background:#0b2545;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;">
@@ -2434,10 +2408,8 @@
           <div class="pill-tabs">
             <button type="button" id="admTab1" data-action="admin-sub-tab" data-val="1" class="pill-tab active">1. Exams & Tests</button>
             <button type="button" id="admTab2" data-action="admin-sub-tab" data-val="2" class="pill-tab">2. QBank & Slider</button>
-            <button type="button" id="admTab3" data-action="admin-sub-tab" data-val="3" class="pill-tab">3. Live Class & Notes</button>
-            <button type="button" id="admTab4" data-action="admin-sub-tab" data-val="4" class="pill-tab">4. Books &amp; Cloud</button>
-            <button type="button" id="admTab5" data-action="admin-sub-tab" data-val="5" class="pill-tab">5. App Builder &amp; Controls</button>
-            <button type="button" id="admTab6" class="pill-tab">6. Image MCQ &amp; Timer</button>
+            <button type="button" id="admTab4" data-action="admin-sub-tab" data-val="4" class="pill-tab">3. Books &amp; Cloud</button>
+            <button type="button" id="admTab5" data-action="admin-sub-tab" data-val="5" class="pill-tab">4. App Builder &amp; Controls</button>
           </div>
 
           <!-- Admin Sub-Tab 1: Unified Test & PYQ Publisher -->
@@ -2591,6 +2563,11 @@
                 <button type="button" data-action="add-inline-test-q" class="btn btn-sm btn-navy">➕ Add Question to Draft Paper</button>
               </div>
 
+              <div>
+                <label class="label">📋 CUSTOM TEST INSTRUCTIONS (OPTIONAL — SHOWN BEFORE START)</label>
+                <textarea id="pubTestInstructions" class="textarea" rows="3" placeholder="Write custom exam instructions for students (optional — e.g. Mini Test rules, time &amp; negative marking details)..."></textarea>
+              </div>
+
               <div id="pubTestFileStatus" style="font-size:12px;font-weight:700;color:var(--emerald-dark);">Ready: Upload a .PDF / .CSV / .JSON paper or add MCQs manually.</div>
               <button type="button" data-action="publish-test-now" class="btn btn-emerald">🚀 Publish Test / Paper Now</button>
             </div>
@@ -2598,6 +2575,29 @@
             <div class="card stack-sm">
               <strong style="font-size:13.5px;">📋 All Published Tests & PYQ Papers</strong>
               <div id="adminPublishedTestsList" class="stack-sm"></div>
+            </div>
+
+            <div class="card stack-sm" style="border-color:rgba(11,37,69,0.28);">
+              <div class="row-between">
+                <strong style="font-size:14px;">📝 Edit Default Instructions by Test Type</strong>
+                <span class="badge badge-navy">MINI • SUBJECT • DAILY • PYQ • LIVE</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);">Select any test category (such as <b>Mini Test</b> or <b>Subject Test</b>) to customize the instructions shown to students before starting:</div>
+              <div>
+                <label class="label">SELECT TEST TYPE *</label>
+                <select id="admInstrModeSelect" class="select">
+                  <option value="Mini">⚡ Mini Test</option>
+                  <option value="Subject">📚 Subject Test</option>
+                  <option value="Daily">🖥️ Daily Test</option>
+                  <option value="PYQ">📋 PYQ Test</option>
+                  <option value="Live">🔴 Live Test</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">INSTRUCTIONS FOR SELECTED TEST TYPE (EACH LINE = 1 RULE)</label>
+                <textarea id="admInstrModeTextarea" class="textarea" rows="4" placeholder="Write instructions for students before starting this test type..."></textarea>
+              </div>
+              <button type="button" data-action="save-type-instructions" class="btn btn-emerald">💾 Save Test Type Instructions &amp; Sync</button>
             </div>
 
             <div class="card stack-sm">
@@ -2710,29 +2710,7 @@
             <div id="admQbankExistingNotesList" class="stack-sm"></div>
           </div>
 
-          <!-- Admin Sub-Tab 3: Live Classes & Live Notes/PDFs -->
-          <div id="admPane3" class="hidden stack">
-            
-            <div class="card stack-sm">
-              <div class="row-between">
-                <strong style="font-size:14px;">📚 Live Notes & PDF Manager</strong>
-                <span class="badge badge-soft-navy">INSTANT NOTES</span>
-              </div>
-              <input type="text" id="admNoteTitle" class="input" placeholder="Note / PDF Title (e.g. High-Yield Antidotes Chart)" />
-              <div class="grid-2">
-                <input type="text" id="admNoteSubject" class="input" placeholder="Subject (e.g. Pharmacology, OBG, MSN)" />
-                <select id="admNoteType" class="select">
-                  <option value="None">🚫 None (Don't Add)</option>
-                  <option value="PDF">📄 PDF / Drive Link</option>
-                  <option value="Text">📝 Direct Text Note</option>
-                </select>
-              </div>
-              <input type="url" id="admNotePdfUrl" class="input" placeholder="PDF / Google Drive Link (if PDF Link selected)" />
-              <textarea id="admNoteContent" class="textarea" rows="3" placeholder="Or write complete text revision notes here..."></textarea>
-              <button type="button" data-action="add-live-note" class="btn btn-navy">➕ Publish Live Note / PDF</button>
-              <div id="admLiveNotesList" class="stack-sm"></div>
-            </div>
-          </div>
+
 
           <!-- Extra Slider & News Inside Sub-Tab 2 -->
           <div id="admPane2Extra" class="hidden stack">
@@ -2816,7 +2794,7 @@
                 <strong style="font-size:14px;">☁️ Supabase Live Cloud Sync (APK + Web)</strong>
                 <span id="supaStatusBadge" class="badge badge-gold">CONNECTED</span>
               </div>
-              <div id="supaStatusMsg" style="font-size:12px;color:var(--muted);">Project: <b>zsicnozosylekooinzom.supabase.co</b> • Changes auto-sync to all students.</div>
+              <div id="supaStatusMsg" style="font-size:12px;color:var(--muted);">Project: <b>YOUR-PROJECT.supabase.co</b> • Changes auto-sync to all students.</div>
               <div class="grid-2">
                 <button type="button" data-action="cloud-push-now" class="btn btn-sm btn-navy">⬆️ Push to Cloud Now</button>
                 <button type="button" data-action="cloud-pull-now" class="btn btn-sm btn-emerald">⬇️ Pull from Cloud</button>
@@ -2828,7 +2806,7 @@
               <div id="supaCfgBox" class="hidden stack-sm" style="padding:10px;border-radius:11px;background:var(--soft);border:1px solid var(--border);">
                 <div>
                   <label class="label">SUPABASE PROJECT URL</label>
-                  <input type="url" id="admSupaUrlInput" class="input" placeholder="https://zsicnozosylekooinzom.supabase.co" />
+                  <input type="url" id="admSupaUrlInput" class="input" placeholder="https://YOUR-PROJECT.supabase.co" />
                 </div>
                 <div>
                   <label class="label">SUPABASE ANON / PUBLISHABLE KEY</label>
@@ -2944,88 +2922,6 @@
                       </div>
 
           <!-- Admin Sub-Tab 5: Super-Admin App Builder & Controls -->
-          <!-- Admin Sub-Tab 6: Image MCQ, Result Timer, Queries (added) -->
-          <div id="admPane6" class="hidden stack">
-            <div class="card-gold stack-sm">
-              <div class="row-between"><span class="badge badge-navy">SECTION 1 • IMAGE-BASED CLINICAL MCQS</span><span class="badge badge-emerald">LIVE IN STUDENT APP</span></div>
-              <strong style="font-size:15px;">🖼️ Clinical Image MCQ &amp; Diagram Manager</strong>
-              <div style="font-size:12px;color:var(--muted);">Kisi bhi test mein ECG / CTG / Burn / BMW diagram ya apni image ke saath MCQ add karein. Add hote hi Student App (Index) par sync ho jata hai.</div>
-              <div class="grid-2">
-                <div><label class="label">TARGET TEST *</label><select id="st6Target" class="select"></select></div>
-                <div><label class="label">DIAGRAM PRESET</label>
-                  <select id="st6Preset" class="select">
-                    <option value="Custom Upload">🖼️ Custom Uploaded Image</option>
-                    <option value="ECG Rhythm">💓 ECG Rhythm Strip</option>
-                    <option value="CTG Fetal Strip">👶 CTG Fetal Heart Strip</option>
-                    <option value="Rule of Nines Burn">🔥 Rule of Nines (Burns)</option>
-                    <option value="BMW Color Coding">♻️ Biomedical Waste (BMW) Bins</option>
-                  </select></div>
-              </div>
-              <div><label class="label">UPLOAD IMAGE (only for Custom Upload)</label>
-                <input type="file" id="st6File" accept="image/*" class="input" />
-                <div id="st6PrevWrap" class="hidden" style="margin-top:8px;"><img id="st6Prev" alt="Preview" style="max-height:140px;border-radius:10px;border:1px solid var(--border);" /></div></div>
-              <div><label class="label">QUESTION TEXT *</label><textarea id="st6Q" class="textarea" rows="2" placeholder="e.g. Identify the rhythm shown in the ECG strip..."></textarea></div>
-              <div class="grid-2">
-                <input type="text" id="st6OptA" class="input" placeholder="Option A" /><input type="text" id="st6OptB" class="input" placeholder="Option B" />
-                <input type="text" id="st6OptC" class="input" placeholder="Option C" /><input type="text" id="st6OptD" class="input" placeholder="Option D" />
-              </div>
-              <div class="grid-2">
-                <div><label class="label">CORRECT OPTION</label><select id="st6Ans" class="select"><option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option></select></div>
-                <div><label class="label">CLINICAL RATIONALE</label><input type="text" id="st6Rat" class="input" placeholder="Short explanation..." /></div>
-              </div>
-              <button type="button" data-st6="add-mcq" class="btn btn-navy">➕ Add Image MCQ &amp; Sync</button>
-              <div class="stack-sm" style="padding:10px;border-radius:12px;background:var(--soft);border:1px solid var(--border);">
-                <strong style="font-size:12.5px;">Saved Image MCQs</strong><div id="st6McqList" class="stack-sm"></div></div>
-            </div>
-
-            <div class="card stack-sm" style="border-color:rgba(5,150,105,0.45);">
-              <div class="row-between"><span class="badge badge-emerald">SECTION 2 • RESULT &amp; TIMER</span><span class="badge badge-gold">INSTANT / 24-HR / SCHEDULED</span></div>
-              <strong style="font-size:15px;">⏱️ Live Test Result Visibility &amp; Timer</strong>
-              <div class="grid-2">
-                <div><label class="label">SELECT TEST</label><select id="st6TimerTest" class="select"></select></div>
-                <div><label class="label">RESULT RELEASE MODE</label>
-                  <select id="st6Mode" class="select">
-                    <option value="instant">⚡ Instant Answer Key on Submit</option>
-                    <option value="24h">⏳ Auto Release 24 Hours after Start</option>
-                    <option value="scheduled">📅 Specific Result Date &amp; Time</option>
-                  </select></div>
-              </div>
-              <div class="grid-2">
-                <div><label class="label">LIVE TEST START (OPTIONAL)</label><input type="datetime-local" id="st6Start" class="input" /></div>
-                <div id="st6ResWrap" class="hidden"><label class="label">RESULT DATE &amp; TIME</label><input type="datetime-local" id="st6Res" class="input" /></div>
-              </div>
-              <button type="button" data-st6="save-timer" class="btn btn-emerald">💾 Save Rule &amp; Sync</button>
-              <div class="stack-sm" style="padding:10px;border-radius:12px;background:var(--soft);border:1px solid var(--border);">
-                <strong style="font-size:12.5px;">Tests with Result Rules</strong><div id="st6Rules" class="stack-sm"></div></div>
-            </div>
-
-            <div class="card stack-sm" style="border-color:rgba(22,62,115,0.35);">
-              <div class="row-between"><span class="badge badge-navy">SECTION 3 • STUDENT ANALYSIS &amp; QUERIES</span><span id="st6OpenBadge" class="badge badge-gold">0 Open</span></div>
-              <strong style="font-size:15px;">📊 Student Test Doubts (Have a Query?)</strong>
-              <div class="grid-2">
-                <div style="padding:10px;border-radius:12px;background:var(--soft);border:1px solid var(--border);"><div style="font-size:11px;font-weight:800;color:var(--muted);">TEST ATTEMPTS (all students)</div><div id="st6Attempts" style="font-size:20px;font-weight:900;">0</div></div>
-                <div style="padding:10px;border-radius:12px;background:var(--soft);border:1px solid var(--border);"><div style="font-size:11px;font-weight:800;color:var(--muted);">QUERIES RECEIVED</div><div id="st6QCount" style="font-size:20px;font-weight:900;">0</div></div>
-              </div>
-              <div class="row" style="gap:8px;"><button type="button" data-st6="refresh" class="btn btn-sm btn-soft">↻ Pull Latest from Cloud</button></div>
-              <div id="st6Queries" class="stack-sm"></div>
-            </div>
-
-            <div class="card stack-sm">
-              <div class="row-between"><span class="badge badge-navy">SECTION 4 • SYNC BRIDGE</span><span class="badge badge-emerald">Admin ↔ Student App</span></div>
-              <div style="font-size:12px;color:var(--muted);">Ye Admin aur Student App (Index) ek hi Supabase <b>nfl_app_state</b> se jude hain. Yahan se kiya gaya har change Student App mein ~30 sec mein dikhta hai.</div>
-              <div class="row" style="flex-wrap:wrap;gap:8px;">
-                <button type="button" data-st6="push" class="btn btn-emerald">⬆️ Push Admin → Student App</button>
-                <button type="button" data-st6="refresh" class="btn btn-soft">⬇️ Pull Student App → Admin</button>
-              </div>
-              <div id="st6Bridge" style="font-size:11.5px;font-weight:700;color:var(--muted);">Bridge: ready.</div>
-            </div>
-
-            <div class="card stack-sm">
-              <div class="row-between"><span class="badge badge-navy">SECTION 5 • TESTS OVERVIEW</span><span id="st6TestsBadge" class="badge badge-emerald">0 Tests</span></div>
-              <div id="st6Tests" class="stack-sm"></div>
-            </div>
-          </div>
-
           <div id="admPane5" class="hidden stack">
             <!-- 1. How to Use App (Video & Step-by-Step Instructions Manager) -->
             <div class="card-gold stack-sm">
@@ -3523,7 +3419,7 @@
         return qs;
       }
 
-      var DEFAULT_ADMIN_PASS = 'a1$afd758b9c7d15e9f$h2:e07c520fe7c766e19e8312911b827e69eea320bd3570e7b712beb2d73fd0ce69';
+      var DEFAULT_ADMIN_PASS = '';
       var DEFAULT_TG_TOKEN = '';
       var DEFAULT_TG_CHAT = '';
       var SUPABASE_URL = 'https://zsicnozosylekooinzom.supabase.co';
@@ -5166,6 +5062,8 @@
             '<div class="instr-rule-item"><span>💡</span><span>Instant Net Score, Rank Analysis & <b>Clinical Rationales</b> unlock right after submit.</span></div>' +
           '</div>' +
 
+          (window.__nflInstrHtml ? window.__nflInstrHtml(title) : '') +
+
           '<label id="instrDeclLabel" class="decl-box instr-anim-4">' +
             '<input type="checkbox" id="instrAgreeCheck" style="width:17px;height:17px;margin-top:2px;accent-color:#16a34a;flex-shrink:0;" />' +
             '<span>I have read and understood all CBT instructions & negative marking rules (<b>+' + pM + ' / -' + nM + '</b>).</span>' +
@@ -6753,7 +6651,6 @@
               '</div>' +
             '</div>' +
             '<div class="row" style="gap:6px;padding-top:5px;border-top:1px dashed var(--border);">' +
-              '<button type="button" data-action="duplicate-published-test" data-val="' + i + '" class="btn btn-sm btn-soft" style="flex:1;min-height:30px;font-size:11px;">📋 Duplicate</button>' +
               '<button type="button" data-action="cycle-published-test-status" data-val="' + i + '" class="btn btn-sm btn-navy" style="flex:1;min-height:30px;font-size:11px;">🔄 Status: ' + esc(stLabel) + '</button>' +
             '</div>' +
           '</div>';
@@ -7121,6 +7018,7 @@
           }
           case 'drawer-important-links': {
             closeDrawer();
+            if (window.__nflLinksHtml && window.__nflLinksHtml()) { openModal('🔗 Important Links', window.__nflLinksHtml(), '<button type="button" data-action="close-modal" class="btn btn-navy">Close</button>'); break; }
             openModal('🔗 Important Nursing Exam Links',
               '<div class="stack-sm">' +
                 '<a href="https://www.aiimsexams.ac.in" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="justify-content:space-between;"><span>🏥 AIIMS Exams Official (NORCET)</span><span>↗</span></a>' +
@@ -7474,6 +7372,7 @@
           }
           case 'drawer-terms-privacy': {
             closeDrawer();
+            if (window.__nflTermsHtml && window.__nflTermsHtml()) { openModal('🔗 Terms & Privacy', window.__nflTermsHtml(), '<button type="button" data-action="close-modal" class="btn btn-navy">Close</button>'); break; }
             var ppHtml =
               '<div class="card stack-sm" style="padding:15px;font-size:13px;line-height:1.6;">' +
                 '<div class="row-between">' +
@@ -8513,6 +8412,7 @@
               liveStartAt: liveStartMs,
               resultAt: resultAtMs,
               resultAnnounced: status === 'Past',
+              instructions: ((document.getElementById('pubTestInstructions') && document.getElementById('pubTestInstructions').value) || '').trim(),
               isPdfPaper: false,
               qs: []
             };
@@ -8539,6 +8439,7 @@
               STATE.draftPdfName = '';
               document.getElementById('pubTestTitle').value = '';
               document.getElementById('pubTestDateLabel').value = '';
+              if (document.getElementById('pubTestInstructions')) document.getElementById('pubTestInstructions').value = '';
               document.getElementById('pubTestFileStatus').textContent = 'Ready: Upload a .PDF / .CSV / .JSON paper or add MCQs manually.';
               renderTestsView();
               renderAdminPublishedTests();
@@ -9937,6 +9838,7 @@
       function adminPassMatches(input) {
         input = String(input || '');
         var st = String(STATE.adminPass || '');
+        if (!st) { if (input.length >= 8) { setAdminPass(input); return true; } return false; }
         if (st.indexOf('a1$') === 0) {
           var p = st.split('$');
           return p.length === 3 && p[2] === hashStudentPass(input, 'admin' + p[1]);
@@ -9990,7 +9892,7 @@
         var done = false;
         function fin() { if (!done) { done = true; go(); } }
         var isStu = (APP_ROLE === 'student');
-        var OWN = ['examPortals', 'tests', 'liveClasses', 'liveNotes', 'socials', 'brand', 'slides', 'alerts', 'subjects', 'books', 'notifications', 'careEmail', 'emailjsConfig', 'howToUse', 'customTabs', 'featureFlags', 'screenshotRules', 'apkUrl'];
+        var OWN = ['examPortals', 'tests', 'liveClasses', 'liveNotes', 'socials', 'brand', 'slides', 'alerts', 'subjects', 'books', 'notifications', 'careEmail', 'emailjsConfig', 'howToUse', 'customTabs', 'featureFlags', 'screenshotRules', 'apkUrl', 'siteContent', 'testTypeInstructions'];
         var cols = ['posts', 'deletedPostIds', 'students', 'ratings'].concat(isStu ? OWN : []);
         var sel = cols.map(function (k) { return k + ':payload->' + k; }).join(',');
         try {
@@ -10053,7 +9955,9 @@
             publicKey: (STATE.emailjsPublicKey || EMAILJS_PUBLIC_KEY).trim()
           },
           howToUse: STATE.howToUse,
+          testTypeInstructions: STATE.testTypeInstructions || getDefaultTestTypeInstructionsMap(),
           customTabs: STATE.customTabs,
+          siteContent: STATE.siteContent || {},
           featureFlags: STATE.featureFlags,
           screenshotRules: STATE.screenshotRules,
           apkUrl: STATE.apkUrl
@@ -10075,7 +9979,7 @@
                 if (manual) toast('All updates pushed to Supabase Cloud!', 'success');
                 return;
               }
-              if (allowFallback && keyToUse !== SUPABASE_PUB_KEY) {
+              if (allowFallback && SUPABASE_PUB_KEY && keyToUse !== SUPABASE_PUB_KEY) {
                 attemptPush(SUPABASE_PUB_KEY, false);
                 return;
               }
@@ -10173,7 +10077,7 @@
             headers: buildSupaHeaders(keyToUse, {})
           })
             .then(function (r) {
-              if (!r.ok && allowFallback && keyToUse !== SUPABASE_PUB_KEY) {
+              if (!r.ok && allowFallback && SUPABASE_PUB_KEY && keyToUse !== SUPABASE_PUB_KEY) {
                 attemptPull(SUPABASE_PUB_KEY, false);
                 return null;
               }
@@ -10212,7 +10116,10 @@
               if (Array.isArray(p.alerts)) { STATE.alerts = p.alerts; safeJsonSet(K.ALERTS, p.alerts); }
               if (Array.isArray(p.subjects) && p.subjects.length) { STATE.subjects = p.subjects; safeJsonSet(K.QBANK, p.subjects); }
               if (Array.isArray(p.books) && p.books.length) { STATE.books = p.books; safeJsonSet(K.BOOKS, p.books); }
+              if (p.testTypeInstructions && typeof p.testTypeInstructions === 'object') { STATE.testTypeInstructions = Object.assign(getDefaultTestTypeInstructionsMap(), p.testTypeInstructions); safeJsonSet('nfl_v9_test_type_instr', STATE.testTypeInstructions); try { syncTypeInstrEditor(); } catch (e) {} }
               if (Array.isArray(p.customTabs)) { STATE.customTabs = p.customTabs; safeJsonSet('nfl_v9_custom_tabs', p.customTabs); }
+              if (p.testTypeInstructions && typeof p.testTypeInstructions === 'object') { STATE.testTypeInstructions = Object.assign({}, STATE.testTypeInstructions || {}, p.testTypeInstructions); safeJsonSet('nfl_v9_test_type_instr', STATE.testTypeInstructions); }
+              if (p.siteContent && typeof p.siteContent === 'object') { STATE.siteContent = p.siteContent; safeJsonSet('nfl_v15_site', p.siteContent); if (window.__nflApplySite) window.__nflApplySite(); }
               if (p.featureFlags && typeof p.featureFlags === 'object') {
                 STATE.featureFlags = p.featureFlags;
                 if (safeGet('nfl_v9_qbank_restored_fix', '') !== '1' && STATE.featureFlags.qbank === false) {
@@ -10441,6 +10348,11 @@
           { key: 'community', label: '💬 Student Community Tab' },
           { key: 'buy', label: '🛒 Book Store (Buy) Tab' },
           { key: 'homeSlider', label: '🖼️ Home Banner Slider' },
+          { key: 'homeSocials', label: '📣 Home Social Links Bar' },
+          { key: 'homeNotes', label: '📚 Home Quick Revision Notes' },
+          { key: 'homeNews', label: '📰 Home Latest News' },
+          { key: 'qotd', label: '❓ Question of the Day' },
+          { key: 'tests', label: '📝 Tests Tab' },
         ];
         var tBox = document.getElementById('admFeatureTogglesList');
         if (tBox) {
@@ -10568,20 +10480,11 @@
           return;
         }
         document.body.classList.add('student-test-protected');
-        if (wm) {
-          var sInfo = STATE.curStu ? (STATE.curStu.name + ' • ' + STATE.curStu.id) : 'PROTECTED STUDENT EXAM';
-          var unit = sInfo + ' • NURSING FIRST LIVE (NO SCREENSHOTS)   ';
-          wm.textContent = new Array(28).join(unit);
-        }
         try { if (window.Android && typeof window.Android.setSecureFlag === 'function') window.Android.setSecureFlag(true); } catch (e) { console.warn('[NFL]', e); }
       }
 
       function triggerScreenshotShield() {
-        if (!document.body.classList.contains('student-test-protected') || isOwnerOrAdmin()) return;
-        var sh = document.getElementById('screenshotShieldOverlay');
-        if (sh) { sh.style.display = 'flex'; sh.classList.add('open'); }
-        vibrate([60, 50, 60]);
-        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('Screenshots are blocked on Nursing First Live (NFL).'); } catch (e) { console.warn('[NFL]', e); }
+        // On-screen screenshot not allowed banner removed per owner preference
       }
 
       function setupAntiScreenshotListeners() {
@@ -11035,6 +10938,9 @@
                 '<option value="custom"' + (t.sectionMode === 'custom' ? ' selected' : '') + '>Custom Questions per Section</option>' +
               '</select>' +
             '</div>' +
+            '<div><label class="label">📋 EDIT TEST INSTRUCTIONS (SHOWN TO STUDENTS BEFORE START)</label>' +
+              '<textarea id="edTestInstructions" class="textarea" rows="4" placeholder="Enter custom instructions for students (each line becomes an instruction rule)...">' + esc(t.instructions || getDefaultInstructionsForMode(t.testMode || 'Live')) + '</textarea>' +
+            '</div>' +
           '</div>' +
           (!t.isPdfPaper
             ? ('<div class="card stack-sm">' +
@@ -11483,6 +11389,20 @@
             }
             break;
           }
+          case 'save-type-instructions': {
+            var mSel = document.getElementById('admInstrModeSelect');
+            var mTxt = document.getElementById('admInstrModeTextarea');
+            if (!mSel || !mTxt) break;
+            var modeKey = mSel.value || 'Mini';
+            if (!STATE.testTypeInstructions || typeof STATE.testTypeInstructions !== 'object') {
+              STATE.testTypeInstructions = getDefaultTestTypeInstructionsMap();
+            }
+            STATE.testTypeInstructions[modeKey] = (mTxt.value || '').trim();
+            safeJsonSet('nfl_v9_test_type_instr', STATE.testTypeInstructions);
+            pushCloudState(false);
+            toast('✅ Default instructions saved & synced for ' + modeKey + ' Test!', 'success');
+            break;
+          }
           case 'save-edited-test': {
             var ti = parseInt(val, 10);
             var tst = STATE.tests[ti];
@@ -11505,6 +11425,9 @@
             var negV = document.getElementById('edTestNegMark').value;
             tst.negMark = (negV !== '' && !isNaN(parseFloat(negV))) ? Math.max(0, parseFloat(negV)) : 0.33;
             tst.sectionMode = document.getElementById('edTestSectionMode').value || 'none';
+            if (document.getElementById('edTestInstructions')) {
+              tst.instructions = (document.getElementById('edTestInstructions').value || '').trim();
+            }
 
             if (!tst.isPdfPaper) {
               syncEditedMcqsFromDom();
@@ -12291,7 +12214,7 @@ try { (function nflV8() {
     $('v8Copy').addEventListener('click', function () { var t = $('v8Sql'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(SQL) : Promise.reject()).then(function () { toast('SQL copied.', 'success'); }).catch(function () { try { document.execCommand('copy'); toast('SQL copied.', 'success'); } catch (e) { toast('Select the text and copy it manually.', 'info'); } }); });
     $('v8Re').addEventListener('click', function () { detect().then(function () { toast(DIAG === 'offline' ? 'Could not reach Supabase from here. Open the app in Chrome.' : (SRV ? 'Owner Lock is active.' : 'Owner Lock was not detected.'), DIAG !== 'offline' && SRV ? 'success' : 'error'); }); });
   }
-  var CK = ["emailjsConfig", "examPortals", "tests", "liveClasses", "liveNotes", "socials", "brand", "slides", "alerts", "subjects", "books", "careEmail", "howToUse", "customTabs", "featureFlags", "screenshotRules", "apkUrl"], CONTENT_OK = false, MIGRATE = false, lastC = '';
+  var CK = ["emailjsConfig", "examPortals", "tests", "liveClasses", "liveNotes", "socials", "brand", "slides", "alerts", "subjects", "books", "careEmail", "howToUse", "testTypeInstructions", "customTabs", "featureFlags", "screenshotRules", "apkUrl"], CONTENT_OK = false, MIGRATE = false, lastC = '';
   window.__nflJoin = function (rows) { rows = rows || []; var m = rows.filter(function (r) { return r.id === 'main'; })[0], c = rows.filter(function (r) { return r.id === 'content'; })[0]; if (c && c.payload && !CONTENT_OK) { CONTENT_OK = true; paint2(); } if (!m) return []; return [{ payload: Object.assign({}, m.payload, c && c.payload ? c.payload : {}) }]; };
   window.__nflSplit = function (p) {
     if (!SRV) return p; var admin = STATE.adminUnlocked && OWNER;
@@ -12413,7 +12336,7 @@ try { (function nflV10() {
     el.innerHTML = '<div class="v10lv"><div><span class="v10dot"></span><b>LIVE NOW</b></div><div class="v10lt">' + esc(t.title) + '</div><div class="v10lm">' + (t.duration || 0) + ' mins • ' + n + ' questions</div><button type="button" class="btn btn-sm v10go" data-action="open-published-test" data-val="' + i + '">Attempt Paper →</button></div>';
   }
   function renderQ() {
-    var el = $('v10Q'); if (!el) return; var d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), q = QS[doy % QS.length], key = 'nfl_qotd_' + dkey(), ans = -1; try { var o = JSON.parse(localStorage.getItem(key) || 'null'); if (o) ans = o.i; } catch (e) { console.warn('[NFL]', e); }
+    var el = $('v10Q'); if (!el) return; var d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), q = (window.__nflQsOverride && window.__nflQsOverride.length ? window.__nflQsOverride : QS)[doy % (window.__nflQsOverride && window.__nflQsOverride.length ? window.__nflQsOverride : QS).length], key = 'nfl_qotd_' + dkey(), ans = -1; try { var o = JSON.parse(localStorage.getItem(key) || 'null'); if (o) ans = o.i; } catch (e) { console.warn('[NFL]', e); }
     el.innerHTML = '<div class="row-between"><div class="v10h">🧠 Question of the Day</div><span class="badge badge-emerald">NEW EVERY DAY</span></div><div class="v10q">' + esc(q.q) + '</div>' + q.o.map(function (o, i) { var cls = ans < 0 ? '' : (i === q.a ? ' ok' : (i === ans ? ' bad' : ' dim')); return '<button type="button" class="v10o' + cls + '" data-v10o="' + i + '"' + (ans >= 0 ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>'; }).join('') + (ans >= 0 ? '<div class="v10r"><b>' + (ans === q.a ? '✅ Correct!' : '❌ Not quite. Correct answer: ' + String.fromCharCode(65 + q.a)) + '</b><br>' + esc(q.r) + '</div><div class="v5m" style="margin-top:6px">Come back tomorrow for a new question.</div>' : '');
     if (!el.__w) { el.__w = 1; el.addEventListener('click', function (e) { var b = e.target.closest('[data-v10o]'); if (!b || b.disabled) return; try { localStorage.setItem(key, JSON.stringify({ i: Number(b.getAttribute('data-v10o')) })); } catch (e2) { console.warn('[NFL]', e2); } renderQ(); }); }
   }
@@ -12439,260 +12362,207 @@ try { (function nflV10() {
 })(); } catch (e) { console.error('[NFL] home module failed to start:', e); }
 
 
-    /* ===== Preset clinical diagrams (copied from Student App, added) ===== */
-    try { (function () {
-  function svgDataUrl(svgInner) {
-    var full = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190" width="420" height="190">' + svgInner + '</svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
-  }
+    /* ===== NFL Test Type Instructions & Auto-Sample Purge ===== */
+    function getDefaultTestTypeInstructionsMap() {
+      return {
+        Mini: 'Rapid Mini Drill: Read each clinical question carefully and manage time per question.\nNegative marking applies as displayed above.\nSubmit the test on the last question to view instant score & clinical rationales.',
+        Subject: 'Subject-Wise Practice Test: Focuses on core subject concepts & clinical application.\nEach question carries positive & negative marks as shown above.\nReview detailed explanations after submitting the paper.',
+        Daily: 'Daily Clinical Challenge: Attempt all questions within the allotted time.\nMarked questions can be revisited from the top question strip before final submission.',
+        PYQ: 'Previous Year Question (PYQ) Paper: Based on official nursing officer exam pattern.\nAttempt all questions carefully; net score & rank analysis unlock immediately after submit.',
+        Live: 'All-India Live Test: Attempt within the live window.\nDo not refresh or close the exam screen during the live test; results are announced as scheduled.'
+      };
+    }
 
-  var IMG_STEMI_ECG = svgDataUrl(
-    '<rect width="420" height="190" fill="#fff5f5" rx="12"/>' +
-    '<g stroke="#fecaca" stroke-width="1"><line x1="0" y1="35" x2="420" y2="35"/><line x1="0" y1="70" x2="420" y2="70"/><line x1="0" y1="105" x2="420" y2="105"/><line x1="0" y1="140" x2="420" y2="140"/><line x1="70" y1="0" x2="70" y2="190"/><line x1="140" y1="0" x2="140" y2="190"/><line x1="210" y1="0" x2="210" y2="190"/><line x1="280" y1="0" x2="280" y2="190"/><line x1="350" y1="0" x2="350" y2="190"/></g>' +
-    '<text x="16" y="24" font-family="Arial" font-size="13" font-weight="bold" fill="#991b1b">12-LEAD ECG &amp; MYOCARDIAL INJURY (LEADS V1 - V4)</text>' +
-    '<path d="M18,125 L55,125 Q65,108 75,125 L88,125 L95,138 L106,42 L116,82 L148,76 Q165,58 182,125 L235,125 Q245,108 255,125 L268,125 L275,138 L286,42 L296,82 L328,76 Q345,58 362,125 L402,125" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<rect x="112" y="54" width="68" height="22" rx="6" fill="#dc2626"/><text x="146" y="69" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#ffffff">ST Elevation</text>' +
-    '<text x="210" y="176" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#7f1d1d">Specific Cardiac Biomarker: Troponin I / T • MONA Protocol</text>'
-  );
+    function getDefaultInstructionsForMode(mode) {
+      var map = Object.assign(getDefaultTestTypeInstructionsMap(), STATE.testTypeInstructions || safeJsonGet('nfl_v9_test_type_instr', {}));
+      return map[mode] || map.Live || '';
+    }
 
-  var IMG_HYPERKALEMIA_ECG = svgDataUrl(
-    '<rect width="420" height="190" fill="#f0fdf4" rx="12"/>' +
-    '<g stroke="#bbf7d0" stroke-width="1"><line x1="0" y1="40" x2="420" y2="40"/><line x1="0" y1="80" x2="420" y2="80"/><line x1="0" y1="120" x2="420" y2="120"/><line x1="0" y1="160" x2="420" y2="160"/></g>' +
-    '<text x="16" y="24" font-family="Arial" font-size="13" font-weight="bold" fill="#065f46">ECG RHYTHM MONITOR (ELECTROLYTE IMBALANCE)</text>' +
-    '<path d="M20,135 L65,135 L74,148 L86,52 L98,148 L112,135 L128,36 L144,135 L210,135 L219,148 L231,52 L243,148 L257,135 L273,36 L289,135 L395,135" fill="none" stroke="#047857" stroke-width="3.5" stroke-linejoin="round"/>' +
-    '<rect x="150" y="34" width="115" height="22" rx="6" fill="#047857"/><text x="207" y="49" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#ffffff">Tall Peaked T-Wave</text>' +
-    '<text x="210" y="176" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#065f46">Hyperkalemia (&gt;5.5 mEq/L) • First-Line: 10% Calcium Gluconate IV</text>'
-  );
+    function syncTypeInstrEditor() {
+      var sel = document.getElementById('admInstrModeSelect');
+      var txt = document.getElementById('admInstrModeTextarea');
+      if (!sel || !txt) return;
+      var m = sel.value || 'Mini';
+      txt.value = getDefaultInstructionsForMode(m);
+    }
 
-  var IMG_RULE_OF_NINES = svgDataUrl(
-    '<rect width="420" height="190" fill="#fffbeb" rx="12"/>' +
-    '<text x="210" y="22" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#92400e">ADULT BURN ASSESSMENT (WALLACE RULE OF NINES)</text>' +
-    '<circle cx="110" cy="54" r="18" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="110" y="58" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#78350f">9%</text>' +
-    '<rect x="86" y="75" width="48" height="52" rx="8" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/><text x="110" y="104" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#7f1d1d">Front 18%</text>' +
-    '<rect x="64" y="77" width="18" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="73" y="102" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">9%</text>' +
-    '<rect x="138" y="77" width="18" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="147" y="102" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">9%</text>' +
-    '<rect x="88" y="130" width="19" height="48" rx="6" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/><text x="97" y="157" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">18%</text>' +
-    '<rect x="113" y="130" width="19" height="48" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="122" y="157" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">18%</text>' +
-    '<rect x="195" y="45" width="205" height="122" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>' +
-    '<text x="207" y="68" font-family="Arial" font-size="12" font-weight="bold" fill="#0b2545">Parkland Formula (Ringer Lactate):</text>' +
-    '<text x="207" y="90" font-family="Arial" font-size="12" fill="#dc2626" font-weight="bold">4 mL × Weight (kg) × %TBSA</text>' +
-    '<text x="207" y="112" font-family="Arial" font-size="11.5" fill="#334155">• 50% in First 8 Hours</text>' +
-    '<text x="207" y="134" font-family="Arial" font-size="11.5" fill="#334155">• 50% in Next 16 Hours</text>' +
-    '<text x="207" y="154" font-family="Arial" font-size="11.5" fill="#0f766e" font-weight="bold">Example: 36% TBSA × 70 kg = 10,080 mL</text>'
-  );
-
-  var IMG_BMW_BINS = svgDataUrl(
-    '<rect width="420" height="190" fill="#f8fafc" rx="12"/>' +
-    '<text x="210" y="22" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#0b2545">BIOMEDICAL WASTE (BMW) SEGREGATION BINS</text>' +
-    '<rect x="24" y="42" width="84" height="115" rx="10" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><text x="66" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#422006">YELLOW</text><text x="66" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#422006">Soiled / Anatomical</text>' +
-    '<rect x="120" y="42" width="84" height="115" rx="10" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/><text x="162" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#ffffff">RED</text><text x="162" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#ffffff">Tubing / Catheters</text>' +
-    '<rect x="216" y="42" width="84" height="115" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2.5"/><text x="258" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#0f172a">WHITE</text><text x="258" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">Needles / Blades</text>' +
-    '<rect x="312" y="42" width="84" height="115" rx="10" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/><text x="354" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#ffffff">BLUE</text><text x="354" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#ffffff">Glassware / Vials</text>'
-  );
-
-  var IMG_CTG_LATE = svgDataUrl(
-    '<rect width="420" height="190" fill="#fdf2f8" rx="12"/>' +
-    '<text x="16" y="23" font-family="Arial" font-size="12.5" font-weight="bold" fill="#9d174d">FETAL HEART RATE (FHR) &amp; UTERINE CONTRACTION CTG</text>' +
-    '<text x="16" y="44" font-family="Arial" font-size="11" font-weight="bold" fill="#0b2545">FHR (bpm)</text>' +
-    '<path d="M85,55 L165,55 Q195,98 225,55 L395,55" fill="none" stroke="#db2777" stroke-width="3.2"/>' +
-    '<text x="16" y="135" font-family="Arial" font-size="11" font-weight="bold" fill="#0b2545">Contraction</text>' +
-    '<path d="M85,155 L130,155 Q160,108 190,155 L395,155" fill="none" stroke="#0284c7" stroke-width="3.2"/>' +
-    '<line x1="160" y1="36" x2="160" y2="170" stroke="#64748b" stroke-dasharray="4,4"/>' +
-    '<line x1="195" y1="36" x2="195" y2="170" stroke="#db2777" stroke-dasharray="4,4"/>' +
-    '<text x="240" y="102" font-family="Arial" font-size="11" font-weight="bold" fill="#9d174d">FHR nadir AFTER contraction peak</text>'
-  );
-
-      window.__nflPresetImg = { 'ECG Rhythm': IMG_STEMI_ECG, 'CTG Fetal Strip': IMG_CTG_LATE, 'Rule of Nines Burn': IMG_RULE_OF_NINES, 'BMW Color Coding': IMG_BMW_BINS };
-    })(); } catch (e) { console.warn('[NFL presets]', e); }
-
-    /* ===== ADMIN EXTRA TAB 6: Image MCQ / Result Timer / Queries (added) ===== */
-    try { (function () {
-      var $ = function (id) { return document.getElementById(id); };
-      var pend = '';
-      var BOX = 'padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border);';
-      function allTests() { return (STATE.tests || []).filter(function (t) { return t && t.id; }); }
-      function mcqTests() { return allTests().filter(function (t) { return !t.isPdfPaper; }); }
-      function opts(list, prev) {
-        var h = list.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title || t.id) + ' (' + esc(t.testMode || 'Test') + ')</option>'; }).join('') || '<option value="">— No tests yet —</option>';
-        return h;
+    (function initAdminCleanupsAndInstructions() {
+      if (!STATE.testTypeInstructions || typeof STATE.testTypeInstructions !== 'object') {
+        STATE.testTypeInstructions = Object.assign(getDefaultTestTypeInstructionsMap(), safeJsonGet('nfl_v9_test_type_instr', {}));
       }
-      function fillSelects() {
-        var a = $('st6Target'), b = $('st6TimerTest'), pa = a.value, pb = b.value;
-        a.innerHTML = opts(mcqTests()); b.innerHTML = opts(allTests());
-        if (mcqTests().some(function (t) { return t.id === pa; })) a.value = pa;
-        if (allTests().some(function (t) { return t.id === pb; })) b.value = pb;
-        loadTimer();
+      var sel = document.getElementById('admInstrModeSelect');
+      if (sel && !sel.__wiredInstr) {
+        sel.__wiredInstr = true;
+        sel.addEventListener('change', syncTypeInstrEditor);
       }
-      function toast2(m, t) { try { toast(m, t || 'info'); } catch (e) {} }
-      function save(push) {
-        safeJsonSet(K.TESTS, STATE.tests);
-        if (push) pushCloudState(true);
-        try { renderTestCategories(); renderTestsView(); } catch (e) {}
-        renderAll();
-      }
+      syncTypeInstrEditor();
 
-      /* image upload (compressed) */
-      $('st6File').addEventListener('change', function () {
-        var f = this.files && this.files[0]; if (!f) return;
-        var rd = new FileReader();
-        rd.onload = function (ev) {
-          var im = new Image();
-          im.onload = function () {
-            var sizes = [800, 640, 480], quals = [0.72, 0.6, 0.5], out = '';
-            for (var si = 0; si < sizes.length; si++) {
-              var k = Math.min(1, sizes[si] / Math.max(im.width, im.height)), c = document.createElement('canvas');
-              c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-              c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-              out = c.toDataURL('image/jpeg', quals[si]);
-              if (out.length <= 150000) break;
-            }
-            pend = out;
-            $('st6Prev').src = pend; $('st6PrevWrap').classList.remove('hidden');
-          };
-          im.src = ev.target.result;
-        };
-        rd.readAsDataURL(f);
-      });
-
-      function addMcq() {
-        var tid = $('st6Target').value, preset = $('st6Preset').value, q = $('st6Q').value.trim();
-        var o = ['A', 'B', 'C', 'D'].map(function (l) { return $('st6Opt' + l).value.trim(); });
-        var t = mcqTests().filter(function (x) { return x.id === tid; })[0];
-        if (!t) { toast2('Pehle koi test select karein.', 'error'); return; }
-        if (!q || o.some(function (x) { return !x; })) { toast2('Question aur sabhi 4 options zaroori hain.', 'error'); return; }
-        var img = '';
-        if (preset === 'Custom Upload') { if (!pend) { toast2('Custom Upload ke liye image select karein.', 'error'); return; } img = pend; }
-        else { img = (window.__nflPresetImg || {})[preset] || ''; if (!img) { toast2('Preset diagram load nahi hua, page refresh karein.', 'error'); return; } }
-        t.qs = Array.isArray(t.qs) ? t.qs : [];
-        t.qs.push({ q: q, opts: o, ans: Number($('st6Ans').value || 0), rat: $('st6Rat').value.trim(), img: img, _studio: preset });
-        t.qCount = t.qs.length;
-        ['st6Q', 'st6OptA', 'st6OptB', 'st6OptC', 'st6OptD', 'st6Rat', 'st6File'].forEach(function (i) { $(i).value = ''; });
-        $('st6PrevWrap').classList.add('hidden'); pend = '';
-        save(true); toast2('Image MCQ add ho gaya aur sync ho raha hai!', 'success');
-      }
-      function delMcq(tid, idx) {
-        var t = allTests().filter(function (x) { return x.id === tid; })[0];
-        if (!t || !Array.isArray(t.qs) || !t.qs[idx] || !t.qs[idx]._studio) return;
-        t.qs.splice(idx, 1); t.qCount = t.qs.length;
-        save(true); toast2('Image MCQ remove ho gaya.', 'info');
-      }
-      function renderMcqs() {
-        var rows = [];
-        allTests().forEach(function (t) {
-          (t.qs || []).forEach(function (q, i) { if (q && q._studio) rows.push({ t: t, q: q, i: i }); });
+      // Purge any leftover auto-generated repeat sample tests from admin list
+      var AUTO_RX = [
+        /Auto-Generated Image-Based Clinical MCQs/i,
+        /Daily Image-Based Clinical Challenge/i,
+        /Mini Image-Based Rapid Drill/i,
+        /Image-Based PYQ Series \(Set 01\)/i,
+        /Medical-Surgical Image-Based Series \(ECG/i,
+        /OBG & Midwifery Image-Based Series \(CTG/i,
+        /Community Health Image-Based Series \(BMW/i
+      ];
+      if (Array.isArray(STATE.tests)) {
+        var before = STATE.tests.length;
+        STATE.tests = STATE.tests.filter(function (t) {
+          if (!t) return false;
+          if (String(t.id || '').indexOf('nfl_auto_img_') === 0) return false;
+          var title = String(t.title || '');
+          return !AUTO_RX.some(function (rx) { return rx.test(title); });
         });
-        $('st6McqList').innerHTML = rows.length ? rows.map(function (r) {
-          return '<div style="' + BOX + 'display:flex;gap:8px;justify-content:space-between;align-items:flex-start;"><div style="min-width:0;flex:1;">' +
-            '<span class="badge badge-gold">' + esc(r.q._studio) + '</span>' +
-            '<div style="font-weight:800;font-size:13px;margin-top:4px;">' + esc(r.q.q) + '</div>' +
-            '<div style="font-size:11.5px;color:var(--muted);">Test: ' + esc(r.t.title) + '</div>' +
-            '<div style="font-size:11.5px;font-weight:700;color:var(--emerald-dark);">Correct: Option ' + 'ABCD'.charAt(r.q.ans || 0) + '</div></div>' +
-            '<button type="button" class="btn btn-sm btn-danger" data-st6="del-mcq" data-tid="' + esc(r.t.id) + '" data-idx="' + r.i + '">🗑️</button></div>';
-        }).join('') : '<div style="font-size:12px;color:var(--muted);">Abhi koi image MCQ add nahi hua hai.</div>';
-      }
-
-      /* result + timer */
-      function pad(n) { return (n < 10 ? '0' : '') + n; }
-      function toLocal(ms) { if (!ms || ms < 1e11) return ''; var d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-      function toggleRes() { $('st6ResWrap').classList.toggle('hidden', $('st6Mode').value !== 'scheduled'); }
-      function loadTimer() {
-        var t = allTests().filter(function (x) { return x.id === $('st6TimerTest').value; })[0]; if (!t) return;
-        $('st6Start').value = toLocal(Number(t.liveStartAt));
-        $('st6Res').value = toLocal(Number(t.resultAt));
-        var ra = Number(t.resultAt) || 0, ls = Number(t.liveStartAt) || 0;
-        $('st6Mode').value = (ra && ra > 1e11 && ls && Math.abs(ra - ls - 864e5) < 6e4) ? '24h' : (ra > 1e11 && !(ls && ra === ls)) ? 'scheduled' : 'instant';
-        toggleRes();
-      }
-      function saveTimer() {
-        var t = allTests().filter(function (x) { return x.id === $('st6TimerTest').value; })[0];
-        if (!t) { toast2('Pehle test select karein.', 'error'); return; }
-        var mode = $('st6Mode').value, sv = $('st6Start').value, rv = $('st6Res').value;
-        var start = sv ? new Date(sv).getTime() : 0, ra;
-        if (mode === 'instant') ra = start || 1;
-        else if (mode === '24h') ra = (start || Date.now()) + 864e5;
-        else { ra = rv ? new Date(rv).getTime() : 0; if (!ra || (start && ra <= start)) { toast2('Result time valid aur start ke baad ka hona chahiye.', 'error'); return; } }
-        if (sv) t.liveStartAt = start;
-        t.resultAt = ra;
-        if (ra > Date.now()) t.resultAnnounced = false;
-        save(true); toast2('Result & Timer rule save aur sync ho gaya!', 'success');
-      }
-      function renderRules() {
-        var rows = allTests().filter(function (t) { return Number(t.resultAt) > 0 || Number(t.liveStartAt) > 0; });
-        $('st6Rules').innerHTML = rows.length ? rows.map(function (t) {
-          var ra = Number(t.resultAt) || 0;
-          var lbl = ra > 1e11 ? '🏆 ' + new Date(ra).toLocaleString() : '⚡ Instant';
-          return '<div style="' + BOX + 'display:flex;justify-content:space-between;gap:8px;align-items:center;"><div style="font-size:12.5px;font-weight:800;">' + esc(t.title) + '</div><span class="badge badge-emerald">' + esc(lbl) + '</span></div>';
-        }).join('') : '<div style="font-size:12px;color:var(--muted);">Abhi koi result/timer rule set nahi hai.</div>';
-      }
-
-      /* queries */
-      function qPosts() { return (STATE.posts || []).filter(function (p) { return p && String(p.author || '').indexOf('(Test Query)') >= 0; }); }
-      function renderQueries() {
-        var q = qPosts(), open = q.filter(function (p) { return !p.resolved; }).length;
-        $('st6OpenBadge').textContent = open + ' Open';
-        $('st6QCount').textContent = String(q.length);
-        var att = 0; (STATE.students || []).forEach(function (s) { att += (s && Array.isArray(s.history)) ? s.history.length : 0; });
-        $('st6Attempts').textContent = String(att);
-        $('st6Queries').innerHTML = q.length ? q.slice(0, 100).map(function (p) {
-          return '<div class="stack-sm" style="' + BOX + '"><div style="display:flex;justify-content:space-between;gap:8px;"><b style="font-size:12.5px;">🎓 ' + esc(p.author) + '</b>' +
-            '<span class="badge ' + (p.resolved ? 'badge-emerald' : 'badge-gold') + '">' + (p.resolved ? '✅ Resolved' : '❓ Open') + '</span></div>' +
-            '<div style="font-size:12.5px;white-space:pre-line;">' + esc(p.text || '') + '</div>' +
-            '<div style="font-size:10.5px;color:var(--muted);">' + esc(p.time || '') + '</div>' +
-            '<div><button type="button" class="btn btn-sm btn-soft" data-st6="resolve" data-pid="' + esc(p.id) + '">' + (p.resolved ? 'Re-open' : 'Mark Resolved') + '</button></div></div>';
-        }).join('') : '<div style="font-size:12px;color:var(--muted);">Abhi koi student query nahi aayi.</div>';
-      }
-      function toggleResolve(pid) {
-        var p = (STATE.posts || []).filter(function (x) { return x && x.id === pid; })[0]; if (!p) return;
-        p.resolved = !p.resolved; safeJsonSet(K.POSTS, STATE.posts); pushCloudState(false); renderQueries();
-      }
-
-      function renderTests() {
-        var l = allTests(); $('st6TestsBadge').textContent = l.length + ' Tests';
-        $('st6Tests').innerHTML = l.length ? l.map(function (t) {
-          var n = (t.qs || []).length || Number(t.qCount) || 0, ex = (t.qs || []).filter(function (q) { return q && q._studio; }).length;
-          return '<div style="' + BOX + 'display:flex;justify-content:space-between;gap:8px;align-items:center;"><div><div style="font-weight:800;font-size:13px;">' + esc(t.title) + '</div>' +
-            '<div style="font-size:11.5px;color:var(--muted);">Type: <b>' + esc(t.testMode || '-') + '</b> • Questions: <b>' + n + '</b>' + (ex ? ' (incl. <b>' + ex + '</b> image MCQ)' : '') + '</div></div>' +
-            '<span class="badge badge-navy">' + esc(t.status || '-') + '</span></div>';
-        }).join('') : '<div style="font-size:12px;color:var(--muted);">Abhi koi test nahi hai.</div>';
-      }
-      function renderAll() { renderMcqs(); renderRules(); renderQueries(); renderTests(); }
-
-      function pull() {
-        $('st6Bridge').textContent = 'Bridge: pulling from cloud...';
-        pullCloudState(true, function () { fillSelects(); renderAll(); $('st6Bridge').textContent = 'Bridge: pulled at ' + new Date().toLocaleTimeString(); });
-      }
-
-      /* wiring */
-      $('admPane6').addEventListener('click', function (e) {
-        var b = e.target.closest ? e.target.closest('[data-st6]') : null; if (!b) return;
-        var a = b.getAttribute('data-st6');
-        if (a === 'add-mcq') addMcq();
-        else if (a === 'del-mcq') delMcq(b.getAttribute('data-tid'), Number(b.getAttribute('data-idx')));
-        else if (a === 'save-timer') saveTimer();
-        else if (a === 'resolve') toggleResolve(b.getAttribute('data-pid'));
-        else if (a === 'refresh') pull();
-        else if (a === 'push') { pushCloudState(true); $('st6Bridge').textContent = 'Bridge: pushed at ' + new Date().toLocaleTimeString(); }
-      });
-      $('st6Mode').addEventListener('change', toggleRes);
-      $('st6TimerTest').addEventListener('change', loadTimer);
-      function showPane6() {
-        for (var k = 1; k <= 5; k++) {
-          var tE = $('admTab' + k), pE = $('admPane' + k);
-          if (tE) tE.classList.remove('active'); if (pE) pE.classList.add('hidden');
+        if (STATE.tests.length !== before) {
+          safeJsonSet(K.TESTS, STATE.tests);
+          try { renderAdminPublishedTests(); } catch (e) {}
         }
-        var x = $('admPane2Extra'); if (x) x.classList.add('hidden');
-        $('admTab6').classList.add('active'); $('admPane6').classList.remove('hidden');
-        fillSelects(); renderAll();
       }
-      $('admTab6').addEventListener('click', showPane6);
-      document.addEventListener('click', function (e) {
-        var b = e.target.closest ? e.target.closest('[data-action="admin-sub-tab"]') : null;
-        if (b) { $('admPane6').classList.add('hidden'); $('admTab6').classList.remove('active'); }
-      }, true);
-      setInterval(function () { if (!document.hidden && !$('admPane6').classList.contains('hidden')) { renderQueries(); renderMcqs(); renderRules(); renderTests(); } }, 5000);
-    })(); } catch (e) { console.warn('[NFL admin tab6]', e); }
-
     })();
+
+
+/* ===== NFL v15: admin-controlled content (instructions, links, terms, QOTD, extra toggles) ===== */
+try { (function nflV15() {
+  function $(i) { return document.getElementById(i); }
+  function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function jget(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (x) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) { console.warn('[NFL]', x); } }
+  var ADMIN = (typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin');
+  var DEF_INSTR = {
+    Mini: 'Rapid Mini Drill: Read each clinical question carefully and manage time per question.\nNegative marking applies as displayed above.\nSubmit the test on the last question to view instant score & clinical rationales.',
+    Subject: 'Subject-Wise Practice Test: Focuses on core subject concepts & clinical application.\nEach question carries positive & negative marks as shown above.\nReview detailed explanations after submitting the paper.',
+    Daily: 'Daily Clinical Challenge: Attempt all questions within the allotted time.\nMarked questions can be revisited from the top question strip before final submission.',
+    PYQ: 'Previous Year Question (PYQ) Paper: Based on official nursing officer exam pattern.\nAttempt all questions carefully; net score & rank analysis unlock immediately after submit.',
+    Live: 'All-India Live Test: Attempt within the live window.\nDo not refresh or close the exam screen during the live test; results are announced as scheduled.'
+  };
+  if (!STATE.siteContent || typeof STATE.siteContent !== 'object') STATE.siteContent = jget('nfl_v15_site', {});
+  if (!STATE.testTypeInstructions || typeof STATE.testTypeInstructions !== 'object') STATE.testTypeInstructions = jget('nfl_v9_test_type_instr', {});
+
+  function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+  window.__nflApplySite = function () {
+    var sc = STATE.siteContent || {};
+    window.__nflQsOverride = Array.isArray(sc.qotd) ? sc.qotd.filter(function (q) { return q && q.q && Array.isArray(q.o) && q.o.length >= 2 && q.a >= 0 && q.a < q.o.length; }) : [];
+  };
+  window.__nflApplySite();
+
+  window.__nflLinksHtml = function () {
+    var L = ((STATE.siteContent || {}).links || []).filter(function (x) { return x && x.t && safeUrl(x.u); });
+    if (!L.length) return '';
+    return '<div class="stack-sm">' + L.map(function (x) {
+      return '<a href="' + e(safeUrl(x.u)) + '" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="justify-content:space-between;"><span>' + e(x.t) + '</span><span>↗</span></a>';
+    }).join('') + '</div>';
+  };
+  window.__nflTermsHtml = function () {
+    var t = String((STATE.siteContent || {}).terms || '').trim();
+    if (!t) return '';
+    return '<div class="card" style="padding:14px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;">' + e(t) + '</div>';
+  };
+  window.__nflInstrHtml = function (title) {
+    try {
+      var t = (STATE.tests || []).filter(function (x) { return x && x.title === title; })[0];
+      if (!t) return '';
+      var map = Object.assign({}, DEF_INSTR, STATE.testTypeInstructions || {});
+      var lines = String(map[t.testMode] || '').split(/\r?\n/).concat(String(t.instructions || '').split(/\r?\n/))
+        .map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!lines.length) return '';
+      return '<div class="instr-anim-3 stack-sm" style="padding:10px 11px;border-radius:11px;background:var(--soft);border:1px solid var(--border);">' +
+        '<div style="font-size:11.5px;font-weight:900;color:var(--navy);">📝 TEST INSTRUCTIONS</div>' +
+        lines.map(function (l) { return '<div class="instr-rule-item"><span>▪️</span><span>' + e(l) + '</span></div>'; }).join('') + '</div>';
+    } catch (x) { return ''; }
+  };
+
+  /* extra ON/OFF switches, applied on top of the existing flag handler */
+  var FLAG_MAP = { homeSocials: 'homeSocialBarCard', homeNotes: 'homeLiveNotesSection', homeNews: 'homePentPane-news', tests: 'nav-tests' };
+  function applyExtra() {
+    var ff = STATE.featureFlags || {};
+    Object.keys(FLAG_MAP).forEach(function (k) {
+      var el = $(FLAG_MAP[k]); if (!el) return;
+      if (ff[k] === false) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display');
+    });
+    var q = $('v10Q'); if (q) { if (ff.qotd === false) q.style.setProperty('display', 'none', 'important'); else q.style.removeProperty('display'); }
+  }
+  var _af = applyFeatureFlagsAndCustomTabs;
+  applyFeatureFlagsAndCustomTabs = function () { var r = _af.apply(this, arguments); try { applyExtra(); } catch (x) { console.warn('[NFL]', x); } return r; };
+  setTimeout(applyExtra, 800); setTimeout(applyExtra, 2500);
+
+  /* admin editor card */
+  if (!ADMIN) return;
+  function toText() {
+    var sc = STATE.siteContent || {};
+    return {
+      links: (sc.links || []).map(function (x) { return x.t + ' | ' + x.u; }).join('\n'),
+      terms: sc.terms || '',
+      qotd: (sc.qotd || []).map(function (q) { return [q.q].concat(q.o).concat([String(q.a + 1), q.r || '']).join(' | '); }).join('\n')
+    };
+  }
+  function inject() {
+    var host = $('admFeatureTogglesList'); if (!host || $('v15Site')) return;
+    var card = host.closest('.card'); if (!card) return;
+    var tx = toText();
+    card.insertAdjacentHTML('beforebegin',
+      '<div id="v15Site" class="card stack-sm">' +
+      '<strong style="font-size:14.5px;">🧩 Student App Content (live)</strong>' +
+      '<div style="font-size:11.5px;color:var(--muted);">Blank chhodoge to app ka built-in default dikhega.</div>' +
+      '<label style="font-size:12px;font-weight:800;">🔗 Important Links (ek line = Title | https://link)</label>' +
+      '<textarea id="v15Links" class="textarea" rows="5" placeholder="AIIMS Exams | https://www.aiimsexams.ac.in"></textarea>' +
+      '<label style="font-size:12px;font-weight:800;">📜 Terms &amp; Privacy (plain text)</label>' +
+      '<textarea id="v15Terms" class="textarea" rows="6" placeholder="Apni Terms &amp; Privacy yahan likho..."></textarea>' +
+      '<label style="font-size:12px;font-weight:800;">❓ Question of the Day (ek line = Question | A | B | C | D | sahi option 1-4 | explanation)</label>' +
+      '<textarea id="v15Qotd" class="textarea" rows="6" placeholder="Antidote of heparin? | Vitamin K | Protamine sulfate | Naloxone | Atropine | 2 | Protamine binds heparin."></textarea>' +
+      '<div class="row-between" style="gap:8px;"><button type="button" id="v15Save" class="btn btn-emerald">💾 Save &amp; Push Live</button><button type="button" id="v15Reset" class="btn btn-soft">↺ Default par wapas</button></div>' +
+      '</div>');
+    $('v15Links').value = tx.links; $('v15Terms').value = tx.terms; $('v15Qotd').value = tx.qotd;
+    $('v15Save').addEventListener('click', function () {
+      var links = [], bad = 0;
+      $('v15Links').value.split(/\r?\n/).forEach(function (ln) {
+        if (!ln.trim()) return; var i = ln.lastIndexOf('|'); var t = i > 0 ? ln.slice(0, i).trim() : '', u = i > 0 ? ln.slice(i + 1).trim() : '';
+        if (t && safeUrl(u)) links.push({ t: t, u: u }); else bad++;
+      });
+      var qotd = [];
+      $('v15Qotd').value.split(/\r?\n/).forEach(function (ln) {
+        if (!ln.trim()) return; var p = ln.split('|').map(function (x) { return x.trim(); });
+        var a = parseInt(p[5], 10) - 1;
+        if (p.length >= 6 && p[0] && p[1] && p[2] && p[3] && p[4] && a >= 0 && a <= 3) qotd.push({ q: p[0], o: [p[1], p[2], p[3], p[4]], a: a, r: p.slice(6).join(' | ') }); else bad++;
+      });
+      STATE.siteContent = { links: links, terms: $('v15Terms').value.trim(), qotd: qotd };
+      jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
+      try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+      toast('Saved: ' + links.length + ' links, ' + qotd.length + ' QOTD' + (bad ? ' (' + bad + ' galat line skip hui)' : '') + '.', bad ? 'info' : 'success');
+    });
+    $('v15Reset').addEventListener('click', function () {
+      STATE.siteContent = {}; jset('nfl_v15_site', {}); window.__nflApplySite();
+      $('v15Links').value = ''; $('v15Terms').value = ''; $('v15Qotd').value = '';
+      try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+      toast('Default content restore ho gaya.', 'success');
+    });
+  }
+  inject(); setTimeout(inject, 1200);
+  document.addEventListener('click', function () { setTimeout(inject, 80); });
+  function hasKey() { try { return !!(localStorage.getItem('nfl_v8_supa_key') || '').trim(); } catch (x) { return false; } }
+  function gateBox() {
+    var ap = $('adminPassInput'); if (!ap || $('v15Conn') || !ap.parentNode) return;
+    var openAttr = hasKey() ? '' : ' open';
+    var curUrl = ''; try { curUrl = localStorage.getItem('nfl_v8_supa_url') || ''; } catch (x) { }
+    ap.parentNode.insertAdjacentHTML('afterend',
+      '<details id="v15Conn"' + openAttr + ' style="margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--soft);">' +
+      '<summary style="font-size:12.5px;font-weight:800;cursor:pointer;">⚙️ Server connection (pehli baar key daalo)</summary>' +
+      '<div style="display:grid;gap:6px;margin-top:8px;">' +
+      '<input id="v15Url" class="input" type="url" placeholder="Project URL (https://xxxx.supabase.co)" value="' + e(curUrl) + '" />' +
+      '<input id="v15Key" class="input" type="password" autocomplete="off" placeholder="anon / publishable key paste karo" />' +
+      '<button type="button" id="v15ConnSave" class="btn btn-emerald">💾 Save connection</button>' +
+      '<div style="font-size:11px;color:var(--muted);">Key sirf is phone/browser mein save hoti hai, file mein nahi.</div></div></details>');
+    $('v15ConnSave').addEventListener('click', function () {
+      var u = ($('v15Url').value || '').trim().replace(/\/$/, ''), k = ($('v15Key').value || '').trim();
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u || 'x') && u) { toast('URL aisa hona chahiye: https://xxxx.supabase.co', 'error'); return; }
+      if (!k && !hasKey()) { toast('Key paste karo.', 'error'); return; }
+      try { if (u) localStorage.setItem('nfl_v8_supa_url', u); if (k) localStorage.setItem('nfl_v8_supa_key', k); } catch (x) { toast('Browser storage band hai, Chrome mein kholo.', 'error'); return; }
+      toast('Saved. Page reload ho raha hai...', 'success'); setTimeout(function () { location.reload(); }, 700);
+    });
+  }
+  gateBox(); setTimeout(gateBox, 600); setTimeout(gateBox, 1800);
+})(); } catch (err) { console.warn('[NFL v15]', err); }
 
 /* ===== NFL v11: colorful animations, smooth transitions & live sync polish ===== */
 try { (function nflColorfulSync() {
@@ -12746,6 +12616,7 @@ try { (function nflColorfulSync() {
   }
 })(); } catch (e) { console.warn('[NFL v11]', e); }
 
+    })();
   </script>
 </body>
 </html>
