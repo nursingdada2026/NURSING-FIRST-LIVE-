@@ -110,7 +110,7 @@
       text-align: center;
       word-break: break-all;
     }
-    body.student-test-protected #testAntiPiracyWatermark { display: block !important; }
+    body.student-test-protected #testAntiPiracyWatermark { display: none !important; }
 
 
 
@@ -2185,59 +2185,40 @@
     <section id="view-student" class="app-view">
       <div class="stack">
         <div id="studentLoggedInView" class="hidden stack">
-          <!-- Premium Royal Navy Digital Student ID Card (High-Contrast) -->
-          <div class="card" style="background:linear-gradient(145deg,#0b2545 0%,#163e73 62%,#081a33 100%) !important;color:#ffffff !important;border:2px solid #f59e0b !important;box-shadow:0 10px 26px rgba(11,37,69,0.28);">
-            <div class="row-between">
-              <span class="badge" style="background:rgba(245,158,11,0.24);color:#fde68a;border:1px solid rgba(245,158,11,0.45);">🎓 VERIFIED NFL STUDENT ID</span>
-              <div class="row" style="gap:6px;">
-                <span id="stuProfileId" style="font-size:11.5px;font-weight:900;color:#86efac;">#NFL-1001</span>
-                <button type="button" data-action="edit-student-profile" class="btn btn-sm" style="background:#f59e0b;color:#0b2545;min-height:28px;padding:3px 10px;font-size:11px;font-weight:900;">✏️ Edit Profile</button>
+                    <div class="card nfl-pf stack-sm">
+            <div class="nfl-pf-top">
+              <div id="stuProfileAvatarBox" class="nfl-pf-av" data-action="edit-student-profile">👩‍⚕️</div>
+              <div class="nfl-pf-id">
+                <h2 id="stuProfileName">Student Name</h2>
+                <div id="stuProfileMobile" class="nfl-pf-sub">email</div>
               </div>
+              <button type="button" data-action="edit-student-profile" class="nfl-pf-edit">Edit</button>
             </div>
-            <div class="row" style="gap:13px;margin-top:12px;align-items:center;">
-              <div id="stuProfileAvatarBox" data-action="edit-student-profile" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,0.16);border:2.5px solid #fde68a;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;cursor:pointer;">👩‍⚕️</div>
-              <div style="min-width:0;flex:1;">
-                <h2 id="stuProfileName" style="margin:0;font-size:19.5px;font-weight:900;color:#ffffff !important;line-height:1.25;">Student Name</h2>
-                <div id="stuProfileYear" style="font-size:12.5px;color:#fde68a !important;font-weight:800;margin-top:2px;">B.Sc. Nursing</div>
-                <div id="stuProfileTarget" style="font-size:11.5px;color:#93c5fd !important;font-weight:700;margin-top:2px;">🎯 Target: AIIMS NORCET</div>
-              </div>
+            <div class="nfl-pf-tags">
+              <span id="stuProfileYear" class="nfl-tag">Student</span>
+              <span id="stuProfileTarget" class="nfl-tag">Target</span>
+              <span id="stuProfileId" class="nfl-tag">#NFL</span>
             </div>
-            <div style="margin-top:11px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.16);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:11.5px;color:#e2e8f0 !important;">
-              <span id="stuProfileMobile">✉️ Email</span>
-              <span id="stuProfileEmail">✉️ Add Email ID</span>
-            </div>
+            <div id="stuProfileEmail" class="hidden"></div>
+            <div id="nflPfExtra" class="nfl-pf-extra"></div>
           </div>
 
-          <!-- 4-Card Analytics Grid -->
-          <div class="grid-2">
-            <div class="stu-stat-card">
-              <div style="font-size:11px;color:var(--muted);font-weight:700;">TESTS SOLVED</div>
-              <div id="stuProfileTestsCount" style="font-size:20px;font-weight:900;color:var(--navy);">0</div>
-            </div>
-            <div class="stu-stat-card">
-              <div style="font-size:11px;color:var(--muted);font-weight:700;">AVG ACCURACY</div>
-              <div id="stuProfileAccuracy" style="font-size:20px;font-weight:900;color:var(--emerald);">0%</div>
-            </div>
-            <div class="stu-stat-card">
-              <div style="font-size:11px;color:var(--muted);font-weight:700;">BEST SCORE</div>
-              <div id="stuProfileBestScore" style="font-size:16px;font-weight:900;color:var(--text);">-</div>
-            </div>
-            <div class="stu-stat-card">
-              <div style="font-size:11px;color:var(--muted);font-weight:700;">SAVED TESTS</div>
-              <div id="stuProfileSavedCount" style="font-size:20px;font-weight:900;color:#d97706;">0</div>
-            </div>
+          <div class="nfl-pf-stats">
+            <div class="nfl-pf-stat"><b id="stuProfileTestsCount">0</b><span>Tests solved</span></div>
+            <div class="nfl-pf-stat"><b id="stuProfileAccuracy">0%</b><span>Accuracy</span></div>
+            <div class="nfl-pf-stat"><b id="stuProfileBestScore">-</b><span>Best score</span></div>
+            <div class="nfl-pf-stat"><b id="stuProfileSavedCount">0</b><span>Saved</span></div>
           </div>
 
-          <!-- Quick Student Actions -->
-          <div class="grid-2">
-            <button type="button" data-nav="tests" class="btn btn-sm btn-navy">📝 Attempt Tests</button>
-            <button type="button" data-nav="qbank" class="btn btn-sm btn-emerald">📚 Study Notes &amp; PDFs</button>
-            <button type="button" data-action="share-app-link" class="btn btn-sm btn-soft" style="border-color:var(--gold);">📤 Share App Link</button>
-            <button type="button" data-action="open-drive-vault" class="btn btn-sm btn-soft">📁 My Saved Files</button>
-            <button type="button" data-action="drawer-change-password" class="btn btn-sm btn-soft">🔑 Change Password</button>
+          <div class="nfl-menu">
+            <button type="button" data-nav="tests" class="nfl-menu-row"><span class="ic">📝</span>Attempt Tests<span class="ch">›</span></button>
+            <button type="button" data-nav="qbank" class="nfl-menu-row"><span class="ic">📚</span>Study Notes &amp; PDFs<span class="ch">›</span></button>
+            <button type="button" data-action="open-drive-vault" class="nfl-menu-row"><span class="ic">📁</span>My Saved Files<span class="ch">›</span></button>
+            <button type="button" data-action="share-app-link" class="nfl-menu-row"><span class="ic">📤</span>Share App Link<span class="ch">›</span></button>
+            <button type="button" data-action="drawer-change-password" class="nfl-menu-row"><span class="ic">🔑</span>Change Password<span class="ch">›</span></button>
           </div>
 
-          <!-- Permanent Solved Tests & Instant Answer Keys -->
+<!-- Permanent Solved Tests & Instant Answer Keys -->
           <div class="card stack-sm">
             <div class="row-between">
               <strong style="font-size:14px;">✅ Solved Papers &amp; Permanent Answers</strong>
@@ -2635,6 +2616,32 @@
         } catch (e) { cb(''); }
       }
 
+      /* NFL FIX: load a test PDF from this device first, then inline copy, then cloud storage (and cache it) */
+      function nflLoadTestPdf(t, cb) {
+        function viaRemote() {
+          if (t && t.pdfDataUrl) { cb(t.pdfDataUrl); return; }
+          if (!t || !t.pdfUrl) { cb(''); return; }
+          toast('⏳ Loading paper...', 'info');
+          fetch(t.pdfUrl)
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+            .then(function (b) {
+              var fr = new FileReader();
+              fr.onload = function () {
+                var d = String(fr.result || '');
+                if (d.indexOf('data:') !== 0) { cb(''); return; }
+                if (d.indexOf('data:application/pdf') !== 0) d = d.replace(/^data:[^;,]*/, 'data:application/pdf');
+                try { if (t.pdfId) savePdfBlob(t.pdfId, d, function () { }); } catch (e) { console.warn('[NFL]', e); }
+                cb(d);
+              };
+              fr.onerror = function () { cb(''); };
+              fr.readAsDataURL(b);
+            })
+            .catch(function () { cb(''); });
+        }
+        if (t && t.pdfId) { loadPdfBlob(t.pdfId, function (d) { if (d) cb(d); else viaRemote(); }); }
+        else viaRemote();
+      }
+
       function extractTextFromPdfBuffer(arrayBuffer) {
         try {
           var bytes = new Uint8Array(arrayBuffer);
@@ -2749,6 +2756,48 @@
       var DEFAULT_TG_CHAT = '';
       var SUPABASE_URL = 'https://zsicnozosylekooinzom.supabase.co';
       var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzaWNub3pvc3lsZWtvb2luem9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk3MTc5ODksImV4cCI6MjEwNTI5Mzk4OX0.Rz18VZeGMMpcvSAORz-x30v4YDSk8kxpZBM8nphZ-IQ';
+
+      var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_oVji7_Qzu2dbQTt2FdgJjQ_hVV52Nuv';
+      /* NFL: key fallback - if Supabase rejects the key (401/403), retry with the other saved key and remember the one that works */
+      (function nflKeyFallback() {
+        try {
+          if (window.__nflKeyFb || !window.fetch) return; window.__nflKeyFb = 1;
+          var KEYS = [SUPABASE_ANON_KEY, SUPABASE_PUBLISHABLE_KEY], origFetch = window.fetch;
+          function mkHeaders(h, key) {
+            var o = {};
+            if (h && typeof h.forEach === 'function' && !Array.isArray(h)) h.forEach(function (v, k) { o[k] = v; });
+            else if (Array.isArray(h)) h.forEach(function (p) { o[p[0]] = p[1]; });
+            else if (h) { for (var k in h) if (Object.prototype.hasOwnProperty.call(h, k)) o[k] = h[k]; }
+            Object.keys(o).forEach(function (k) { var l = k.toLowerCase(); if (l === 'apikey' || l === 'authorization') delete o[k]; });
+            o.apikey = key; if (key.indexOf('eyJ') === 0) o.Authorization = 'Bearer ' + key;
+            return o;
+          }
+          function keyOf(h) {
+            var v = ''; if (!h) return v;
+            if (typeof h.forEach === 'function' && !Array.isArray(h)) h.forEach(function (x, k) { if (k.toLowerCase() === 'apikey') v = x; });
+            else if (!Array.isArray(h)) { for (var k in h) if (k.toLowerCase() === 'apikey') v = h[k]; }
+            return v;
+          }
+          window.fetch = function (input, init) {
+            var self = this, args = arguments;
+            if (typeof input !== 'string' || input.indexOf('.supabase.co/') < 0 || input.indexOf('/storage/v1/object/public/') >= 0) return origFetch.apply(self, args);
+            return origFetch.apply(self, args).then(function (resp) {
+              if (resp.status !== 401 && resp.status !== 403) return resp;
+              var used = keyOf(init && init.headers), tries = KEYS.filter(function (k) { return k && k !== used; }), i = 0;
+              function next(last) {
+                if (i >= tries.length) return last;
+                var k = tries[i++], init2 = Object.assign({}, init || {}, { headers: mkHeaders(init && init.headers, k) });
+                return origFetch.call(self, input, init2).then(function (r2) {
+                  if (r2.status === 401 || r2.status === 403) return next(last);
+                  try { safeSet(K.SUPA_KEY, k); } catch (e) { console.warn('[NFL]', e); }
+                  return r2;
+                }).catch(function () { return next(last); });
+              }
+              return next(resp);
+            });
+          };
+        } catch (e) { console.warn('[NFL key fallback]', e); }
+      })();
       var SUPABASE_PUB_KEY = 'sb_publishable_oVji7_Qzu2dbQTt2FdgJjQ_hVV52Nuv';
 
       var K = {
@@ -4343,34 +4392,12 @@
           customSecSize: customSecSize || 20
         };
 
+        var secCount = (secMode !== 'none') ? Math.max(1, Math.ceil(totalQ / ((secMode === 'custom' ? (customSecSize || 20) : 20)))) : 1;
+        function nflTile(ic, val, lb) { return '<div class="nfl-i-tile"><span class="nfl-i-ic">' + ic + '</span><div><div class="nfl-i-val">' + val + '</div><div class="nfl-i-lb">' + lb + '</div></div></div>'; }
         var html =
-          '<div class="instr-anim-1" style="padding:12px;border-radius:12px;background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%);color:#ffffff;border:1.5px solid var(--gold);">' +
-            '<div class="row-between">' +
-              '<span class="badge" style="background:rgba(245,158,11,0.22);color:#fde68a;">OFFICIAL CBT EXAM HALL</span>' +
-              '<span style="font-size:11px;font-weight:800;color:#86efac;">Max Marks: ' + maxMarks + '</span>' +
-            '</div>' +
-            '<h3 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;line-height:1.3;">' + esc(title) + '</h3>' +
-            '<div style="font-size:11.5px;color:#cbd5e1;">Read all exam instructions carefully before starting your test.</div>' +
-          '</div>' +
-
-          '<div class="grid-2 instr-anim-2">' +
-            '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);">' +
-              '<div style="font-size:10.5px;color:var(--muted);font-weight:700;">TOTAL QUESTIONS</div>' +
-              '<div style="font-size:15.5px;font-weight:900;">' + totalQ + ' MCQs</div>' +
-            '</div>' +
-            '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);">' +
-              '<div style="font-size:10.5px;color:var(--muted);font-weight:700;">TIME DURATION</div>' +
-              '<div style="font-size:15.5px;font-weight:900;">' + durationMins + ' Minutes</div>' +
-            '</div>' +
-            '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);">' +
-              '<div style="font-size:10.5px;color:var(--muted);font-weight:700;">CORRECT ANSWER</div>' +
-              '<div style="font-size:15px;font-weight:900;color:var(--emerald);">+' + pM + ' Mark</div>' +
-            '</div>' +
-            '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);">' +
-              '<div style="font-size:10.5px;color:var(--muted);font-weight:700;">NEGATIVE MARKING</div>' +
-              '<div style="font-size:15px;font-weight:900;color:var(--danger);">-' + nM + ' Mark</div>' +
-            '</div>' +
-          '</div>' +
+          '<div class="instr-anim-1 nfl-i-head"><div class="nfl-i-title">' + esc(title) + '</div><div class="nfl-i-sub">Please read all the instructions carefully before you begin.</div></div>' +
+          '<div class="instr-anim-2 nfl-i-grid">' + nflTile('⏱️', durationMins + ' min', 'Duration') + nflTile('❓', totalQ, 'Questions') + nflTile('🏅', maxMarks, 'Max Marks') + nflTile('📑', secCount, secCount === 1 ? 'Section' : 'Sections') + '</div>' +
+          '<div class="instr-anim-2 nfl-i-marks"><span class="nfl-chip pos">+' + pM + ' correct</span><span class="nfl-chip neg">−' + nM + ' wrong</span><span class="nfl-chip">0 unanswered</span></div>' +
 
           '<div class="instr-anim-3 stack-sm" style="padding:10px 11px;border-radius:11px;background:var(--soft);border:1px solid var(--border);">' +
             '<div style="font-size:11.5px;font-weight:900;color:var(--navy);">🎨 QUESTION PALETTE COLOR GUIDE</div>' +
@@ -5030,6 +5057,32 @@
         renderTestsView();
       }
 
+      function nflInText(ms) {
+        var d = Number(ms) - Date.now(); if (!(d > 0)) return 'Starting now';
+        var h = d / 3600000; if (h < 1) return 'In ' + Math.max(1, Math.round(d / 60000)) + ' min';
+        if (h < 24) return 'In ' + Math.round(h) + ' hr';
+        var days = Math.ceil(h / 24); return days === 1 ? 'Tomorrow' : ('In ' + days + ' days');
+      }
+      function nflWhenText(ms) {
+        var dt = new Date(Number(ms)), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var hh = dt.getHours(), mm = dt.getMinutes(), ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12;
+        return dt.getDate() + ' ' + mo[dt.getMonth()] + ', ' + hh + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
+      }
+      function nflSubjIcon(name) {
+        var n = String(name || '').toLowerCase();
+        var map = [['anatom', '🦴'], ['physio', '🫀'], ['psych', '🧠'], ['sociolog', '👥'], ['biochem', '🧬'], ['nutri', '🥗'], ['microbio', '🦠'], ['pharma', '💊'], ['community', '🏘️'], ['foundation', '🏥'], ['child', '👶'], ['pediat', '👶'], ['obstet', '🤰'], ['midwif', '🤰'], ['medical', '🩺'], ['surgical', '🩺'], ['mental', '🧠'], ['research', '🔬'], ['statist', '📊'], ['english', '🔤'], ['computer', '💻'], ['pathol', '🔬'], ['genetic', '🧬'], ['management', '📋'], ['ethic', '⚖️']];
+        for (var i = 0; i < map.length; i++) if (n.indexOf(map[i][0]) !== -1) return map[i][1];
+        return '📘';
+      }
+      function nflAttemptedDone(t) {
+        var r = STATE.solvedTests[getSolvedTestKey(t.title)]; if (!r || t.isPdfPaper || r.pendingResult) return false;
+        return !(t.testMode === 'Live' && t.resultAt && Number(t.resultAt) > Date.now() && !t.resultAnnounced);
+      }
+      function nflAttemptChip(rec) {
+        var sc = rec ? (esc(rec.score) + ' / ' + esc(rec.maxScore)) : '';
+        return '<span class="nfl-chip-done" style="font-size:12px;font-weight:900;color:var(--emerald-dark,#047857);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">📊 ' + sc + ' • Result ›</span>';
+      }
+
       function renderPhoto2TestCard(t, realIdx, isAnnouncedCard) {
         var uid = getTestUniqueId(t, realIdx);
         var qCount = t.isPdfPaper ? (t.qCount || 100) : (t.qs ? t.qs.length : (t.qCount || 20));
@@ -5039,11 +5092,12 @@
         var dParts = dateStr.split(/\s+/);
         var dDay = dParts[0] || '22';
         var dMon = dParts[1] || 'Nov';
+        if (t.liveStartAt && !isNaN(Number(t.liveStartAt)) && (t.testMode === 'Live' || t.status === 'Upcoming')) { var nflD = new Date(Number(t.liveStartAt)); dDay = String(nflD.getDate()); dMon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][nflD.getMonth()]; }
         var nowMs = Date.now();
 
         var isNoStatus = (t.status === 'None');
         var hideResultOrLiveTag = (t.testMode === 'Subject' || STATE.testMode === 'Subject');
-        var isResultReady = !isNoStatus && !hideResultOrLiveTag && (!!isAnnouncedCard || t.status === 'Past' || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && nowMs >= Number(t.resultAt)))));
+        var isResultReady = !isNoStatus && !hideResultOrLiveTag && (!!isAnnouncedCard || t.status === 'Past' || (t.liveEndAt && nowMs >= Number(t.liveEndAt)) || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && nowMs >= Number(t.resultAt)))));
         var st = isNoStatus ? 'None' : (isResultReady ? 'ResultAnnounced' : (t.status || 'Live'));
         if (!isNoStatus && !hideResultOrLiveTag && t.liveStartAt && nowMs < Number(t.liveStartAt)) st = 'Upcoming';
 
@@ -5052,9 +5106,9 @@
           : (hideResultOrLiveTag
             ? '<span class="badge badge-soft-navy" style="font-size:10px;">📚 Subject Test</span>'
             : (st === 'ResultAnnounced'
-              ? '<span class="p2-pill-announced">✅ Result Announced</span>'
+              ? '<span class="p2-pill-announced">Result Out</span>'
               : (st === 'Upcoming'
-                ? '<span class="p2-pill-upcoming">🗓️ Scheduled</span>'
+                ? '<span class="p2-pill-upcoming">' + nflInText(t.liveStartAt) + '</span>'
                 : (st === 'Past' ? '<span class="p2-pill-past">Result Out</span>' : '<span class="p2-pill-live">• LIVE</span>'))));
 
         var isSaved = STATE.savedTestIds.indexOf(uid) !== -1;
@@ -5078,14 +5132,15 @@
           timerBannerHtml = '<div style="margin-top:5px;"><span class="live-countdown-pill">🏆 Result in <span data-countdown-target="' + Number(t.resultAt) + '">' + formatCountdownMs(Number(t.resultAt) - nowMs) + '</span></span></div>';
         }
 
+        if (st === 'Upcoming' && t.liveStartAt && Number(t.liveStartAt) - nowMs > 86400000) timerBannerHtml = '<div class="nfl-when">🕒 Starts ' + nflWhenText(t.liveStartAt) + '</div>';
         var solKey = getSolvedTestKey(t.title);
         var solvedRec = STATE.solvedTests[solKey];
         var actionBtnHtml = '';
+        var nflPerfKey = '';
         if (st === 'ResultAnnounced') {
           if (solvedRec && !t.isPdfPaper) {
             actionBtnHtml =
-              '<button type="button" data-action="view-solved-scorecard" data-val="' + esc(solKey) + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">🏆 View Result (' + esc(solvedRec.score) + ')</button>' +
-              '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn" title="Reattempt">🔄 Practice</button>';
+              nflAttemptChip(solvedRec); nflPerfKey = solKey;
           } else {
             actionBtnHtml = '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">📊 View Answer Key &amp; Attempt →</button>';
           }
@@ -5097,14 +5152,13 @@
             actionBtnHtml = '<button type="button" data-action="view-live-congrats" data-val="' + esc(solKey) + '" class="p2-action-btn filled" style="background:#0284c7;border-color:#0284c7;">🎉 Submitted (Result Soon)</button>';
           } else {
             actionBtnHtml =
-              '<button type="button" data-action="view-solved-scorecard" data-val="' + esc(solKey) + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">👁️ View Ans (' + esc(solvedRec.score) + ')</button>' +
-              '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn" title="Reattempt Test">🔄 Reattempt</button>';
+              nflAttemptChip(solvedRec); nflPerfKey = solKey;
           }
         } else {
           actionBtnHtml = '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn filled">Start Test →</button>';
         }
 
-        return '<div class="p2-test-card"' + (st === 'ResultAnnounced' ? ' style="border-color:rgba(5,150,105,0.45);"' : '') + '>' +
+        return '<div class="p2-test-card' + (nflPerfKey ? ' nfl-perf' : '') + (st === 'Upcoming' ? ' nfl-up" data-up="' + realIdx : '') + '"' + (nflPerfKey ? ' data-perf="' + esc(nflPerfKey) + '"' : '') + (st === 'ResultAnnounced' ? ' style="border-color:rgba(5,150,105,0.45);"' : '') + '>' +
           '<div class="row" style="align-items:flex-start;gap:11px;">' +
             '<div class="p2-date-tile">' +
               '<span style="font-size:15px;">' + esc(dDay) + '</span>' +
@@ -5112,7 +5166,7 @@
             '</div>' +
             '<div style="min-width:0;flex:1;">' +
               '<div class="row-between" style="align-items:flex-start;gap:6px;">' +
-                '<div style="font-weight:900;font-size:14.5px;color:var(--text);line-height:1.3;">' + esc(t.title) + '</div>' +
+                '<div class="nfl-tt" style="font-weight:900;font-size:14.5px;color:var(--text);line-height:1.3;cursor:pointer;">' + esc(t.title) + '</div>' +
                 pillHtml +
               '</div>' +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;font-weight:600;">' +
@@ -5155,6 +5209,7 @@
         var dirGrid = document.getElementById('testsDirectoryGrid');
         var feedWrap = document.getElementById('testsFeedWrapper');
         if (!dirGrid || !feedWrap) return;
+        dirGrid.classList.remove('nfl-dir-list');
 
         var qStr = (STATE.testSearchQuery || '').trim().toLowerCase();
 
@@ -5193,20 +5248,25 @@
           subHeader.classList.add('hidden');
           feedWrap.innerHTML = '';
           dirGrid.classList.remove('hidden');
-          dirGrid.innerHTML = STATE.subjects.map(function (s, sIdx) {
-            var uploadedCount = STATE.tests.filter(function (t) {
-              return (t.testMode === 'Subject' && matchesSubjectTest(t, s.name));
-            }).length;
-            var totalPapers = 1 + uploadedCount;
-            return '<button type="button" class="exam-portal-card" data-action="open-subject-tests" data-val="' + esc(s.name) + '">' +
-              '<div class="row-between">' +
-                '<span style="font-size:19px;">📖</span>' +
-                '<span class="badge badge-emerald" style="font-size:10px;">' + totalPapers + ' Tests</span>' +
-              '</div>' +
-              '<div style="font-weight:900;font-size:13px;color:var(--navy);line-height:1.3;">' + esc(s.name) + '</div>' +
-              '<div style="font-size:10.5px;color:var(--muted);">' + esc(s.sub) + '</div>' +
-            '</button>';
+          var yrSel = STATE.nflSubjYear || 'All', yrCount = {}, yrOrder = [];
+          STATE.subjects.forEach(function (s) { var y = String(s.year || '').trim(); if (!y) return; if (!yrCount[y]) { yrCount[y] = 0; yrOrder.push(y); } yrCount[y]++; });
+          if (yrSel !== 'All' && !yrCount[yrSel]) yrSel = 'All';
+          var chips = '';
+          if (yrOrder.length) {
+            chips = '<div class="nfl-chips"><button type="button" data-nfl-year="All" class="nfl-chipbtn' + (yrSel === 'All' ? ' on' : '') + '">All (' + STATE.subjects.length + ')</button>' +
+              yrOrder.map(function (y) { return '<button type="button" data-nfl-year="' + esc(y) + '" class="nfl-chipbtn' + (yrSel === y ? ' on' : '') + '">' + esc(y) + ' (' + yrCount[y] + ')</button>'; }).join('') + '</div>';
+          }
+          var rows = STATE.subjects.filter(function (s) { return yrSel === 'All' || String(s.year || '').trim() === yrSel; }).map(function (s) {
+            var subTests = STATE.tests.filter(function (t) { return t.testMode === 'Subject' && matchesSubjectTest(t, s.name); });
+            var total = 1 + subTests.length;
+            var done = subTests.filter(function (t) { return !!STATE.solvedTests[getSolvedTestKey(t.title)]; }).length + (STATE.solvedTests[getSolvedTestKey(s.name + ' Practice Test')] ? 1 : 0);
+            return '<button type="button" class="nfl-subj-row" data-action="open-subject-tests" data-val="' + esc(s.name) + '">' +
+              '<span class="nfl-subj-ic">' + nflSubjIcon(s.name) + '</span>' +
+              '<span class="nfl-subj-mid"><span class="nfl-subj-name">' + esc(s.name) + '</span><span class="nfl-subj-bar"><i style="width:' + Math.round(done * 100 / total) + '%"></i></span></span>' +
+              '<span class="nfl-subj-cnt">' + done + '/' + total + '</span><span class="nfl-subj-chev">›</span></button>';
           }).join('');
+          dirGrid.classList.add('nfl-dir-list');
+          dirGrid.innerHTML = chips + (rows || '<div class="card" style="text-align:center;color:var(--muted);">No subjects found for this year.</div>');
           return;
         }
 
@@ -5233,7 +5293,7 @@
             if (STATE.subjects[si].name === STATE.testSubjectFilter) {
               var subObj = STATE.subjects[si];
               liveCards.push(
-                '<div class="p2-test-card">' +
+                '<div class="p2-test-card' + (STATE.solvedTests[getSolvedTestKey(subObj.name + ' Practice Test')] ? ' nfl-perf" data-perf="' + esc(getSolvedTestKey(subObj.name + ' Practice Test')) : '') + '">' +
                   '<div class="row" style="align-items:flex-start;gap:11px;">' +
                     '<div class="p2-date-tile"><span style="font-size:16px;">📖</span><span style="font-size:10px;">QBank</span></div>' +
                     '<div style="min-width:0;flex:1;">' +
@@ -5247,7 +5307,7 @@
                     var qk = getSolvedTestKey(subObj.name + ' Practice Test');
                     var qSol = STATE.solvedTests[qk];
                     if (qSol) {
-                      return '<div class="row" style="gap:5px;"><button type="button" data-action="view-solved-scorecard" data-val="' + esc(qk) + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">👁️ View Ans</button><button type="button" data-action="qbank-test-intro" data-val="' + si + '" class="p2-action-btn">🔄 Reattempt</button></div>';
+                      return nflAttemptChip(qSol);
                     }
                     return '<button type="button" data-action="qbank-test-intro" data-val="' + si + '" class="p2-action-btn filled">Start Test →</button>';
                   })() +
@@ -5283,7 +5343,7 @@
           }
 
           var isSubjectDirect = (STATE.testMode === 'Subject' && !STATE.testSavedOnly && !qStr);
-          var isAnnounced = !isSubjectDirect && (t.status === 'Past' || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && Date.now() >= Number(t.resultAt)))));
+          var isAnnounced = !isSubjectDirect && (t.status === 'Past' || nflAttemptedDone(t) || (t.liveEndAt && t.status !== 'None' && Date.now() >= Number(t.liveEndAt)) || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && Date.now() >= Number(t.resultAt)))));
           var cardHtml = renderPhoto2TestCard(t, idx, isAnnounced);
           var st = t.status || 'Live';
           if (!isSubjectDirect && t.liveStartAt && Date.now() < Number(t.liveStartAt)) st = 'Upcoming';
@@ -5299,21 +5359,10 @@
           out.push('<div class="stack-sm">' + liveCards.join('') + '</div>');
         }
         if (STATE.testMode !== 'Subject' && upcomingCards.length) {
-          out.push('<h3 style="margin:6px 0 0;font-size:15px;font-weight:900;color:var(--text);">🗓️ Scheduled / Upcoming Live Tests</h3><div class="stack-sm">' + upcomingCards.join('') + '</div>');
+          out.push('<h3 class="nfl-sec">Upcoming Tests</h3><div class="stack-sm">' + upcomingCards.join('') + '</div>');
         }
-        if (STATE.testMode !== 'Subject' && announcedCards.length) {
-          out.push(
-            '<div class="result-announced-section stack-sm">' +
-              '<div class="row-between">' +
-                '<h3 style="margin:0;font-size:15.5px;font-weight:900;color:var(--emerald-dark);">🏆 Result Announced</h3>' +
-                '<span class="badge badge-emerald">AUTO-UPDATED (24 HRS)</span>' +
-              '</div>' +
-              '<div class="stack-sm">' + announcedCards.join('') + '</div>' +
-            '</div>'
-          );
-        }
-        if (STATE.testMode !== 'Subject' && pastCards.length) {
-          out.push('<h3 style="margin:6px 0 0;font-size:15px;font-weight:900;color:var(--text);">Past Tests</h3><div class="stack-sm">' + pastCards.join('') + '</div>');
+        if (STATE.testMode !== 'Subject' && (announcedCards.length || pastCards.length)) {
+          out.push('<div class="result-announced-section nfl-past-list stack-sm"><h3 class="nfl-sec">Past Tests</h3><div class="stack-sm">' + announcedCards.concat(pastCards).join('') + '</div></div>');
         }
 
         if (!out.length) {
@@ -5334,9 +5383,9 @@
         var count = Math.max(1, parseInt(testObj.qCount, 10) || 100);
         var mins = Math.max(1, parseInt(testObj.duration, 10) || 90);
 
-        loadPdfBlob(testObj.pdfId, function (dataUrl) {
+        nflLoadTestPdf(testObj, function (dataUrl) {
           if (!dataUrl) {
-            toast('PDF file data not found in browser storage. Please re-upload in Admin Studio.', 'error');
+            toast('Paper PDF could not be loaded. Check your internet and try again. If it keeps failing, ask Admin to tap "Fix PDF Tests".', 'error');
             return;
           }
           STATE.pdfOmr = {
@@ -5350,7 +5399,7 @@
 
           document.getElementById('pdfOmrTitle').textContent = testObj.title;
           document.getElementById('pdfOmrSub').textContent = testObj.category + ' • ' + count + ' Questions • +1.00 / -0.33';
-          document.getElementById('pdfPaperFrame').src = dataUrl;
+          nflMountOmrPdf(dataUrl);
           switchPdfOmrPane('paper');
           renderPdfOmrBubbles();
           document.getElementById('pdfOmrScreen').classList.add('open');
@@ -5411,7 +5460,7 @@
         if (STATE.pdfOmrTimer) clearInterval(STATE.pdfOmrTimer);
         STATE.pdfOmrTimer = null;
         STATE.pdfOmr = null;
-        document.getElementById('pdfPaperFrame').src = 'about:blank';
+        document.getElementById('pdfPaperFrame').src = 'about:blank'; nflUnmountOmrPdf();
         document.getElementById('pdfOmrScreen').classList.remove('open');
         syncActiveSectionScreenshotPolicy();
         toast('PDF Paper exited.', 'info');
@@ -5426,7 +5475,7 @@
         for (var i = 0; i < p.ans.length; i++) if (p.ans[i] !== null) attempted++;
         var skipped = p.count - attempted;
 
-        document.getElementById('pdfPaperFrame').src = 'about:blank';
+        document.getElementById('pdfPaperFrame').src = 'about:blank'; nflUnmountOmrPdf();
         document.getElementById('pdfOmrScreen').classList.remove('open');
         syncActiveSectionScreenshotPolicy();
         STATE.pdfOmr = null;
@@ -6030,6 +6079,7 @@
         if (!fp) return;
         document.getElementById('fullPageTitle').innerHTML = title || 'Full Screen';
         document.getElementById('fullPageBody').innerHTML = bodyHtml || '';
+        document.getElementById('fullPageBody').removeAttribute('data-v14-enhanced'); document.getElementById('fullPageBody').removeAttribute('data-v14-qimg');
         document.getElementById('fullPageFooterInner').innerHTML = footerHtml || '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>';
         var backBtn = document.getElementById('fullPageBackBtn');
         if (backBtn) {
@@ -6056,95 +6106,168 @@
         openFullPageScreen(title, bodyHtml, fixedFooter, backAction || 'close-fullpage', backVal);
       }
 
-      function openZoomablePdfFullScreen(title, dataUrlOrBlobUrl) {
-        var isBlob = /^blob:/i.test(dataUrlOrBlobUrl);
-        var pdfSrc = dataUrlOrBlobUrl;
-        var rawBytes = null;
-        if (!isBlob) {
-          var isPdfData = /^data:application\/pdf/i.test(dataUrlOrBlobUrl);
-          var normalizedData = isPdfData
-            ? dataUrlOrBlobUrl
-            : ('data:application/pdf;base64,' + String(dataUrlOrBlobUrl || '').replace(/^data:[^;]+;base64,/, ''));
-          var bObj = dataUrlToPdfBlob(normalizedData);
-          if (bObj) {
-            pdfSrc = URL.createObjectURL(bObj);
-          } else {
-            pdfSrc = normalizedData;
+      /* ===== NFL: APK-safe PDF reader (pdf.js canvas pages, lazy, zoom) + crash-safe download ===== */
+      var NFL_PDFJS_VER = '3.11.174';
+      function nflLoadPdfJs(ok, fail) {
+        if (window.pdfjsLib) { ok(); return; }
+        var done = false, s = document.createElement('script');
+        function finish(good) { if (done) return; done = true; if (good) ok(); else fail(); }
+        s.src = window.__nflPdfJsSrc || ('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + NFL_PDFJS_VER + '/build/pdf.min.js');
+        s.onload = function () {
+          var tries = 0;
+          (function wait() {
+            if (window.pdfjsLib) {
+              try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = window.__nflPdfWorkerSrc || ('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + NFL_PDFJS_VER + '/build/pdf.worker.min.js'); } catch (e) { console.warn('[NFL]', e); }
+              finish(true);
+            } else if (++tries > 50) finish(false); else setTimeout(wait, 100);
+          })();
+        };
+        s.onerror = function () { finish(false); };
+        document.head.appendChild(s);
+        setTimeout(function () { finish(false); }, 25000);
+      }
+      function nflPdfBytes(src, cb) {
+        try {
+          if (/^data:/i.test(src)) {
+            var bin = atob(src.split(',')[1] || ''), u = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+            cb(u); return;
           }
-          try {
-            var b64Part = normalizedData.split(',')[1] || '';
-            if (b64Part) {
-              var binStr = atob(b64Part);
-              rawBytes = new Uint8Array(binStr.length);
-              for (var bi = 0; bi < binStr.length; bi++) rawBytes[bi] = binStr.charCodeAt(bi);
-            }
-          } catch (e) { console.warn('[NFL]', e); }
+          fetch(src).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { cb(new Uint8Array(ab)); }).catch(function () { cb(null); });
+        } catch (e) { cb(null); }
+      }
+      function nflPdfMount(box, src, hooks) {
+        hooks = hooks || {};
+        var ctl = { scale: 1, doc: null, obs: null, holders: [], rendered: {}, dead: false, inner: null };
+        function msg(t) { box.innerHTML = '<div style="padding:28px 14px;text-align:center;color:#475569;font-weight:700;font-size:13px;line-height:1.6;">' + t + '</div>'; }
+        function fail(t) { msg(t); if (hooks.onFail) hooks.onFail(); }
+        msg('⏳ Loading PDF...');
+        function renderPage(h) {
+          var n = parseInt(h.getAttribute('data-p'), 10); if (ctl.rendered[n] || ctl.dead) return; ctl.rendered[n] = 1;
+          ctl.doc.getPage(n).then(function (page) {
+            if (ctl.dead || !ctl.rendered[n]) return;
+            var base = page.getViewport({ scale: 1 }), cssW = h.clientWidth || 360, dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var sc = Math.min(2.2, Math.max(0.5, (cssW * dpr) / base.width)), vp = page.getViewport({ scale: sc }), cv = document.createElement('canvas');
+            cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+            cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;';
+            h.appendChild(cv);
+            page.render({ canvasContext: cv.getContext('2d'), viewport: vp, canvas: cv }).promise.catch(function () { });
+          }).catch(function () { delete ctl.rendered[n]; });
         }
-
-        var cleanFileName = (title || 'Document').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
+        function dropPage(h) {
+          var n = parseInt(h.getAttribute('data-p'), 10); if (!ctl.rendered[n]) return; delete ctl.rendered[n];
+          var c = h.querySelector('canvas'); if (c) { c.width = 0; c.height = 0; if (c.parentNode) c.parentNode.removeChild(c); }
+        }
+        function setupObserver() {
+          if (ctl.obs) { try { ctl.obs.disconnect(); } catch (e) { } ctl.obs = null; }
+          if (!('IntersectionObserver' in window)) { ctl.holders.slice(0, 30).forEach(renderPage); return; }
+          ctl.obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) { if (en.isIntersecting) renderPage(en.target); else dropPage(en.target); });
+          }, { rootMargin: '900px 0px 900px 0px' });
+          ctl.holders.forEach(function (h) { ctl.obs.observe(h); });
+        }
+        function start(params, retried) {
+          window.pdfjsLib.getDocument(params).promise.then(function (doc) {
+            if (ctl.dead) return null;
+            ctl.doc = doc;
+            return doc.getPage(1).then(function (p1) {
+              var vp = p1.getViewport({ scale: 1 }), ratio = vp.height / vp.width;
+              box.innerHTML = '';
+              var inner = document.createElement('div'); inner.style.cssText = 'width:100%;margin:0 auto;'; box.appendChild(inner); ctl.inner = inner;
+              for (var n = 1; n <= doc.numPages; n++) {
+                var h = document.createElement('div'); h.setAttribute('data-p', n);
+                h.style.cssText = 'position:relative;width:100%;height:0;padding-top:' + (ratio * 100) + '%;background:#ffffff;margin:0 0 8px;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden;';
+                inner.appendChild(h); ctl.holders.push(h);
+              }
+              setupObserver();
+              if (hooks.onReady) hooks.onReady(doc.numPages);
+            });
+          }).catch(function (err) {
+            console.warn('[NFL pdf]', err);
+            if (params.url && !retried) { start({ url: params.url, disableRange: true, disableStream: true }, true); return; }
+            fail('❌ Could not open this PDF.<br/>Check your internet connection or tap "Open in Browser" below.');
+          });
+        }
+        ctl.zoom = function (f) {
+          ctl.scale = Math.max(1, Math.min(3, ctl.scale * f)); if (!ctl.inner) return;
+          ctl.inner.style.width = (ctl.scale * 100) + '%';
+          ctl.holders.forEach(dropPage); setupObserver();
+        };
+        ctl.destroy = function () { ctl.dead = true; try { if (ctl.obs) ctl.obs.disconnect(); } catch (e) { } try { if (ctl.doc) ctl.doc.destroy(); } catch (e2) { } };
+        nflLoadPdfJs(function () {
+          if (/^https?:\/\//i.test(src)) start({ url: src, rangeChunkSize: 262144, disableAutoFetch: true }, false);
+          else nflPdfBytes(src, function (bytes) { if (bytes && bytes.length) start({ data: bytes }, true); else fail('❌ PDF data not found.'); });
+        }, function () { fail('❌ The PDF viewer could not load (check your internet).<br/>Tap "Open in Browser" below.'); });
+        return ctl;
+      }
+      var NFL_PDF_CTL = null, NFL_OMR_CTL = null;
+      function nflIsDriveUrl(u) { return /drive\.google\.com/i.test(u || ''); }
+      function nflPdfDownloadUrl(url, fileName) {
+        try { if (/\/storage\/v1\/object\/public\//i.test(url) && url.indexOf('download=') < 0) return url + (url.indexOf('?') < 0 ? '?' : '&') + 'download=' + encodeURIComponent(fileName); } catch (e) { }
+        return url;
+      }
+      function nflOpenInBrowser(url) {
+        if (/Android/i.test(navigator.userAgent || '')) {
+          var m = String(url).match(/^(https?):\/\/(.*)$/i);
+          if (m) { window.location.href = 'intent://' + m[2] + '#Intent;scheme=' + m[1].toLowerCase() + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; return; }
+        }
+        var w = null; try { w = window.open(url, '_blank'); } catch (e) { }
+        if (!w) { var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 300); }
+      }
+      function nflDownloadPdfFile(url, fileName) {
+        if (nflIsDriveUrl(url)) { nflOpenInBrowser(normalizeDrivePdfUrls(url).downloadUrl); return; }
+        var dl = nflPdfDownloadUrl(url, fileName || 'book.pdf');
+        try {
+          var f = document.createElement('iframe'); f.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden;'; f.src = dl; document.body.appendChild(f);
+          setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 60000);
+          toast('⬇️ Download starting... If nothing happens, tap "🌐 Open in Browser".', 'info');
+        } catch (e) { nflOpenInBrowser(dl); }
+      }
+      function nflMountOmrPdf(dataUrl) {
+        try {
+          var fr = document.getElementById('pdfPaperFrame'); if (!fr || !fr.parentNode) { return; }
+          var box = document.getElementById('pdfPaperMount');
+          if (!box) { box = document.createElement('div'); box.id = 'pdfPaperMount'; box.style.cssText = 'flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#e5e7eb;padding:6px;'; fr.parentNode.insertBefore(box, fr); }
+          fr.style.display = 'none'; box.style.display = 'block';
+          if (NFL_OMR_CTL) NFL_OMR_CTL.destroy();
+          NFL_OMR_CTL = nflPdfMount(box, dataUrl, { onFail: function () { box.style.display = 'none'; fr.style.display = 'block'; fr.src = dataUrl; } });
+        } catch (e) { console.warn('[NFL]', e); try { document.getElementById('pdfPaperFrame').src = dataUrl; } catch (e2) { } }
+      }
+      function nflUnmountOmrPdf() {
+        try { if (NFL_OMR_CTL) { NFL_OMR_CTL.destroy(); NFL_OMR_CTL = null; } var pm = document.getElementById('pdfPaperMount'); if (pm) pm.innerHTML = ''; } catch (e) { console.warn('[NFL]', e); }
+      }
+      function openZoomablePdfFullScreen(title, src) {
+        src = String(src || '');
+        var isRemote = /^https?:\/\//i.test(src);
+        var fileName = (title || 'Document').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
         var bodyHtml =
           '<div class="row-between" style="flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
             '<span class="badge badge-emerald">📄 PDF READER</span>' +
-            '<a href="' + pdfSrc + '" download="' + esc(cleanFileName) + '" class="btn btn-sm btn-emerald">⬇️ Save PDF File</a>' +
+            '<div class="row" style="gap:6px;align-items:center;">' +
+              '<button type="button" data-nfl-pdfz="0.8" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 12px;">−</button>' +
+              '<span id="nflPdfPg" style="font-size:11.5px;font-weight:800;color:var(--muted);min-width:58px;text-align:center;">—</span>' +
+              '<button type="button" data-nfl-pdfz="1.25" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 12px;">+</button>' +
+            '</div>' +
           '</div>' +
-          '<div id="pdfCanvasPagesWrap" class="stack-sm" style="background:#ffffff;padding:8px;border-radius:8px;min-height:60vh;">' +
-            '<iframe src="' + pdfSrc + '" style="width:100%;min-height:68vh;border:none;display:block;background:#ffffff;"></iframe>' +
-          '</div>';
-
-        openFullScreenZoomModal('📕 ' + esc(title), bodyHtml,
-          '<button type="button" data-action="close-modal" class="btn btn-navy" style="width:100%;">Close PDF</button>'
-        );
+          '<div id="pdfCanvasPagesWrap" style="background:#e5e7eb;padding:6px;border-radius:8px;min-height:60vh;overflow-x:auto;-webkit-overflow-scrolling:touch;"></div>';
+        var actions = isRemote
+          ? '<button type="button" data-nfl-pdfdl="' + esc(src) + '" data-nfl-fn="' + esc(fileName) + '" class="btn btn-emerald">⬇️ Download</button>' +
+            '<button type="button" data-nfl-pdfopen="' + esc(src) + '" class="btn btn-soft">🌐 Open in Browser</button>'
+          : '';
+        var footerHtml = (actions ? '<div class="grid-2" style="width:100%;gap:8px;margin-bottom:6px;">' + actions + '</div>' : '') +
+          '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close PDF</button>';
+        openFullScreenZoomModal('📕 ' + esc(title), bodyHtml, footerHtml);
         setStudentTestProtection(isSectionScreenshotBlocked('pdfs'));
-
-        // Render PDF pages to crisp canvases via PDF.js when available so Android WebViews never show a blank white box
-        try {
-          function startPdfJsWithBytes(bytes) {
-            if (!bytes || !bytes.length) return;
-
-            function renderWithPdfJs() {
-              if (!window.pdfjsLib) return;
-              window.pdfjsLib.getDocument({ data: bytes }).promise.then(function (pdfDoc) {
-                var wrap = document.getElementById('pdfCanvasPagesWrap');
-                if (!wrap) return;
-                wrap.innerHTML = '';
-                var totalPages = Math.min(pdfDoc.numPages, 25);
-                for (var p = 1; p <= totalPages; p++) {
-                  (function (pageNum) {
-                    pdfDoc.getPage(pageNum).then(function (page) {
-                      var vp = page.getViewport({ scale: 1.5 });
-                      var cnv = document.createElement('canvas');
-                      cnv.width = vp.width;
-                      cnv.height = vp.height;
-                      cnv.style.width = '100%';
-                      cnv.style.height = 'auto';
-                      cnv.style.display = 'block';
-                      cnv.style.marginBottom = '8px';
-                      wrap.appendChild(cnv);
-                      page.render({ canvasContext: cnv.getContext('2d'), viewport: vp });
-                    });
-                  })(p);
-                }
-              }).catch(function () {});
-            }
-
-            if (window.pdfjsLib) {
-              renderWithPdfJs();
-            } else {
-              var s = document.createElement('script');
-              s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-              s.onload = renderWithPdfJs;
-              document.head.appendChild(s);
-            }
-          }
-          if (rawBytes) {
-            startPdfJsWithBytes(rawBytes);
-          } else if (isBlob) {
-            fetch(pdfSrc).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
-              startPdfJsWithBytes(new Uint8Array(ab));
-            }).catch(function () {});
-          }
-        } catch (e) { console.warn('[NFL]', e); }
+        if (NFL_PDF_CTL) { NFL_PDF_CTL.destroy(); NFL_PDF_CTL = null; }
+        var box = document.getElementById('pdfCanvasPagesWrap');
+        if (box) NFL_PDF_CTL = nflPdfMount(box, src, { onReady: function (n) { var pg = document.getElementById('nflPdfPg'); if (pg) pg.textContent = n + (n === 1 ? ' page' : ' pages'); } });
       }
+      document.addEventListener('click', function (ev) {
+        var t = ev.target; if (!t || !t.closest) return;
+        var z = t.closest('[data-nfl-pdfz]'); if (z) { if (NFL_PDF_CTL) NFL_PDF_CTL.zoom(parseFloat(z.getAttribute('data-nfl-pdfz'))); return; }
+        var d = t.closest('[data-nfl-pdfdl]'); if (d) { nflDownloadPdfFile(d.getAttribute('data-nfl-pdfdl'), d.getAttribute('data-nfl-fn')); return; }
+        var o = t.closest('[data-nfl-pdfopen]'); if (o) { nflOpenInBrowser(o.getAttribute('data-nfl-pdfopen')); return; }
+      });
 
       // Modals & Exit Flow
       function openModal(title, body, footer, withConfetti) {
@@ -6582,6 +6705,7 @@
             var bItem = STATE.books[parseInt(val, 10)];
             if (!bItem) break;
             function openBookPdfByUrl(rawU) {
+              if (!nflIsDriveUrl(rawU)) { openZoomablePdfFullScreen(bItem.title, rawU); return; }
               var norm = normalizeDrivePdfUrls(rawU);
               openFullScreenZoomModal('📘 ' + esc(bItem.title),
                 '<iframe src="' + esc(norm.viewUrl) + '" style="width:100%;min-height:72vh;border:none;background:#fff;"></iframe>',
@@ -6614,6 +6738,7 @@
           case 'book-pdf-download': {
             var bItemD = STATE.books[parseInt(val, 10)];
             if (!bItemD) break;
+            if (bItemD.pdfUrl) { nflDownloadPdfFile(bItemD.pdfUrl, (bItemD.title || 'Book').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf'); break; }
             function triggerBlobPdfDownload(blobObj, titleStr) {
               var fileName = (titleStr || 'Book').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
               var bUrl = URL.createObjectURL(blobObj);
@@ -7625,7 +7750,7 @@
             break;
           case 'admin-sub-tab': {
             var n = parseInt(val, 10) || 1;
-            for (var k = 1; k <= 5; k++) {
+            for (var k = 1; k <= 6; k++) {
               var tEl = document.getElementById('admTab' + k);
               var pEl = document.getElementById('admPane' + k);
               if (tEl) tEl.classList.toggle('active', k === n);
@@ -7709,6 +7834,9 @@
               resultAtMs = liveStartMs + Math.round(hrsNum * 3600 * 1000);
             }
 
+            var nflLiveHrs = parseFloat((document.getElementById('pubTestLiveHours') || {}).value) || 0;
+            var nflLiveEndMs = (nflLiveHrs > 0 && (status === 'Live' || status === 'Upcoming')) ? (liveStartMs + Math.round(nflLiveHrs * 3600 * 1000)) : 0;
+
             var newTestObj = {
               id: 'tst_' + Date.now(),
               title: title,
@@ -7726,6 +7854,7 @@
               status: status,
               liveStartAt: liveStartMs,
               resultAt: resultAtMs,
+              liveEndAt: nflLiveEndMs,
               resultAnnounced: status === 'Past',
               isPdfPaper: false,
               qs: []
@@ -7766,11 +7895,23 @@
               finalizeTestPublish(newTestObj);
             } else if (STATE.draftPdfDataUrl) {
               var pdfId = 'pdf_' + Date.now();
-              savePdfBlob(pdfId, STATE.draftPdfDataUrl, function () {
+              var nflDraftPdf = STATE.draftPdfDataUrl, nflDraftName = STATE.draftPdfName;
+              toast('☁️ Uploading PDF paper to cloud for students...', 'info');
+              savePdfBlob(pdfId, nflDraftPdf, function () {
                 newTestObj.isPdfPaper = true;
                 newTestObj.pdfId = pdfId;
-                newTestObj.pdfName = STATE.draftPdfName;
-                finalizeTestPublish(newTestObj);
+                newTestObj.pdfName = nflDraftName;
+                /* NFL FIX: students open the paper from cloud storage (their phone does not have this PDF) */
+                uploadPdfToSupabaseStorage(pdfId, nflDraftPdf, nflDraftName || newTestObj.title, function (cloudUrl) {
+                  if (cloudUrl) {
+                    newTestObj.pdfUrl = cloudUrl;
+                  } else if (nflDraftPdf.length <= 2600000) {
+                    newTestObj.pdfDataUrl = nflDraftPdf;
+                  } else {
+                    toast('⚠️ PDF cloud upload failed - students will NOT see this paper yet. Check internet / run Supabase SQL setup (nfl-pdfs bucket), then tap "Fix PDF Tests".', 'error');
+                  }
+                  finalizeTestPublish(newTestObj);
+                });
               });
             } else {
               toast('Please upload a .PDF / .CSV / .JSON paper or add MCQs first.', 'error');
@@ -8977,6 +9118,7 @@
             return;
           }
         }
+        if (/\.pdf($|[?#])|\/storage\/v1\/object\/|[?&]export=download/i.test(url)) { nflOpenInBrowser(url); return; }
         try {
           var win = window.open(url, '_blank', 'noopener,noreferrer');
           if (!win) window.location.href = url;
@@ -9271,7 +9413,7 @@
         var cfg = getSupaConfig();
         var payload = {
           examPortals: getExamPortals(),
-          tests: STATE.tests.filter(function (t) { return !t.isPdfPaper || (t.pdfDataUrl && t.pdfDataUrl.length <= 2600000); }),
+          tests: STATE.tests.filter(function (t) { return !t.isPdfPaper || !!t.pdfUrl || (t.pdfDataUrl && t.pdfDataUrl.length <= 2600000); }),
           liveClasses: STATE.liveClasses,
           liveNotes: STATE.liveNotes,
           socials: STATE.socials,
@@ -9402,7 +9544,7 @@
           '<div style="text-align:center;padding:6px 2px;" class="stack-sm">' +
             '<div style="font-size:34px;">🎓</div>' +
             '<strong style="font-size:15px;">Only registered students can take tests</strong>' +
-            '<p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;">To start a test, please first complete your <b>Free Student Registration</b> ya <b>Login</b> to continue. This also saves your scorecard and rank.</p>' +
+            '<p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;">To start a test, please first complete your <b>Free Student Registration</b> or <b>Login</b> to continue. This also saves your scorecard and rank.</p>' +
           '</div>',
           '<div class="grid-2" style="width:100%;gap:8px;">' +
             '<button type="button" data-action="go-student-login" class="btn btn-soft">🔑 Student Login</button>' +
@@ -9444,8 +9586,9 @@
               STATE._lastCloudSig = payloadSig;
               if (Array.isArray(p.examPortals) && p.examPortals.length) { STATE.examPortals = p.examPortals; safeJsonSet(K.EXAMS, p.examPortals); }
               if (Array.isArray(p.tests)) {
-                var localPdfs = STATE.tests.filter(function (t) { return t.isPdfPaper; });
-                STATE.tests = p.tests.filter(function (t) { return !isNflAutoSampleTest(t); }).concat(localPdfs);
+                var nflCloudIds = {}; p.tests.forEach(function (ct) { if (ct && ct.id) nflCloudIds[ct.id] = 1; });
+                var localPdfs = STATE.tests.filter(function (t) { return t.isPdfPaper && !nflCloudIds[t.id]; });
+                STATE.tests = p.tests.filter(function (t) { return !(typeof isNflAutoSampleTest === 'function' && isNflAutoSampleTest(t)); }).concat(localPdfs);
                 var wasRepaired = autoRepairCorruptedTests(STATE.tests);
                 safeJsonSet(K.TESTS, STATE.tests);
                 if (wasRepaired) pushCloudState(false);
@@ -10229,6 +10372,7 @@
                   '<option value="Live"' + ((t.status || 'Live') === 'Live' ? ' selected' : '') + '>🟢 Live Now</option>' +
                   '<option value="Upcoming"' + (t.status === 'Upcoming' ? ' selected' : '') + '>🗓️ Upcoming</option>' +
                   '<option value="Past"' + (t.status === 'Past' ? ' selected' : '') + '>✅ Past / Result Out</option>' +
+                  '<option value="None"' + (t.status === 'None' ? ' selected' : '') + '>📘 Normal (no Live/Upcoming/Past)</option>' +
                 '</select>' +
               '</div>' +
             '</div>' +
@@ -10244,6 +10388,12 @@
               '<div><label class="label">POSITIVE (+)</label><input type="number" id="edTestPosMark" class="input" step="0.25" value="' + (t.posMark || 1) + '" /></div>' +
               '<div><label class="label">NEGATIVE (-)</label><input type="number" id="edTestNegMark" class="input" step="0.01" value="' + (t.negMark !== undefined ? t.negMark : 0.33) + '" /></div>' +
             '</div>' +
+            '<div><label class="label">⏳ LIVE ENDS IN (from now) - moves to Past automatically when time is up' + (t.liveEndAt ? ' • Abhi: ' + (Number(t.liveEndAt) > Date.now() ? 'ends ' : 'ended ') + new Date(Number(t.liveEndAt)).toLocaleString() : '') + '</label>' +
+                '<select id="edTestLiveHours" class="select">' +
+                  '<option value="keep">Keep as it is</option>' +
+                  '<option value="0">♾️ No limit</option>' +
+                  '<option value="6">6 Hours</option><option value="12">12 Hours</option><option value="24">24 Hours</option><option value="48">48 Hours</option><option value="72">72 Hours</option>' +
+                '</select></div>' +
             '<div><label class="label">SECTION PATTERN</label>' +
               '<select id="edTestSectionMode" class="select">' +
                 '<option value="none"' + ((t.sectionMode || 'none') === 'none' ? ' selected' : '') + '>No Sections (Continuous Single Paper)</option>' +
@@ -10403,45 +10553,7 @@
           }
           case 'edit-student-profile': {
             if (!STATE.curStu) break;
-            STATE._editStuPhoto = STATE.curStu.photo || '';
-            STATE._editStuAvatar = STATE.curStu.avatar || '👩‍⚕️';
-            var avPreviewHtml = STATE._editStuPhoto
-              ? '<img src="' + STATE._editStuPhoto + '" style="width:100%;height:100%;object-fit:cover;" />'
-              : esc(STATE._editStuAvatar);
-            var avatarChoices = ['👩‍⚕️', '👨‍⚕️', '🩺', '🎓', '💉', '🏥'].map(function (av) {
-              return '<button type="button" data-action="pick-stu-avatar" data-val="' + av + '" class="btn btn-sm btn-soft" style="min-height:34px;padding:4px 8px;font-size:16px;">' + av + '</button>';
-            }).join('');
-            openModal('✏️ Edit Student Profile & Details',
-              '<div class="stack-sm">' +
-                '<div class="row" style="gap:10px;padding:8px;border-radius:11px;background:var(--soft);border:1px solid var(--border);">' +
-                  '<div id="edStuAvatarPreview" style="width:54px;height:54px;border-radius:50%;overflow:hidden;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;border:2px solid var(--gold);">' + avPreviewHtml + '</div>' +
-                  '<div class="stack-sm" style="flex:1;">' +
-                    '<label class="btn btn-sm btn-navy" style="cursor:pointer;">📸 Upload Profile Photo<input type="file" id="edStuPhotoInp" accept="image/*" class="hidden" /></label>' +
-                    '<div class="row" style="gap:4px;flex-wrap:wrap;">' + avatarChoices + '</div>' +
-                  '</div>' +
-                '</div>' +
-                '<div><label class="label">FULL NAME *</label><input type="text" id="edStuNameInp" class="input" value="' + esc(STATE.curStu.name || '') + '" /></div>' +
-                '<div class="grid-2">' +
-                  '<div><label class="label">NEW MOBILE NUMBER *</label><input type="tel" id="edStuMobileInp" class="input" maxlength="10" inputmode="numeric" value="' + esc(STATE.curStu.mobile || '') + '" /></div>' +
-                  '<div><label class="label">TARGET EXAM</label>' +
-                    '<select id="edStuTargetInp" class="select">' +
-                      ['AIIMS NORCET 12', 'RRB Nursing Supdt.', 'PGIMER Chandigarh', 'ESIC / JIPMER', 'State CHO / NHM', 'DSSSB / Staff Nurse', 'M.Sc. Nursing Entrance'].map(function (tg) {
-                        return '<option value="' + tg + '"' + ((STATE.curStu.targetExam || 'AIIMS NORCET 12') === tg ? ' selected' : '') + '>' + tg + '</option>';
-                      }).join('') +
-                    '</select>' +
-                  '</div>' +
-                '</div>' +
-                '<div><label class="label">EMAIL ID</label><input type="email" id="edStuEmailInp" class="input" placeholder="e.g. student.nursing@gmail.com" value="' + esc(STATE.curStu.email || '') + '" /></div>' +
-                '<div><label class="label">ACADEMIC YEAR / COURSE</label>' +
-                  '<select id="edStuYearInp" class="select">' +
-                    ['B.Sc. Nursing 1st Year', 'B.Sc. Nursing 2nd Year', 'B.Sc. Nursing 3rd Year', 'B.Sc. Nursing 4th Year', 'Post Basic B.Sc. Nursing', 'GNM Nursing', 'Registered Nursing Officer'].map(function (yr) {
-                      return '<option value="' + yr + '"' + (STATE.curStu.year === yr ? ' selected' : '') + '>' + yr + '</option>';
-                    }).join('') +
-                  '</select>' +
-                '</div>' +
-              '</div>',
-              '<button type="button" data-action="save-student-profile-edit" class="btn btn-emerald">💾 Save Complete Profile</button>'
-            );
+            window.nflOpenEditProfile();
             break;
           }
           case 'save-student-profile-edit': {
@@ -10713,6 +10825,11 @@
             tst.title = nTestTitle;
             tst.testMode = nMode;
             tst.status = nStat;
+            var nLive = (document.getElementById('edTestLiveHours') || {}).value || 'keep';
+            if (nStat === 'None' || nStat === 'Past' || nLive === '0') { delete tst.liveEndAt; }
+            else if (nLive !== 'keep' && parseFloat(nLive) > 0) { tst.liveEndAt = Date.now() + Math.round(parseFloat(nLive) * 3600 * 1000); }
+            if (nStat === 'Live' && tst.liveStartAt && Number(tst.liveStartAt) > Date.now()) tst.liveStartAt = Date.now();
+            if (nStat === 'Past') tst.resultAnnounced = true;
             tst.category = nMode === 'PYQ' ? nCat : (nMode === 'Subject' ? nSubj : (nMode + ' Test'));
             tst.subjectName = nMode === 'Subject' ? nSubj : '';
             tst.dateLabel = (document.getElementById('edTestDateLabel').value || '').trim() || tst.dateLabel;
@@ -10886,7 +11003,7 @@ try { (function nflV2() {
   function fillType() { var t = $('v2Type'); if (!t) return; var m = t.value, c = $('v2Cat'), sb = $('v2Sub'); if (c) { var cv = c.value; c.innerHTML = getExamPortals().map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name || x.label || x.id) + '</option>'; }).join(''); if (cv) c.value = cv; c.style.display = m === 'PYQ' ? '' : 'none'; } if (sb) { var sv = sb.value; sb.innerHTML = (STATE.subjects || []).map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>'; }).join(''); if (sv) sb.value = sv; sb.style.display = m === 'Subject' ? '' : 'none'; } }
   function fillPick() { fillType(); var p = $('v2Pick'); if (!p) return; var v = p.value; p.innerHTML = STATE.tests.filter(function (t) { return !t.isPdfPaper; }).map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + ' • ' + (t.qs ? t.qs.length : 0) + 'Q • v' + (t.ver || 1) + '</option>'; }).join('') || '<option value="">No editable tests</option>'; if (v) p.value = v; showVers(); }
   function showVers() { var t = STATE.tests.filter(function (x) { return x.id === ($('v2Pick') || {}).value; })[0], el = $('v2Vers'); if (!el) return; el.innerHTML = t && (t.versions || []).length ? '<div style="font-size:11.5px;font-weight:800;margin:6px 0 3px">🕘 Previous versions (restoring creates a new version)</div>' + t.versions.map(function (v, i) { return '<div class="row-between" style="font-size:11.5px;padding:4px 0"><span>v' + v.ver + ' • ' + v.qs.length + 'Q • ' + new Date(v.at).toLocaleDateString() + '</span><button type="button" class="btn btn-sm btn-soft" data-v2="restore" data-i="' + i + '">♻️ Restore</button></div>'; }).join('') : ''; }
-  function newVersion(t, qs) { t.versions = (t.versions || []).concat([{ ver: t.ver || 1, qs: t.qs, at: Date.now() }]).slice(-5); t.ver = (t.ver || 1) + 1; t.baseTitle = t.baseTitle || t.title; t.title = t.baseTitle + ' (v' + t.ver + ')'; t.qs = qs; t.qCount = qs.length; t.dateLabel = getTodayShortDate() + ' • v' + t.ver; t.updatedAt = Date.now(); }
+  function newVersion(t, qs) { t.versions = (t.versions || []).concat([{ ver: t.ver || 1, qs: t.qs, at: Date.now() }]).slice(-5); t.ver = (t.ver || 1) + 1; t.baseTitle = t.baseTitle || t.title; t.title = t.baseTitle; t.qs = qs; t.qCount = qs.length; t.dateLabel = getTodayShortDate(); t.updatedAt = Date.now(); }
   function readFile(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onerror = rej; if (/\.xlsx$/i.test(f.name)) { if (typeof DecompressionStream === 'undefined') return rej(new Error('xlsx')); r.onload = function () { readXlsx(r.result).then(function (rows) { res(rows.map(function (x) { return x.map(cell).join(','); }).join('\n')); }, rej); }; r.readAsArrayBuffer(f); } else { r.onload = function () { res(String(r.result || '')); }; r.readAsText(f); } }); }
   function bulk() {
     var fs = $('v2File').files; if (!fs || !fs.length) { toast('Select one or more files first.', 'error'); return; } var ok = 0, bad = [], i = 0, neg = parseFloat($('v2Neg').value);
@@ -10976,8 +11093,9 @@ try { (function nflV3() {
   var _card = renderPhoto2TestCard;
   renderPhoto2TestCard = function (t) {
     if (!vis(t)) return ''; var r = _card.apply(this, arguments); if (typeof r !== 'string' || !t) return r;
-    var b = ''; if ((t.ver || 1) > 1) b += ' <span class="v3-new">🆕 UPDATED v' + t.ver + '</span>'; if (t.assignTo && t.assignTo.length) b += ' <span class="v3-new" style="background:#0f9d73">🎯 FOR YOU</span>';
-    return b ? r.replace(esc(t.title), esc(t.title) + b) : r;
+    var b = ''; if (t.assignTo && t.assignTo.length) b += ' <span class="v3-new" style="background:#0f9d73">🎯 FOR YOU</span>';
+    var shown = esc(t.title); if ((t.ver || 1) > 1) { var ct = String(t.title || '').replace(/\s*\(v\d+\)\s*$/i, ''); if (ct && ct !== t.title) { r = r.replace(shown, function () { return esc(ct); }); shown = esc(ct); } }
+    return b ? r.replace(shown, function () { return shown + b; }) : r;
   };
   function mountAssign() {
     var host = $('nflV2Tests'); if (!host || $('nflV3Assign')) return;
@@ -11317,7 +11435,11 @@ try { (function nflV8() {
     var TOKEN = ''; try { TOKEN = localStorage.getItem('nfl_tok') || ''; } catch (e) { console.warn('[NFL]', e); }
   function sa() { return SRV && CONTENT_OK && STATE.ctrl && STATE.ctrl.serverAccounts === true; }
   function emsg(c) { return ({ INVALID: 'Incorrect username or password.', LOCKED: 'Too many attempts. Please try again in 10 minutes.', BLOCKED: 'Your account has been blocked by the admin.', EXISTS: 'This email is already registered. Please log in.', BAD_EMAIL: 'Please enter a valid email address.', WEAK_PASSWORD: 'The password must be at least 6 characters.', BAD_NAME: 'Please enter your full name.', WRONG_OLD_PASSWORD: 'Current password is incorrect.' })[c] || 'Something went wrong. Please try again.'; }
-  function offline() { toast('Could not reach the server. Check your internet connection.', 'error'); }
+  function offline(e) {
+    var host = ''; try { host = getSupaConfig().url.replace(/^https?:\/\//, ''); } catch (x) { }
+    var why = (e && e.status) ? ('server ne HTTP ' + e.status + ' diya' + (e.status === 404 ? ' - nfl_student_login SQL function nahi mila' : '')) : 'Could not reach Supabase - the project may be paused or the URL is wrong';
+    toast('Could not reach the server. Check your internet connection. [' + why + ' | ' + host + ']', 'error');
+  }
   function keep(r, pass) {
     TOKEN = r.token; try { localStorage.setItem('nfl_tok', TOKEN); } catch (e) { console.warn('[NFL]', e); } var p = r.student;
     var st = { id: p.id, name: p.name, email: p.email, mobile: '', year: p.year, targetExam: p.targetExam, avatar: p.avatar, tests: p.tests, history: p.history || [], joined: p.joined }; setStudentPass(st, pass);
@@ -12077,7 +12199,7 @@ try { (function nflV13HomeHub() {
               '<span style="font-size:15px;font-weight:900;">🌐 Website Live Updates (Auto-Sync)</span>' +
               '<button type="button" data-v13-sync-now="1" class="btn btn-sm" style="background:#ffffff;color:#065f46;min-height:28px;padding:3px 9px;font-size:11px;font-weight:900;"><span class="nfl-live-dot"></span>' + esc(LAST_SYNC_TIME) + '</button>' +
             '</div>' +
-            '<div style="font-size:11.5px;color:#ecfdf5;margin-top:3px;">Website (<b>nursingdue.netlify.app</b>) par jo bhi nayi news ya update aayegi, yahan automatically live show hogi.</div>' +
+            '<div style="font-size:11.5px;color:#ecfdf5;margin-top:3px;">Any new news or update posted on the website (<b>nursingdue.netlify.app</b>) will appear here automatically.</div>' +
           '</div>' +
           (webNews.length ? webNews.map(function (w) {
             return '<div class="card stack-sm" style="cursor:pointer;border-left:4px solid #059669;" data-v13-wnews="' + esc(w.id) + '">' +
@@ -12092,7 +12214,7 @@ try { (function nflV13HomeHub() {
                 '<a class="btn btn-sm btn-soft" style="min-height:28px;padding:3px 9px;font-size:11px;" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(w.link) + '" href="' + esc(w.link) + '">🔗 Website Link</a>' +
               '</div>' +
             '</div>';
-          }).join('') : '<div class="card stack-sm" style="border-left:4px solid #059669;"><div style="font-size:13px;font-weight:800;color:#0f172a;">✅ Connected to Nursing First Live Website</div><div style="font-size:12px;color:#475569;">Jaise hi website par koi nayi news post hogi, yahan apne aap update ho jayegi.</div><a class="btn btn-sm btn-emerald" target="_blank" rel="noopener noreferrer" data-external-link="https://nursingdue.netlify.app" href="https://nursingdue.netlify.app">🌐 Open Official Website (nursingdue.netlify.app)</a></div>') +
+          }).join('') : '<div class="card stack-sm" style="border-left:4px solid #059669;"><div style="font-size:13px;font-weight:800;color:#0f172a;">✅ Connected to Nursing First Live Website</div><div style="font-size:12px;color:#475569;">As soon as a new post is published on the website, it will update here automatically.</div><a class="btn btn-sm btn-emerald" target="_blank" rel="noopener noreferrer" data-external-link="https://nursingdue.netlify.app" href="https://nursingdue.netlify.app">🌐 Open Official Website (nursingdue.netlify.app)</a></div>') +
         '</div>';
 
       var agenciesHtml =
@@ -12467,6 +12589,7 @@ try { (function nflV14AnalyticsAndImageMcqs() {
     /Community Health Image-Based Series \(BMW/i
   ];
 
+  window.isNflAutoSampleTest = isNflAutoSampleTest; /* NFL FIX: pull code outside this block needs it */
   function isNflAutoSampleTest(t) {
     if (!t) return false;
     var id = String(t.id || '');
@@ -12794,8 +12917,375 @@ try { (function nflV15() {
   applyFeatureFlagsAndCustomTabs = function () { var r = _af.apply(this, arguments); try { applyExtra(); } catch (x) { console.warn('[NFL]', x); } return r; };
   setTimeout(applyExtra, 800); setTimeout(applyExtra, 2500);
 
+  /* ===== NFL Calm UI (student): fewer colors, cleaner lists, details screen, profile ===== */
+  (function nflCalmUi() {
+    if (ADMIN) return;
+    var CSS = "/* ===== NFL vivid UI: original colors + animations ===== */\n@keyframes nflUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\n@keyframes nflPop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}\n@keyframes nflPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}\n@keyframes nflGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}\n@keyframes nflFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}\nhtml body .p2-test-card,html body .nfl-subj-row,html body .nfl-i-tile,html body .nfl-menu-row,html body .nfl-pf,html body .nfl-pf-stats,html body .nfl-gcard{animation:nflUp .5s cubic-bezier(.2,.7,.2,1) both;}\nhtml body .p2-test-card:nth-child(2),html body .nfl-subj-row:nth-child(2){animation-delay:.06s}\nhtml body .p2-test-card:nth-child(3),html body .nfl-subj-row:nth-child(3){animation-delay:.12s}\nhtml body .p2-test-card:nth-child(4),html body .nfl-subj-row:nth-child(4){animation-delay:.18s}\nhtml body .p2-test-card:nth-child(5),html body .nfl-subj-row:nth-child(5){animation-delay:.24s}\nhtml body .p2-test-card:nth-child(n+6),html body .nfl-subj-row:nth-child(n+6){animation-delay:.3s}\nhtml body .btn,html body .p2-action-btn,html body .nfl-subj-row,html body .nfl-menu-row{transition:transform .15s ease,box-shadow .2s ease;}\nhtml body .btn:active,html body .p2-action-btn:active,html body .nfl-subj-row:active,html body .nfl-menu-row:active{transform:scale(.96);}\nhtml body .p2-action-btn.filled:hover,html body .btn-emerald:hover{box-shadow:0 8px 18px rgba(5,150,105,.28);}\nhtml body .p2-pill-live{animation:nflPulse 1.8s infinite;}\nhtml body .t-icon-tab.active .t-icon-box,html body .b-tab.active .nav-icon-wrap{animation:nflPop .4s both;}\nhtml body #fullPageOverlay.open #fullPageBody>*{animation:nflUp .45s both;}\nhtml body #nflMotivCard{animation:nflUp .6s both;}\nhtml body #nflMotivPop>div{animation:nflPop .5s both;}\nhtml body h3.nfl-sec{margin:12px 0 4px;font-size:15px;font-weight:900;color:var(--text);display:flex;align-items:center;gap:8px;}\nhtml body h3.nfl-sec::before{content:'';width:4px;height:16px;border-radius:3px;background:linear-gradient(#059669,#f59e0b);}\nhtml body .nfl-when{margin-top:5px;font-size:11.5px;font-weight:800;color:#b45309;}\nhtml body .nfl-up{cursor:pointer;}\nhtml body .nfl-past-list .p2-test-card{position:relative;padding-right:36px!important;cursor:pointer;}\nhtml body .nfl-past-list .p2-test-card::after{content:'\u203a';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:26px;color:#059669;font-weight:900;}\nhtml body .nfl-past-list .p2-test-card:not(.nfl-perf) .p2-card-footer{display:none!important;}\nhtml body .result-announced-section.nfl-past-list{border:none!important;background:transparent!important;padding:0!important;box-shadow:none!important;}\nhtml body #testsDirectoryGrid.nfl-dir-list{display:flex!important;flex-direction:column;gap:9px;}\nhtml body .nfl-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;}\nhtml body .nfl-chipbtn{flex:0 0 auto;border:1.5px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;transition:all .2s;}\nhtml body .nfl-chipbtn.on{background:linear-gradient(135deg,#059669,#0d9488);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(5,150,105,.3);}\nhtml body .nfl-subj-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px 14px;font-family:inherit;cursor:pointer;color:var(--text);box-shadow:0 2px 8px rgba(11,37,69,.05);}\nhtml body .nfl-subj-ic{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#ecfdf5,#e0f2fe);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}\nhtml body .nfl-subj-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;}\nhtml body .nfl-subj-name{font-size:14px;font-weight:900;line-height:1.25;}\nhtml body .nfl-subj-bar{height:6px;border-radius:6px;background:#e2e8f0;overflow:hidden;display:block;}\nhtml body .nfl-subj-bar i{display:block;height:100%;background:linear-gradient(90deg,#059669,#0d9488,#f59e0b);border-radius:6px;transform-origin:left;animation:nflGrow .9s ease both;}\nhtml body .nfl-subj-cnt{font-size:12px;font-weight:900;color:#059669;background:#ecfdf5;padding:3px 9px;border-radius:999px;}\nhtml body .nfl-subj-chev{font-size:22px;color:#059669;line-height:1;font-weight:900;}\nhtml body .nfl-i-title{font-size:20px;font-weight:900;line-height:1.3;color:var(--navy);}\nhtml body .nfl-i-sub{font-size:12px;color:var(--muted);margin-top:3px;}\nhtml body .nfl-i-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}\nhtml body .nfl-i-tile{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(11,37,69,.05);}\nhtml body .nfl-i-ic{width:40px;height:40px;border-radius:12px;background:#e0e7ff;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}\nhtml body .nfl-i-tile:nth-child(2) .nfl-i-ic{background:#dcfce7;}\nhtml body .nfl-i-tile:nth-child(3) .nfl-i-ic{background:#ffedd5;}\nhtml body .nfl-i-tile:nth-child(4) .nfl-i-ic{background:#e0f2fe;}\nhtml body .nfl-i-val{font-size:17px;font-weight:900;color:var(--navy);line-height:1.1;}\nhtml body .nfl-i-lb{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px;}\nhtml body .nfl-i-marks{display:flex;gap:8px;flex-wrap:wrap;}\nhtml body .nfl-chip{font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;background:#eef1f6;color:#475467;}\nhtml body .nfl-chip.pos{background:#dcfce7;color:#166534;}\nhtml body .nfl-chip.neg{background:#fee2e2;color:#b91c1c;}\nhtml body .nfl-i-when{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #059669;border-radius:14px;background:#fff;font-size:13px;font-weight:800;}\nhtml body .nfl-i-note{padding:11px 14px;border-radius:14px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;font-weight:700;}\nhtml body .nfl-i-h{font-size:15px;font-weight:900;margin:6px 0 0;color:var(--navy);}\nhtml body .nfl-i-ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.65;}\nhtml body .nfl-pf{padding:16px!important;gap:14px!important;background:linear-gradient(135deg,#0b2545 0%,#12386b 60%,#0f766e 100%)!important;color:#fff!important;border:1.5px solid rgba(245,158,11,.85)!important;border-radius:20px!important;box-shadow:0 10px 26px rgba(11,37,69,.28)!important;}\nhtml body .nfl-pf-top{display:flex;align-items:center;gap:14px;}\nhtml body .nfl-pf-av{width:68px;height:68px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;border:2.5px solid #f59e0b;cursor:pointer;animation:nflFloat 3.2s ease-in-out infinite;}\nhtml body .nfl-pf-id{flex:1;min-width:0;}\nhtml body .nfl-pf-id h2{margin:0;font-size:20px;font-weight:900;line-height:1.25;color:#fff;}\nhtml body .nfl-pf-sub{font-size:12.5px;color:#cbd5e1;margin-top:2px;word-break:break-all;}\nhtml body .nfl-pf-edit{border:none;background:#f59e0b;color:#0b2545;border-radius:10px;padding:8px 15px;font-size:12.5px;font-weight:900;font-family:inherit;cursor:pointer;}\nhtml body .nfl-pf-tags{display:flex;flex-wrap:wrap;gap:8px;}\nhtml body .nfl-tag{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);color:#fde68a;}\nhtml body .nfl-tag:nth-child(2){color:#a7f3d0;}\nhtml body .nfl-tag:nth-child(3){color:#bfdbfe;}\nhtml body .nfl-pf-extra{font-size:12.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;}\nhtml body .nfl-pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border:none;background:transparent;}\nhtml body .nfl-pf-stat{padding:12px 4px;text-align:center;border-radius:14px;background:#fff;border:1px solid var(--border);box-shadow:0 2px 8px rgba(11,37,69,.06);}\nhtml body .nfl-pf-stat b{display:block;font-size:18px;font-weight:900;color:#0b2545;}\nhtml body .nfl-pf-stat:nth-child(2) b{color:#059669;}\nhtml body .nfl-pf-stat:nth-child(3) b{color:#0284c7;}\nhtml body .nfl-pf-stat:nth-child(4) b{color:#d97706;}\nhtml body .nfl-pf-stat span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px;}\nhtml body .nfl-menu{display:flex;flex-direction:column;gap:8px;}\nhtml body .nfl-menu-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--border);border-radius:14px;background:#fff;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);text-align:left;cursor:pointer;width:100%;box-shadow:0 2px 8px rgba(11,37,69,.05);}\nhtml body .nfl-menu-row .ic{width:36px;height:36px;border-radius:11px;background:#e0e7ff;display:flex;align-items:center;justify-content:center;font-size:17px;}\nhtml body .nfl-menu-row:nth-child(2) .ic{background:#dcfce7;}\nhtml body .nfl-menu-row:nth-child(3) .ic{background:#ffedd5;}\nhtml body .nfl-menu-row:nth-child(4) .ic{background:#e0f2fe;}\nhtml body .nfl-menu-row:nth-child(5) .ic{background:#fce7f3;}\nhtml body .nfl-menu-row .ch{margin-left:auto;color:#059669;font-size:22px;font-weight:900;}\nhtml body .nfl-ep-av{position:relative;width:100px;height:100px;margin:6px auto 4px;}\nhtml body .nfl-ep-av #edStuAvatarPreview{width:100px;height:100px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#ecfdf5,#e0f2fe);display:flex;align-items:center;justify-content:center;font-size:46px;border:3px solid #f59e0b;}\nhtml body .nfl-ep-cam{position:absolute;right:-2px;bottom:2px;width:34px;height:34px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;border:2px solid #fff;}\nhtml body .nfl-ep-h{font-size:15px;font-weight:900;margin:12px 0 2px;color:var(--navy);}\nhtml body .nfl-ep-l{font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:4px;display:block;}\nhtml body .nfl-ep-seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;}\nhtml body .nfl-ep-opt{border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:12px;font-family:inherit;font-size:14px;font-weight:800;color:var(--text);cursor:pointer;transition:all .2s;}\nhtml body .nfl-ep-opt.on{border-color:#059669;background:#ecfdf5;color:#047857;}\nhtml body .nfl-ep-chips{display:flex;flex-wrap:wrap;gap:8px;}\nhtml body .nfl-ep-chip{border:1.5px solid var(--border);background:#fff;color:var(--muted);border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;transition:all .2s;}\nhtml body .nfl-ep-chip.on{background:linear-gradient(135deg,#059669,#0d9488);color:#fff;border-color:transparent;}\n/* result overview */\nhtml body .nfl-hero{border-radius:22px;padding:18px 16px;color:#fff;background:linear-gradient(135deg,#0b2545 0%,#0f4c81 55%,#0f766e 100%);position:relative;overflow:hidden;border:1.5px solid rgba(245,158,11,.8);box-shadow:0 12px 28px rgba(11,37,69,.3);animation:nflUp .5s both;}\nhtml body .nfl-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 88% 8%,rgba(245,158,11,.28),transparent 45%);pointer-events:none;}\nhtml body .nfl-hero-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:.7px;color:#fde68a;position:relative;z-index:1;}\nhtml body .nfl-grade{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:12px;animation:nflPop .6s .3s both;}\nhtml body .nfl-hero-main{display:flex;align-items:center;gap:16px;margin:14px 0;position:relative;z-index:1;}\nhtml body .nfl-ring{width:116px;height:116px;position:relative;flex-shrink:0;}\nhtml body .nfl-ring svg{transform:rotate(-90deg);}\nhtml body .nfl-ring .bg{stroke:rgba(255,255,255,.18);}\nhtml body .nfl-ring .fg{stroke:#34d399;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.2,.8,.2,1);}\nhtml body .nfl-ring-txt{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}\nhtml body .nfl-ring-txt b{font-size:28px;font-weight:900;line-height:1;}\nhtml body .nfl-ring-txt span{font-size:10px;font-weight:800;color:#cbd5e1;letter-spacing:.5px;margin-top:2px;}\nhtml body .nfl-big{font-size:50px;font-weight:900;line-height:1;letter-spacing:-1.5px;}\nhtml body .nfl-of{font-size:15px;color:#cbd5e1;font-weight:800;margin-top:6px;}\nhtml body .nfl-hero-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1;}\nhtml body .nfl-hs{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 6px;text-align:center;animation:nflPop .55s both;}\nhtml body .nfl-hs:nth-child(2){animation-delay:.12s}html body .nfl-hs:nth-child(3){animation-delay:.24s}\nhtml body .nfl-hs b{display:block;font-size:24px;font-weight:900;line-height:1.1;}\nhtml body .nfl-hs span{display:block;font-size:10.5px;color:#cbd5e1;font-weight:800;margin-top:3px;}\nhtml body .nfl-hs small{display:block;font-size:10px;color:#fde68a;font-weight:700;}\nhtml body .nfl-gcard{background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(11,37,69,.06);}\nhtml body .nfl-gt{font-size:14px;font-weight:900;color:var(--navy);margin-bottom:8px;}\nhtml body .nfl-bar{display:flex;align-items:center;gap:10px;margin:9px 0;}\nhtml body .nfl-bar label{width:70px;font-size:12px;font-weight:800;color:var(--muted);}\nhtml body .nfl-bar .tr{flex:1;height:14px;border-radius:8px;background:#eef2f7;overflow:hidden;}\nhtml body .nfl-bar .tr i{display:block;height:100%;border-radius:8px;transform-origin:left;animation:nflGrow 1.1s .2s both;}\nhtml body .nfl-bar b{width:50px;text-align:right;font-size:13px;font-weight:900;color:var(--navy);}\nhtml body .nfl-stk{display:flex;height:18px;border-radius:10px;overflow:hidden;background:#eef2f7;}\nhtml body .nfl-stk i{display:block;height:100%;transform-origin:left;animation:nflGrow 1.2s both;}\nhtml body .nfl-lg{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:12px;font-weight:800;}\nhtml body .nfl-lg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);}\n@media (prefers-reduced-motion:reduce){html body *{animation:none!important;}}\n";
+    function put() { var st = document.getElementById('nflCalmCss'); if (!st) { st = document.createElement('style'); st.id = 'nflCalmCss'; } st.textContent = CSS; document.head.appendChild(st); }
+    put(); setTimeout(put, 1500); setTimeout(put, 4000);
+  })();
+
+  function nflOpenUpcoming(idx) {
+    var t = STATE.tests[idx]; if (!t) return;
+    var uid = getTestUniqueId(t, idx), isReg = STATE.registeredTestIds.indexOf(uid) !== -1;
+    var qCount = t.isPdfPaper ? (t.qCount || 100) : (t.qs ? t.qs.length : (t.qCount || 0));
+    var pM = t.posMark || 1, nM = t.negMark !== undefined ? t.negMark : 0.33;
+    var maxMarks = Math.round(qCount * pM * 100) / 100, secSize = t.sectionMode === 'custom' ? (t.customSecSize || 20) : 20;
+    var secCount = (t.sectionMode && t.sectionMode !== 'none') ? Math.max(1, Math.ceil(qCount / secSize)) : 1;
+    function tile(ic, v, l) { return '<div class="nfl-i-tile"><span class="nfl-i-ic">' + ic + '</span><div><div class="nfl-i-val">' + v + '</div><div class="nfl-i-lb">' + l + '</div></div></div>'; }
+    var custom = (typeof window.__nflInstrHtml === 'function') ? window.__nflInstrHtml(t.title) : '';
+    var body =
+      '<div class="nfl-i-head"><div class="nfl-i-title">' + e(t.title) + '</div><div class="nfl-i-sub">' + (t.status === 'Upcoming' ? 'Upcoming test - register now and you will be notified when it starts.' : 'Test details') + '</div></div>' +
+      '<div class="nfl-i-grid">' + tile('⏱️', (t.duration || 90) + ' min', 'Duration') + tile('❓', qCount, 'Questions') + tile('🏅', maxMarks, 'Max Marks') + tile('📑', secCount, secCount === 1 ? 'Section' : 'Sections') + '</div>' +
+      '<div class="nfl-i-marks"><span class="nfl-chip pos">+' + pM + ' correct</span><span class="nfl-chip neg">−' + nM + ' wrong</span><span class="nfl-chip">0 unanswered</span></div>' +
+      (t.liveStartAt ? '<div class="nfl-i-when">🕒 Starts at: ' + e(nflWhenText(t.liveStartAt)) + '</div>' : '') +
+      (t.liveEndAt ? '<div class="nfl-i-note">This test closes on ' + e(nflWhenText(t.liveEndAt)) + '.</div>' : '<div class="nfl-i-note">The test is submitted automatically when the time runs out.</div>') +
+      (custom ? '<div class="nfl-i-h">Test Instructions</div>' + custom : '') +
+      '<div class="nfl-i-h">General Instructions</div>' +
+      '<ul class="nfl-i-ul"><li>Once the test starts, the timer does not stop.</li><li>Choose only one option for each question.</li>' + (secCount > 1 ? '<li>This test has ' + secCount + ' parts; you can move to the next part only after the time of the previous part is over.</li>' : '<li>You can go back to any question.</li>') + '<li>You will get the answer key and analysis after you submit.</li></ul>';
+    var footer = isReg
+      ? '<button type="button" class="btn btn-soft" style="width:100%;" disabled>✓ Registered</button>'
+      : '<button type="button" id="nflRegBtn" data-action="register-upcoming-test" data-val="' + e(uid) + '" class="btn btn-navy" style="width:100%;">Register for this test</button>';
+    openFullScreenZoomModal(e(t.title), body, footer);
+  }
+
+  var NFL_PF = { gender: '', degree: '', sem: '' };
+  function nflDegreeOf(s) {
+    var y = String((s && (s.degree || s.year)) || '');
+    if (/gnm/i.test(y)) return 'GNM Nursing'; if (/post\s*basic/i.test(y)) return 'Post Basic B.Sc Nursing';
+    if (/m\.?\s*sc/i.test(y)) return 'M.Sc Nursing'; if (/b\.?\s*sc/i.test(y)) return 'B.Sc. Nursing'; return '';
+  }
+  function nflPfFill() {
+    var s = STATE.curStu; if (!s) return;
+    var set = function (id, t) { var el = $(id); if (el) el.textContent = t; };
+    var deg = s.degree || nflDegreeOf(s) || '';
+    set('stuProfileYear', deg ? (deg + (s.sem ? ' • ' + s.sem : '')) : (s.year || 'Student'));
+    set('stuProfileTarget', 'Target: ' + (s.targetExam || 'NORCET'));
+    set('stuProfileMobile', s.email || s.id || '');
+    var ex = $('nflPfExtra');
+    if (ex) { var bits = []; if (s.college) bits.push('🏫 ' + s.college); if (s.city) bits.push('📍 ' + s.city); ex.innerHTML = bits.map(function (b) { return '<div>' + e(b) + '</div>'; }).join(''); }
+  }
+  window.nflOpenEditProfile = function () {
+    var s = STATE.curStu; if (!s) return;
+    STATE._editStuPhoto = s.photo || ''; STATE._editStuAvatar = s.avatar || '👩‍⚕️';
+    NFL_PF.gender = s.gender || ''; NFL_PF.degree = s.degree || nflDegreeOf(s); NFL_PF.sem = s.sem || '';
+    var avatar = s.photo ? '<img src="' + e(s.photo) + '" style="width:100%;height:100%;object-fit:cover;" alt="" />' : e(s.avatar || '👩‍⚕️');
+    function chips(attr, items, cur) { return '<div class="nfl-ep-chips">' + items.map(function (it) { return '<button type="button" ' + attr + '="' + e(it) + '" class="nfl-ep-chip' + (cur === it ? ' on' : '') + '">' + e(it) + '</button>'; }).join('') + '</div>'; }
+    function exams() { var arr = (typeof getExamPortals === 'function' ? getExamPortals() : []).map(function (p) { return p.name || p.title || p; }).filter(Boolean); if (!arr.length) arr = ['AIIMS NORCET', 'RRB Nursing Superintendent', 'PGIMER', 'ESIC', 'State Staff Nurse']; if (s.targetExam && arr.indexOf(s.targetExam) === -1) arr.unshift(s.targetExam); return '<select id="edStuTargetInp" class="select">' + arr.map(function (a) { return '<option value="' + e(a) + '"' + (a === s.targetExam ? ' selected' : '') + '>' + e(a) + '</option>'; }).join('') + '</select>'; }
+    var avatars = ['👩‍⚕️', '👨‍⚕️', '🧑‍⚕️', '🩺', '💉', '🧠'];
+    var body =
+      '<div class="nfl-ep-av"><div id="edStuAvatarPreview">' + avatar + '</div><label for="edStuPhotoInp" class="nfl-ep-cam" title="Photo badlo">📷</label><input type="file" id="edStuPhotoInp" accept="image/*" style="display:none;" /></div>' +
+      '<div class="nfl-ep-chips" style="justify-content:center;">' + avatars.map(function (a) { return '<button type="button" data-action="pick-stu-avatar" data-val="' + a + '" class="nfl-ep-chip" style="padding:5px 9px;">' + a + '</button>'; }).join('') + '</div>' +
+      '<div class="nfl-ep-h">Personal Details</div>' +
+      '<label class="nfl-ep-l">Name</label><input type="text" id="edStuNameInp" class="input" value="' + e(s.name || '') + '" />' +
+      '<label class="nfl-ep-l" style="margin-top:8px;">Email</label><input type="email" id="edStuEmailInp" class="input" value="' + e(s.email || '') + '" />' +
+      '<label class="nfl-ep-l" style="margin-top:8px;">Date of Birth</label><input type="date" id="edStuDobInp" class="input" value="' + e(s.dob || '') + '" />' +
+      '<label class="nfl-ep-l" style="margin-top:8px;">Gender</label><div class="nfl-ep-seg"><button type="button" data-nfl-gender="Male" class="nfl-ep-opt' + (NFL_PF.gender === 'Male' ? ' on' : '') + '">Male</button><button type="button" data-nfl-gender="Female" class="nfl-ep-opt' + (NFL_PF.gender === 'Female' ? ' on' : '') + '">Female</button></div>' +
+      '<label class="nfl-ep-l" style="margin-top:8px;">Mobile (optional)</label><input type="tel" id="edStuMobileInp" class="input" maxlength="10" inputmode="numeric" value="' + e(s.mobile || '') + '" />' +
+      '<div class="nfl-ep-h">Educational Details</div>' +
+      '<label class="nfl-ep-l">College name</label><input type="text" id="edStuCollegeInp" class="input" placeholder="Enter your college name" value="' + e(s.college || '') + '" />' +
+      '<label class="nfl-ep-l" style="margin-top:8px;">Course</label>' + chips('data-nfl-degree', ['B.Sc. Nursing', 'GNM Nursing', 'Post Basic B.Sc Nursing', 'M.Sc Nursing'], NFL_PF.degree) +
+      '<label class="nfl-ep-l" style="margin-top:8px;">Semester</label>' + chips('data-nfl-sem', ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8', 'Passout'], NFL_PF.sem) +
+      '<label class="nfl-ep-l" style="margin-top:8px;">City</label><input type="text" id="edStuCityInp" class="input" placeholder="Enter your city" value="' + e(s.city || '') + '" />' +
+      '<label class="nfl-ep-l" style="margin-top:8px;">Target Exam</label>' + exams();
+    var footer = '<button type="button" data-nfl-saveprofile="1" class="btn btn-navy" style="width:100%;">Update Profile</button>';
+    openFullScreenZoomModal('Edit Profile', body, footer);
+  };
+  function nflSaveProfile() {
+    var s = STATE.curStu; if (!s) return;
+    var v = function (id) { var el = $(id); return el ? String(el.value || '').trim() : ''; };
+    var nn = v('edStuNameInp'), ne = v('edStuEmailInp'), nm = v('edStuMobileInp').replace(/\D/g, '');
+    if (!nn) { toast('Please enter your name.', 'error'); return; }
+    if (ne && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ne)) { toast('Please enter a valid email address.', 'error'); return; }
+    if (nm && nm.length !== 10) { toast('Mobile number must be 10 digits (or leave it empty).', 'error'); return; }
+    if (nm && STATE.students.some(function (st) { return st.mobile === nm && st.id !== s.id; })) { toast('This mobile number is already registered with another account.', 'error'); return; }
+    var oldMob = s.mobile;
+    s.name = nn; s.email = ne; s.mobile = nm; s.dob = v('edStuDobInp'); s.gender = NFL_PF.gender; s.college = v('edStuCollegeInp'); s.city = v('edStuCityInp');
+    s.degree = NFL_PF.degree; s.sem = NFL_PF.sem; s.targetExam = v('edStuTargetInp') || s.targetExam;
+    s.year = (NFL_PF.degree || 'B.Sc. Nursing') + (NFL_PF.sem ? ' • ' + NFL_PF.sem : '');
+    s.photo = STATE._editStuPhoto || ''; s.avatar = STATE._editStuAvatar || s.avatar || '👩‍⚕️';
+    safeJsonSet(K.CUR_STU, s);
+    var idx = -1; for (var i = 0; i < STATE.students.length; i++) { if (STATE.students[i].id === s.id || (oldMob && STATE.students[i].mobile === oldMob)) { idx = i; break; } }
+    if (idx !== -1) STATE.students[idx] = Object.assign({}, STATE.students[idx], s);
+    safeJsonSet(K.STUDENTS, STATE.students);
+    try { syncStudentProfileUI(); } catch (x) { console.warn('[NFL]', x); }
+    try { pushCloudState(false); } catch (x2) { console.warn('[NFL]', x2); }
+    try { closeFullPageScreen(); } catch (x3) { }
+    toast('Profile updated ✅', 'success');
+  }
+  (function () {
+    if (ADMIN || typeof syncStudentProfileUI !== 'function') return;
+    var orig = syncStudentProfileUI;
+    syncStudentProfileUI = function () { var r = orig.apply(this, arguments); try { nflPfFill(); } catch (x) { console.warn('[NFL]', x); } return r; };
+    setTimeout(function () { try { nflPfFill(); } catch (x) { } }, 800);
+  })();
+  document.addEventListener('click', function (ev) {
+    if (ADMIN) return;
+    try {
+      var tg = ev.target; if (!tg || !tg.closest) return;
+      var yb = tg.closest('[data-nfl-year]');
+      if (yb) { STATE.nflSubjYear = yb.getAttribute('data-nfl-year'); renderTestsView(); return; }
+      var gb = tg.closest('[data-nfl-gender]'); if (gb) { NFL_PF.gender = gb.getAttribute('data-nfl-gender'); Array.prototype.forEach.call(document.querySelectorAll('[data-nfl-gender]'), function (b) { b.classList.toggle('on', b === gb); }); return; }
+      var db = tg.closest('[data-nfl-degree]'); if (db) { NFL_PF.degree = db.getAttribute('data-nfl-degree'); Array.prototype.forEach.call(document.querySelectorAll('[data-nfl-degree]'), function (b) { b.classList.toggle('on', b === db); }); return; }
+      var sb = tg.closest('[data-nfl-sem]'); if (sb) { NFL_PF.sem = sb.getAttribute('data-nfl-sem'); Array.prototype.forEach.call(document.querySelectorAll('[data-nfl-sem]'), function (b) { b.classList.toggle('on', b === sb); }); return; }
+      if (tg.closest('[data-nfl-saveprofile]')) { nflSaveProfile(); return; }
+      if (tg.closest('#nflRegBtn')) { setTimeout(function () { try { closeFullPageScreen(); } catch (x) { } }, 150); return; }
+      if (tg.closest('button, a, [data-action], input, select, textarea, label')) return;
+      var past = tg.closest('.nfl-past-list .p2-test-card');
+      if (past && !past.classList.contains('nfl-perf')) { var pb = past.querySelector('.p2-action-btn'); if (pb) pb.click(); return; }
+      var up = tg.closest('.nfl-up'); if (up) { nflOpenUpcoming(parseInt(up.getAttribute('data-up'), 10)); return; }
+    } catch (x) { console.warn('[NFL]', x); }
+  });
+
+  /* ===== NFL: tap an attempted test card -> existing full Result screen (analysis chart + answer key + Reattempt) + topic-wise block ===== */
+  (function () { var st = document.createElement('style'); st.textContent = '.nfl-perf{cursor:pointer}'; document.head.appendChild(st); })();
+  function nflTopicHtml(rec) {
+    var topics = {}, order = [];
+    (rec.qs || []).forEach(function (q, i) {
+      var m = /^\s*\[([^\]]{2,60})\]/.exec(String((q && q.q) || '')); var tn = m ? m[1].trim() : ''; if (!tn) return;
+      if (!topics[tn]) { topics[tn] = { t: 0, r: 0 }; order.push(tn); }
+      var pick = rec.ans ? rec.ans[i] : null; topics[tn].t++; if (pick !== null && pick !== undefined && pick === Number(q.ans)) topics[tn].r++;
+    });
+    if (order.length < 2) return '';
+    return '<div id="nflTopicCard" class="card stack-sm" style="padding:12px;"><strong style="font-size:13px;">🧩 Topic-wise Performance</strong>' + order.map(function (tn) {
+      var o = topics[tn], p = Math.round(o.r * 100 / Math.max(1, o.t)), col = p >= 70 ? '#059669' : p >= 40 ? '#d97706' : '#dc2626';
+      return '<div><div class="row-between" style="font-size:12px;font-weight:700;gap:8px;"><span style="min-width:0;word-break:break-word;">' + e(tn) + '</span><span style="white-space:nowrap;">' + o.r + '/' + o.t + ' • ' + p + '%</span></div><div style="height:7px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:3px;"><div style="width:' + p + '%;height:100%;background:' + col + ';"></div></div></div>';
+    }).join('') + '</div>';
+  }
+  function nflRankInfo(key, myScore) {
+    var map = {}, me = STATE.curStu ? String(STATE.curStu.email || STATE.curStu.mobile || STATE.curStu.id || '').toLowerCase() : '';
+    (STATE.students || []).forEach(function (st) {
+      var k = String(st.email || st.mobile || st.id || '').toLowerCase(); if (!k) return;
+      (st.history || []).forEach(function (h) {
+        if (h && h.key === key) { var sc = parseFloat(String(h.score).split('/')[0]); if (!isNaN(sc)) map[k] = (map[k] === undefined) ? sc : Math.max(map[k], sc); }
+      });
+    });
+    if (me) map[me] = myScore;
+    var vals = Object.keys(map).map(function (k) { return map[k]; });
+    if (!vals.length) vals = [myScore];
+    return { rank: 1 + vals.filter(function (v) { return v > myScore; }).length, total: vals.length, top: Math.max.apply(null, vals), avg: vals.reduce(function (a, b) { return a + b; }, 0) / vals.length };
+  }
+  function nflHeroHtml(rec, key) {
+    var sc = parseFloat(rec.score) || 0, mx = parseFloat(rec.maxScore) || 0, pct = mx > 0 ? Math.max(0, Math.min(100, Math.round(sc * 100 / mx))) : 0;
+    var right = +rec.right || 0, wrong = +rec.wrong || 0, skip = +rec.skip || 0, total = (rec.qs || []).length || (right + wrong + skip), attempted = right + wrong;
+    var acc = attempted ? Math.round(right * 100 / attempted) : 0, ri = nflRankInfo(key, sc);
+    var grade = pct >= 80 ? 'Outstanding 🏆' : pct >= 60 ? 'Great job 👏' : pct >= 40 ? 'Good effort 👍' : 'Keep practising 💪';
+    function w(v) { return mx > 0 ? Math.max(0, Math.min(100, v * 100 / mx)) : 0; }
+    function bar(lb, v, col) { return '<div class="nfl-bar"><label>' + lb + '</label><div class="tr"><i style="width:' + w(v) + '%;background:' + col + ';"></i></div><b>' + (Math.round(v * 100) / 100) + '</b></div>'; }
+    function seg(n, col) { return n > 0 ? '<i style="width:' + (n * 100 / Math.max(1, total)) + '%;background:' + col + ';"></i>' : ''; }
+    var cmp = '<div class="nfl-gcard"><div class="nfl-gt">📊 How you compare</div>' + bar('You', sc, '#059669') +
+      (ri.total >= 2 ? bar('Average', ri.avg, '#f59e0b') + bar('Topper', ri.top, '#0b2545') : '<div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:6px;">Average and topper scores will appear as more students attempt this test.</div>') + '</div>';
+    var stk = '<div class="nfl-gcard"><div class="nfl-gt">🎯 Answer breakdown</div><div class="nfl-stk">' + seg(right, '#059669') + seg(wrong, '#ef4444') + seg(skip, '#94a3b8') + '</div>' +
+      '<div class="nfl-lg"><span style="--c:#059669">Correct ' + right + '</span><span style="--c:#ef4444">Wrong ' + wrong + '</span><span style="--c:#94a3b8">Skipped ' + skip + '</span></div></div>';
+    return '<div id="nflHero" class="nfl-hero"><div class="nfl-hero-top"><span>YOUR RESULT</span><span class="nfl-grade">' + grade + '</span></div>' +
+      '<div class="nfl-hero-main"><div class="nfl-ring"><svg width="116" height="116" viewBox="0 0 116 116"><circle class="bg" cx="58" cy="58" r="48" fill="none" stroke-width="11"></circle><circle class="fg" cx="58" cy="58" r="48" fill="none" stroke-width="11" stroke-dasharray="301.6" stroke-dashoffset="301.6" data-to="' + pct + '"></circle></svg><div class="nfl-ring-txt"><b>' + pct + '%</b><span>SCORE</span></div></div>' +
+      '<div><div class="nfl-big" data-count="' + sc + '">0</div><div class="nfl-of">out of ' + e(rec.maxScore) + '</div></div></div>' +
+      '<div class="nfl-hero-row"><div class="nfl-hs"><b>#' + ri.rank + '</b><span>Your Rank</span><small>of ' + ri.total + ' ' + (ri.total === 1 ? 'student' : 'students') + '</small></div>' +
+      '<div class="nfl-hs"><b>' + acc + '%</b><span>Accuracy</span><small>' + attempted + ' attempted</small></div>' +
+      '<div class="nfl-hs"><b>' + right + '/' + total + '</b><span>Correct</span><small>' + wrong + ' wrong</small></div></div></div>' + cmp + stk;
+  }
+  function nflAnimateHero(root) {
+    var big = root.querySelector('.nfl-big'), ring = root.querySelector('.nfl-ring .fg');
+    if (ring) { var to = parseFloat(ring.getAttribute('data-to')) || 0; requestAnimationFrame(function () { requestAnimationFrame(function () { ring.style.strokeDashoffset = String(301.6 * (1 - to / 100)); }); }); }
+    if (big) {
+      var target = parseFloat(big.getAttribute('data-count')) || 0, t0 = null, dec = (target % 1 !== 0);
+      (function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 1200), ez = 1 - Math.pow(1 - p, 3); big.textContent = dec ? (target * ez).toFixed(2) : String(Math.round(target * ez)); if (p < 1) requestAnimationFrame(step); })(0);
+      requestAnimationFrame(function (ts) { t0 = null; });
+    }
+  }
+  function nflInjectHero() {
+    try {
+      var body = $('fullPageBody'); if (!body || body.querySelector('#nflHero') || body.getAttribute('data-v14-enhanced') !== '1') return;
+      var ttl = ($('fullPageTitle') || {}).textContent || ''; if (ttl.indexOf('Result') === -1) return;
+      var rec = null, key = ''; for (var k in STATE.solvedTests) { var r = STATE.solvedTests[k]; if (r && r.title && ttl.indexOf(r.title) !== -1) { rec = r; key = k; break; } }
+      if (!rec) return;
+      var wrap = body.querySelector('.stack-sm'), chart = wrap && wrap.firstElementChild; if (!chart) return;
+      chart.style.display = 'none';
+      chart.insertAdjacentHTML('beforebegin', nflHeroHtml(rec, key));
+      nflAnimateHero(body);
+    } catch (x) { console.warn('[NFL]', x); }
+  }
+  function nflInjectTopic() {
+    try {
+      var body = $('fullPageBody'); if (!body || body.querySelector('#nflTopicCard') || body.getAttribute('data-v14-enhanced') !== '1') return;
+      var ttl = ($('fullPageTitle') || {}).textContent || ''; if (ttl.indexOf('Result') === -1) return;
+      var rec = null; for (var k in STATE.solvedTests) { var r = STATE.solvedTests[k]; if (r && r.title && ttl.indexOf(r.title) !== -1) { rec = r; break; } }
+      if (!rec) return; var th = nflTopicHtml(rec); if (!th) return;
+      var wrap = body.querySelector('.stack-sm'), chart = wrap && wrap.firstElementChild;
+      if (chart) chart.insertAdjacentHTML('afterend', th);
+    } catch (x) { console.warn('[NFL]', x); }
+  }
+  (function () { var fb = $('fullPageBody'); if (fb && window.MutationObserver) new MutationObserver(function () { nflInjectHero(); nflInjectTopic(); }).observe(fb, { childList: true, attributes: true, attributeFilter: ['data-v14-enhanced'] }); })();
+  document.addEventListener('click', function (ev) {
+    try {
+      var tg = ev.target; if (!tg || !tg.closest) return;
+      if (tg.closest('button, a, [data-action], input, select, textarea')) return;
+      var card = tg.closest('.nfl-perf'); if (!card) return;
+      var key = card.getAttribute('data-perf'); if (key && STATE.solvedTests[key]) openSolvedScorecardModal(key);
+    } catch (x) { console.warn('[NFL]', x); }
+  });
+
+  /* ===== NFL: daily motivation (admin editable, changes every day, optional image) ===== */
+  var NFL_DEFAULT_LINES = ["Small steps every day lead to big results.", "Your future self is counting on the effort you put in today.", "Don't stop when you're tired. Stop when you're done.", "Every MCQ you solve brings you closer to your dream posting.", "Consistency beats intensity. Show up every single day.", "Discipline is choosing what you want most over what you want now.", "One more chapter. One more test. One step closer.", "Hard work today, a white coat tomorrow.", "You don't have to be perfect, you just have to keep going.", "The harder you work for something, the better it feels when you achieve it.", "Mistakes are proof that you are trying. Learn and move on.", "Success is the sum of small efforts repeated day after day.", "Believe in yourself. You are stronger than your excuses.", "Make today count. Your exam is waiting for you.", "Dream big, study smart, stay humble.", "Every expert was once a beginner. Keep learning.", "Focus on progress, not perfection.", "Your only competition is who you were yesterday.", "Great nurses are made by practice, patience and persistence.", "Don't wish for it. Work for it.", "Push yourself, because no one else is going to do it for you.", "A little progress each day adds up to big results.", "Stay positive, work hard, make it happen.", "The pain of discipline is far less than the pain of regret.", "Winners are not people who never fail, but people who never quit.", "Study now so that you can serve better tomorrow.", "Every revision makes you sharper. Revise today.", "Today is a new chance to get closer to your goal.", "You've got this. Keep going, future officer!", "Be proud of how far you've come and keep climbing."];
+  var NFL_DEFAULT_MV = { on: true, auto: true, def: true, img: '', lines: NFL_DEFAULT_LINES.map(function (t) { return { t: t }; }) };
+  function nflMvData() {
+    var m = (STATE.siteContent || {}).motivation;
+    if (m && m.on === false) return null;
+    if (m && Array.isArray(m.lines) && m.lines.length) return m;
+    return NFL_DEFAULT_MV;
+  }
+  function nflMvImgOk(u) { return /^(data:image\/(png|jpe?g|webp|gif);base64,|https?:\/\/)/i.test(String(u || '')); }
+  function nflMvToday(m) {
+    var d = new Date(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5), n = m.lines.length;
+    var ln = m.lines[m.auto === false ? 0 : (day % n)] || {};
+    var img = nflMvImgOk(ln.img) ? ln.img : (nflMvImgOk(m.img) ? m.img : '');
+    return { key: day + ':' + (ln.t || '') + ':' + (m.upd || 0), text: String(ln.t || ''), img: img };
+  }
+  window.__nflMvToday = function () { var m = nflMvData(); return m ? nflMvToday(m) : null; };
+  function nflMvBuild(tdy, big) {
+    var wrap = document.createElement('div');
+    if (tdy.img) { var im = document.createElement('img'); im.alt = ''; im.src = tdy.img; im.style.cssText = 'width:100%;max-height:' + (big ? '220px' : '170px') + ';object-fit:cover;display:block'; wrap.appendChild(im); }
+    var body = document.createElement('div'); body.style.cssText = 'padding:12px 14px';
+    var tag = document.createElement('div'); tag.style.cssText = 'font-size:11px;font-weight:900;color:#b45309;letter-spacing:.3px'; tag.textContent = '💡 TODAY\'S MOTIVATION';
+    var tx = document.createElement('div'); tx.style.cssText = 'font-size:' + (big ? '17px' : '15px') + ';font-weight:800;line-height:1.5;margin-top:5px;word-break:break-word'; tx.textContent = tdy.text;
+    body.appendChild(tag); body.appendChild(tx); wrap.appendChild(body);
+    return wrap;
+  }
+  function nflMvTick() {
+    try {
+      if (ADMIN) return;
+      var card = $('nflMotivCard'), m = nflMvData();
+      if (!m) { if (card && card.parentNode) card.parentNode.removeChild(card); return; }
+      if (document.body.classList.contains('nfl-auth-gate')) return;
+      var tdy = nflMvToday(m);
+      var sl = $('homeBannerSlider');
+      if (sl && sl.parentNode && (!card || card.getAttribute('data-k') !== tdy.key || !card.parentNode)) {
+        if (card && card.parentNode) card.parentNode.removeChild(card);
+        card = document.createElement('div'); card.id = 'nflMotivCard'; card.className = 'card'; card.setAttribute('data-k', tdy.key);
+        card.style.cssText = 'padding:0;overflow:hidden;border:1.5px solid rgba(245,158,11,.55);margin-bottom:10px;background:linear-gradient(135deg,#fffbeb,#ecfdf5);box-shadow:0 6px 18px rgba(245,158,11,.15)';
+        card.appendChild(nflMvBuild(tdy, false));
+        sl.parentNode.insertBefore(card, sl);
+      }
+      var seen = ''; try { seen = localStorage.getItem('nfl_motiv_seen') || ''; } catch (x) { }
+      if (seen !== tdy.key && STATE.curStu && !document.body.classList.contains('student-test-protected') && !$('nflMotivPop')) {
+        try { localStorage.setItem('nfl_motiv_seen', tdy.key); } catch (x) { }
+        var pop = document.createElement('div'); pop.id = 'nflMotivPop';
+        pop.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:100003;background:rgba(5,22,48,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+        var bx = document.createElement('div'); bx.style.cssText = 'background:var(--card,#fff);color:var(--text,#0b1b34);width:100%;max-width:400px;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)';
+        bx.appendChild(nflMvBuild(tdy, true));
+        var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn btn-emerald'; bt.style.cssText = 'width:calc(100% - 28px);margin:0 14px 14px'; bt.textContent = 'Start your day 💪';
+        bt.addEventListener('click', function () { if (pop.parentNode) pop.parentNode.removeChild(pop); });
+        bx.appendChild(bt); pop.appendChild(bx);
+        pop.addEventListener('click', function (e2) { if (e2.target === pop && pop.parentNode) pop.parentNode.removeChild(pop); });
+        document.body.appendChild(pop);
+      }
+    } catch (x) { console.warn('[NFL motivation]', x); }
+  }
+  setInterval(nflMvTick, 1500); setTimeout(nflMvTick, 600);
+
   /* admin editor card */
   if (!ADMIN) return;
+  (function nflYearAdmin() {
+    function sig() { return (STATE.subjects || []).map(function (s) { return s.name + '|' + (s.year || ''); }).join(';'); }
+    var lastSig = '';
+    function inject() {
+      var p = $('admPane2'); if (!p) return;
+      var card = $('nflYearAdm'), cur = sig();
+      if (card && lastSig === cur) return;
+      if (card) card.parentNode.removeChild(card);
+      lastSig = cur;
+      var opts = ['', '1st Year', '2nd Year', '3rd Year', '4th Year'];
+      var rows = (STATE.subjects || []).map(function (s, i) {
+        return '<div class="row-between" style="gap:8px;"><span style="font-size:12.5px;font-weight:700;min-width:0;word-break:break-word;">' + e(s.name) + '</span>' +
+          '<select class="select nflYrSel" data-i="' + i + '" style="max-width:130px;font-size:12px;">' + opts.map(function (o) { return '<option value="' + o + '"' + ((s.year || '') === o ? ' selected' : '') + '>' + (o || '— no year —') + '</option>'; }).join('') + '</select></div>';
+      }).join('');
+      p.insertAdjacentHTML('beforeend', '<div id="nflYearAdm" class="card stack-sm"><strong style="font-size:14px;">🎓 Subject Year Tags</strong><div style="font-size:11.5px;color:var(--muted);">These tags create the 1st Year / 2nd Year... filter chips in the student Subject Test list.</div>' + (rows || '<div style="font-size:12px;color:var(--muted);">Add subjects first.</div>') + '<button type="button" id="nflYearSave" class="btn btn-emerald">💾 Save &amp; Push Live</button></div>');
+      var sv = $('nflYearSave');
+      if (sv) sv.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.nflYrSel'), function (sel) { var i = parseInt(sel.getAttribute('data-i'), 10); if (STATE.subjects[i]) { if (sel.value) STATE.subjects[i].year = sel.value; else delete STATE.subjects[i].year; } });
+        safeJsonSet(K.QBANK, STATE.subjects); lastSig = sig();
+        try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+        toast('Year tags saved - live for students!', 'success');
+      });
+    }
+    inject(); setInterval(inject, 2000);
+  })();
+  (function nflMvAdmin() {
+    var pendingImg = null;
+    var SAMPLE = NFL_DEFAULT_LINES.join('\n');
+    function mvInject() {
+      var p5 = $('admPane5'), t5 = $('admTab5'); if (!p5 || !t5 || $('nflMotivAdm')) return;
+      if (!$('admTab6')) { var tb = document.createElement('button'); tb.type = 'button'; tb.id = 'admTab6'; tb.setAttribute('data-action', 'admin-sub-tab'); tb.setAttribute('data-val', '6'); tb.className = 'pill-tab'; tb.textContent = '5. 💡 Daily Motivation'; t5.parentNode.insertBefore(tb, t5.nextSibling); }
+      var card = $('admPane6'); if (!card) { card = document.createElement('div'); card.id = 'admPane6'; card.className = 'hidden stack'; p5.parentNode.insertBefore(card, p5.nextSibling); }
+      var m = (STATE.siteContent || {}).motivation || {};
+      var linesTxt = (m.lines || []).map(function (l) { return l.t + (l.img && /^https?:\/\//i.test(l.img) ? ' | ' + l.img : ''); }).join('\n');
+      var curImg = m.img || '';
+      card.insertAdjacentHTML('beforeend',
+        '<div id="nflMotivAdm" class="card stack-sm">' +
+        '<strong style="font-size:14.5px;">💡 Daily Motivation (student portal par auto)</strong>' +
+        '<div style="font-size:11.5px;color:var(--muted);">After login, students see one line every day as a popup and on a Home card. The line changes automatically each day.</div>' +
+        '<label style="font-size:12px;font-weight:800;display:flex;gap:8px;align-items:center;"><input type="checkbox" id="nflMvOn" ' + (m.on === false ? '' : 'checked') + ' /> Show to students (ON)</label>' +
+        '<label style="font-size:12px;font-weight:800;">Mode</label>' +
+        '<select id="nflMvAuto" class="select"><option value="1"' + (m.auto === false ? '' : ' selected') + '>🔁 Auto - a new line every day (cycles through the list)</option><option value="0"' + (m.auto === false ? ' selected' : '') + '>📌 First line only (fixed)</option></select>' +
+        '<label style="font-size:12px;font-weight:800;">Motivation lines (one line = one day). Optional: line | https://image-link</label>' +
+        '<textarea id="nflMvLines" class="textarea" rows="7" placeholder="Today\'s hard work is tomorrow\'s success."></textarea>' +
+        '<div class="row-between" style="gap:8px;"><button type="button" id="nflMvSample" class="btn btn-sm btn-soft">➕ Sample lines</button><span id="nflMvToday" style="font-size:11px;color:var(--muted);text-align:right;"></span></div>' +
+        '<label style="font-size:12px;font-weight:800;">🖼️ Image (optional - upload from gallery or paste a link)</label>' +
+        '<input type="file" id="nflMvFile" accept="image/*" class="input" />' +
+        '<input type="url" id="nflMvUrl" class="input" placeholder="https://... image link (optional)" />' +
+        '<img id="nflMvPrev" alt="" style="display:none;max-width:100%;max-height:140px;border-radius:10px;object-fit:cover;" />' +
+        '<div class="row-between" style="gap:8px;"><button type="button" id="nflMvSave" class="btn btn-emerald">💾 Save &amp; Push Live</button><button type="button" id="nflMvClrImg" class="btn btn-soft">🗑️ Remove image</button></div>' +
+        '</div>');
+      $('nflMvLines').value = linesTxt || NFL_DEFAULT_LINES.join('\n');
+      var urlEl = $('nflMvUrl'), prev = $('nflMvPrev');
+      if (curImg) { if (/^https?:\/\//i.test(curImg)) urlEl.value = curImg; prev.src = curImg; prev.style.display = 'block'; }
+      function showToday() { var t = window.__nflMvToday && window.__nflMvToday(); $('nflMvToday').textContent = t ? ('Today students see: "' + t.text.slice(0, 40) + (t.text.length > 40 ? '…' : '') + '"') : 'Nothing published yet'; }
+      showToday();
+      $('nflMvSample').addEventListener('click', function () { if (!$('nflMvLines').value.trim()) $('nflMvLines').value = SAMPLE; else toast('Clear the lines first, then add the samples.', 'info'); });
+      urlEl.addEventListener('input', function () { pendingImg = null; var v = urlEl.value.trim(); if (/^https?:\/\//i.test(v)) { prev.src = v; prev.style.display = 'block'; } else prev.style.display = 'none'; });
+      $('nflMvClrImg').addEventListener('click', function () { pendingImg = ''; urlEl.value = ''; $('nflMvFile').value = ''; prev.style.display = 'none'; prev.removeAttribute('src'); toast('Image removed - tap Save.', 'info'); });
+      $('nflMvFile').addEventListener('change', function () {
+        var f = this.files && this.files[0]; if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var best = '', widths = [720, 560, 420], quals = [0.72, 0.6, 0.5];
+            for (var i = 0; i < widths.length; i++) {
+              var sc = Math.min(1, widths[i] / im.width), cv = document.createElement('canvas');
+              cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+              cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+              best = cv.toDataURL('image/jpeg', quals[i]); if (best.length <= 170000) break;
+            }
+            if (best.length > 260000) { toast('This image is too large. Please choose a smaller one.', 'error'); return; }
+            pendingImg = best; urlEl.value = ''; prev.src = best; prev.style.display = 'block'; toast('Image ready - tap Save.', 'success');
+          };
+          im.onerror = function () { toast('This image could not be read.', 'error'); };
+          im.src = String(fr.result || '');
+        };
+        fr.readAsDataURL(f);
+      });
+      $('nflMvSave').addEventListener('click', function () {
+        var lines = [];
+        $('nflMvLines').value.split(/\r?\n/).forEach(function (ln) {
+          ln = ln.trim(); if (!ln) return; var i = ln.lastIndexOf('|'), t = ln, img = '';
+          if (i > 0 && /^https?:\/\//i.test(ln.slice(i + 1).trim())) { t = ln.slice(0, i).trim(); img = ln.slice(i + 1).trim(); }
+          if (t) lines.push(img ? { t: t, img: img } : { t: t });
+        });
+        var img = pendingImg !== null ? pendingImg : (urlEl.value.trim() && /^https?:\/\//i.test(urlEl.value.trim()) ? urlEl.value.trim() : ((STATE.siteContent || {}).motivation || {}).img || '');
+        if (pendingImg === null && !urlEl.value.trim() && prev.style.display === 'none') img = '';
+        var mv = { on: $('nflMvOn').checked, auto: $('nflMvAuto').value === '1', lines: lines, img: img, upd: Date.now() };
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { motivation: lines.length ? mv : undefined });
+        if (!lines.length) delete STATE.siteContent.motivation;
+        jset('nfl_v15_site', STATE.siteContent); pendingImg = null;
+        try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+        showToday();
+        toast(lines.length ? ('Saved: ' + lines.length + ' motivation line(s) - live for students!') : 'Motivation removed.', 'success');
+      });
+    }
+    mvInject(); setTimeout(mvInject, 1200);
+    document.addEventListener('click', function () { setTimeout(mvInject, 80); });
+  })();
   function toText() {
     var sc = STATE.siteContent || {};
     return {
@@ -12833,13 +13323,13 @@ try { (function nflV15() {
         var a = parseInt(p[5], 10) - 1;
         if (p.length >= 6 && p[0] && p[1] && p[2] && p[3] && p[4] && a >= 0 && a <= 3) qotd.push({ q: p[0], o: [p[1], p[2], p[3], p[4]], a: a, r: p.slice(6).join(' | ') }); else bad++;
       });
-      STATE.siteContent = { links: links, terms: $('v15Terms').value.trim(), qotd: qotd };
+      STATE.siteContent = { links: links, terms: $('v15Terms').value.trim(), qotd: qotd, motivation: (STATE.siteContent || {}).motivation };
       jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
       try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
       toast('Saved: ' + links.length + ' links, ' + qotd.length + ' QOTD' + (bad ? ' (' + bad + ' galat line skip hui)' : '') + '.', bad ? 'info' : 'success');
     });
     $('v15Reset').addEventListener('click', function () {
-      STATE.siteContent = {}; jset('nfl_v15_site', {}); window.__nflApplySite();
+      STATE.siteContent = { motivation: (STATE.siteContent || {}).motivation }; jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
       $('v15Links').value = ''; $('v15Terms').value = ''; $('v15Qotd').value = '';
       try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
       toast('Default content restore ho gaya.', 'success');

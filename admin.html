@@ -98,7 +98,7 @@
       text-align: center;
       word-break: break-all;
     }
-    body.student-test-protected #testAntiPiracyWatermark { display: block !important; }
+    body.student-test-protected #testAntiPiracyWatermark { display: none !important; }
 
 
 
@@ -2435,7 +2435,7 @@
                 <div>
                   <label class="label">2. SCHEDULE STATUS *</label>
                   <select id="pubTestStatus" class="select">
-                    <option value="None">🚫 None (Don't Add)</option>
+                    <option value="None">📘 Normal (shown only in its own section - not Live/Upcoming/Past)</option>
                     <option value="Live">🟢 Live Now (Attempt Open)</option>
                     <option value="Upcoming">🗓️ Upcoming Test (Register)</option>
                     <option value="Past">✅ Past Test (Result Out)</option>
@@ -2504,6 +2504,17 @@
                       <option value="custom">Custom Result Date &amp; Time</option>
                     </select>
                   </div>
+                </div>
+                <div id="pubTestLiveHoursWrap">
+                  <label class="label">⏳ LIVE DURATION (Live tests only) - moves to Past automatically when time is up</label>
+                  <select id="pubTestLiveHours" class="select" style="font-size:12px;">
+                    <option value="">♾️ No limit (until you move it to Past)</option>
+                    <option value="6">6 Hours</option>
+                    <option value="12">12 Hours</option>
+                    <option value="24">24 Hours</option>
+                    <option value="48">48 Hours</option>
+                    <option value="72">72 Hours</option>
+                  </select>
                 </div>
                 <div id="pubTestCustomResultWrap" class="hidden">
                   <label class="label">CUSTOM RESULT ANNOUNCE DATE &amp; TIME</label>
@@ -3310,6 +3321,32 @@
         } catch (e) { cb(''); }
       }
 
+      /* NFL FIX: load a test PDF from this device first, then inline copy, then cloud storage (and cache it) */
+      function nflLoadTestPdf(t, cb) {
+        function viaRemote() {
+          if (t && t.pdfDataUrl) { cb(t.pdfDataUrl); return; }
+          if (!t || !t.pdfUrl) { cb(''); return; }
+          toast('⏳ Loading paper...', 'info');
+          fetch(t.pdfUrl)
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+            .then(function (b) {
+              var fr = new FileReader();
+              fr.onload = function () {
+                var d = String(fr.result || '');
+                if (d.indexOf('data:') !== 0) { cb(''); return; }
+                if (d.indexOf('data:application/pdf') !== 0) d = d.replace(/^data:[^;,]*/, 'data:application/pdf');
+                try { if (t.pdfId) savePdfBlob(t.pdfId, d, function () { }); } catch (e) { console.warn('[NFL]', e); }
+                cb(d);
+              };
+              fr.onerror = function () { cb(''); };
+              fr.readAsDataURL(b);
+            })
+            .catch(function () { cb(''); });
+        }
+        if (t && t.pdfId) { loadPdfBlob(t.pdfId, function (d) { if (d) cb(d); else viaRemote(); }); }
+        else viaRemote();
+      }
+
       function extractTextFromPdfBuffer(arrayBuffer) {
         try {
           var bytes = new Uint8Array(arrayBuffer);
@@ -3424,6 +3461,48 @@
       var DEFAULT_TG_CHAT = '';
       var SUPABASE_URL = 'https://zsicnozosylekooinzom.supabase.co';
       var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpzaWNub3pvc3lsZWtvb2luem9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk3MTc5ODksImV4cCI6MjEwNTI5Mzk4OX0.Rz18VZeGMMpcvSAORz-x30v4YDSk8kxpZBM8nphZ-IQ';
+
+      var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_oVji7_Qzu2dbQTt2FdgJjQ_hVV52Nuv';
+      /* NFL: key fallback - if Supabase rejects the key (401/403), retry with the other saved key and remember the one that works */
+      (function nflKeyFallback() {
+        try {
+          if (window.__nflKeyFb || !window.fetch) return; window.__nflKeyFb = 1;
+          var KEYS = [SUPABASE_ANON_KEY, SUPABASE_PUBLISHABLE_KEY], origFetch = window.fetch;
+          function mkHeaders(h, key) {
+            var o = {};
+            if (h && typeof h.forEach === 'function' && !Array.isArray(h)) h.forEach(function (v, k) { o[k] = v; });
+            else if (Array.isArray(h)) h.forEach(function (p) { o[p[0]] = p[1]; });
+            else if (h) { for (var k in h) if (Object.prototype.hasOwnProperty.call(h, k)) o[k] = h[k]; }
+            Object.keys(o).forEach(function (k) { var l = k.toLowerCase(); if (l === 'apikey' || l === 'authorization') delete o[k]; });
+            o.apikey = key; if (key.indexOf('eyJ') === 0) o.Authorization = 'Bearer ' + key;
+            return o;
+          }
+          function keyOf(h) {
+            var v = ''; if (!h) return v;
+            if (typeof h.forEach === 'function' && !Array.isArray(h)) h.forEach(function (x, k) { if (k.toLowerCase() === 'apikey') v = x; });
+            else if (!Array.isArray(h)) { for (var k in h) if (k.toLowerCase() === 'apikey') v = h[k]; }
+            return v;
+          }
+          window.fetch = function (input, init) {
+            var self = this, args = arguments;
+            if (typeof input !== 'string' || input.indexOf('.supabase.co/') < 0 || input.indexOf('/storage/v1/object/public/') >= 0) return origFetch.apply(self, args);
+            return origFetch.apply(self, args).then(function (resp) {
+              if (resp.status !== 401 && resp.status !== 403) return resp;
+              var used = keyOf(init && init.headers), tries = KEYS.filter(function (k) { return k && k !== used; }), i = 0;
+              function next(last) {
+                if (i >= tries.length) return last;
+                var k = tries[i++], init2 = Object.assign({}, init || {}, { headers: mkHeaders(init && init.headers, k) });
+                return origFetch.call(self, input, init2).then(function (r2) {
+                  if (r2.status === 401 || r2.status === 403) return next(last);
+                  try { safeSet(K.SUPA_KEY, k); } catch (e) { console.warn('[NFL]', e); }
+                  return r2;
+                }).catch(function () { return next(last); });
+              }
+              return next(resp);
+            });
+          };
+        } catch (e) { console.warn('[NFL key fallback]', e); }
+      })();
       var SUPABASE_PUB_KEY = 'sb_publishable_oVji7_Qzu2dbQTt2FdgJjQ_hVV52Nuv';
 
       var K = {
@@ -5704,6 +5783,11 @@
         renderTestsView();
       }
 
+      function nflAttemptChip(rec) {
+        var sc = rec ? (esc(rec.score) + ' / ' + esc(rec.maxScore)) : '';
+        return '<span class="nfl-chip-done" style="font-size:12px;font-weight:900;color:var(--emerald-dark,#047857);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">📊 ' + sc + ' • Result ›</span>';
+      }
+
       function renderPhoto2TestCard(t, realIdx, isAnnouncedCard) {
         var uid = getTestUniqueId(t, realIdx);
         var qCount = t.isPdfPaper ? (t.qCount || 100) : (t.qs ? t.qs.length : (t.qCount || 20));
@@ -5717,7 +5801,7 @@
 
         var isNoStatus = (t.status === 'None');
         var hideResultOrLiveTag = (t.testMode === 'Subject' || STATE.testMode === 'Subject');
-        var isResultReady = !isNoStatus && !hideResultOrLiveTag && (!!isAnnouncedCard || t.status === 'Past' || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && nowMs >= Number(t.resultAt)))));
+        var isResultReady = !isNoStatus && !hideResultOrLiveTag && (!!isAnnouncedCard || t.status === 'Past' || (t.liveEndAt && nowMs >= Number(t.liveEndAt)) || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && nowMs >= Number(t.resultAt)))));
         var st = isNoStatus ? 'None' : (isResultReady ? 'ResultAnnounced' : (t.status || 'Live'));
         if (!isNoStatus && !hideResultOrLiveTag && t.liveStartAt && nowMs < Number(t.liveStartAt)) st = 'Upcoming';
 
@@ -5755,11 +5839,11 @@
         var solKey = getSolvedTestKey(t.title);
         var solvedRec = STATE.solvedTests[solKey];
         var actionBtnHtml = '';
+        var nflPerfKey = '';
         if (st === 'ResultAnnounced') {
           if (solvedRec && !t.isPdfPaper) {
             actionBtnHtml =
-              '<button type="button" data-action="view-solved-scorecard" data-val="' + esc(solKey) + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">🏆 View Result (' + esc(solvedRec.score) + ')</button>' +
-              '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn" title="Reattempt">🔄 Practice</button>';
+              nflAttemptChip(solvedRec); nflPerfKey = solKey;
           } else {
             actionBtnHtml = '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">📊 View Answer Key &amp; Attempt →</button>';
           }
@@ -5770,14 +5854,13 @@
             actionBtnHtml = '<button type="button" data-action="view-live-congrats" data-val="' + esc(solKey) + '" class="p2-action-btn filled" style="background:#0284c7;border-color:#0284c7;">🎉 Submitted (Result Soon)</button>';
           } else {
             actionBtnHtml =
-              '<button type="button" data-action="view-solved-scorecard" data-val="' + esc(solKey) + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">👁️ View Ans (' + esc(solvedRec.score) + ')</button>' +
-              '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn" title="Reattempt Test">🔄 Reattempt</button>';
+              nflAttemptChip(solvedRec); nflPerfKey = solKey;
           }
         } else {
           actionBtnHtml = '<button type="button" data-action="open-published-test" data-val="' + realIdx + '" class="p2-action-btn filled">Start Test →</button>';
         }
 
-        return '<div class="p2-test-card"' + (st === 'ResultAnnounced' ? ' style="border-color:rgba(5,150,105,0.45);"' : '') + '>' +
+        return '<div class="p2-test-card' + (nflPerfKey ? ' nfl-perf' : '') + '"' + (nflPerfKey ? ' data-perf="' + esc(nflPerfKey) + '"' : '') + (st === 'ResultAnnounced' ? ' style="border-color:rgba(5,150,105,0.45);"' : '') + '>' +
           '<div class="row" style="align-items:flex-start;gap:11px;">' +
             '<div class="p2-date-tile">' +
               '<span style="font-size:15px;">' + esc(dDay) + '</span>' +
@@ -5785,7 +5868,7 @@
             '</div>' +
             '<div style="min-width:0;flex:1;">' +
               '<div class="row-between" style="align-items:flex-start;gap:6px;">' +
-                '<div style="font-weight:900;font-size:14.5px;color:var(--text);line-height:1.3;">' + esc(t.title) + '</div>' +
+                '<div class="nfl-tt" style="font-weight:900;font-size:14.5px;color:var(--text);line-height:1.3;cursor:pointer;">' + esc(t.title) + '</div>' +
                 pillHtml +
               '</div>' +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;font-weight:600;">' +
@@ -5906,7 +5989,7 @@
             if (STATE.subjects[si].name === STATE.testSubjectFilter) {
               var subObj = STATE.subjects[si];
               liveCards.push(
-                '<div class="p2-test-card">' +
+                '<div class="p2-test-card' + (STATE.solvedTests[getSolvedTestKey(subObj.name + ' Practice Test')] ? ' nfl-perf" data-perf="' + esc(getSolvedTestKey(subObj.name + ' Practice Test')) : '') + '">' +
                   '<div class="row" style="align-items:flex-start;gap:11px;">' +
                     '<div class="p2-date-tile"><span style="font-size:16px;">📖</span><span style="font-size:10px;">QBank</span></div>' +
                     '<div style="min-width:0;flex:1;">' +
@@ -5920,7 +6003,7 @@
                     var qk = getSolvedTestKey(subObj.name + ' Practice Test');
                     var qSol = STATE.solvedTests[qk];
                     if (qSol) {
-                      return '<div class="row" style="gap:5px;"><button type="button" data-action="view-solved-scorecard" data-val="' + esc(qk) + '" class="p2-action-btn filled" style="background:var(--emerald);border-color:var(--emerald);">👁️ View Ans</button><button type="button" data-action="qbank-test-intro" data-val="' + si + '" class="p2-action-btn">🔄 Reattempt</button></div>';
+                      return nflAttemptChip(qSol);
                     }
                     return '<button type="button" data-action="qbank-test-intro" data-val="' + si + '" class="p2-action-btn filled">Start Test →</button>';
                   })() +
@@ -5956,7 +6039,7 @@
           }
 
           var isSubjectDirect = (STATE.testMode === 'Subject' && !STATE.testSavedOnly && !qStr);
-          var isAnnounced = !isSubjectDirect && (t.status === 'Past' || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && Date.now() >= Number(t.resultAt)))));
+          var isAnnounced = !isSubjectDirect && (t.status === 'Past' || (t.liveEndAt && t.status !== 'None' && Date.now() >= Number(t.liveEndAt)) || (t.testMode === 'Live' && (!!t.resultAnnounced || (t.resultAt && Date.now() >= Number(t.resultAt)))));
           var cardHtml = renderPhoto2TestCard(t, idx, isAnnounced);
           var st = t.status || 'Live';
           if (!isSubjectDirect && t.liveStartAt && Date.now() < Number(t.liveStartAt)) st = 'Upcoming';
@@ -6007,9 +6090,9 @@
         var count = Math.max(1, parseInt(testObj.qCount, 10) || 100);
         var mins = Math.max(1, parseInt(testObj.duration, 10) || 90);
 
-        loadPdfBlob(testObj.pdfId, function (dataUrl) {
+        nflLoadTestPdf(testObj, function (dataUrl) {
           if (!dataUrl) {
-            toast('PDF file data not found in browser storage. Please re-upload in Admin Studio.', 'error');
+            toast('Paper PDF could not be loaded. Check your internet and try again. If it keeps failing, ask Admin to tap "Fix PDF Tests".', 'error');
             return;
           }
           STATE.pdfOmr = {
@@ -6023,7 +6106,7 @@
 
           document.getElementById('pdfOmrTitle').textContent = testObj.title;
           document.getElementById('pdfOmrSub').textContent = testObj.category + ' • ' + count + ' Questions • +1.00 / -0.33';
-          document.getElementById('pdfPaperFrame').src = dataUrl;
+          nflMountOmrPdf(dataUrl);
           switchPdfOmrPane('paper');
           renderPdfOmrBubbles();
           document.getElementById('pdfOmrScreen').classList.add('open');
@@ -6084,7 +6167,7 @@
         if (STATE.pdfOmrTimer) clearInterval(STATE.pdfOmrTimer);
         STATE.pdfOmrTimer = null;
         STATE.pdfOmr = null;
-        document.getElementById('pdfPaperFrame').src = 'about:blank';
+        document.getElementById('pdfPaperFrame').src = 'about:blank'; nflUnmountOmrPdf();
         document.getElementById('pdfOmrScreen').classList.remove('open');
         syncActiveSectionScreenshotPolicy();
         toast('PDF Paper exited.', 'info');
@@ -6099,7 +6182,7 @@
         for (var i = 0; i < p.ans.length; i++) if (p.ans[i] !== null) attempted++;
         var skipped = p.count - attempted;
 
-        document.getElementById('pdfPaperFrame').src = 'about:blank';
+        document.getElementById('pdfPaperFrame').src = 'about:blank'; nflUnmountOmrPdf();
         document.getElementById('pdfOmrScreen').classList.remove('open');
         syncActiveSectionScreenshotPolicy();
         STATE.pdfOmr = null;
@@ -6641,7 +6724,7 @@
           var annBtn = (t.testMode === 'Live' && !t.resultAnnounced)
             ? '<button type="button" data-action="announce-live-result-now" data-val="' + i + '" class="btn btn-sm btn-emerald" title="Announce Result Now">🏆 Announce</button>'
             : (t.testMode === 'Live' && t.resultAnnounced ? '<span class="badge badge-emerald" style="font-size:10px;">✅ Announced</span>' : '');
-          var stLabel = t.status || 'Live';
+          var stLabel = (t.status === 'None') ? 'Normal' : (t.status || 'Live');
           return '<div style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;display:flex;flex-direction:column;gap:6px;">' +
             '<div class="row-between" style="gap:5px;">' +
               '<div style="min-width:0;flex:1;"><b>' + esc(t.title) + '</b><div style="margin-top:3px;"><span class="badge badge-navy">' + esc(mTag) + '</span> <span class="badge badge-emerald">' + qCnt + ' Qs • ' + t.duration + 'm' + secTag + '</span></div></div>' +
@@ -6714,6 +6797,7 @@
         if (!fp) return;
         document.getElementById('fullPageTitle').innerHTML = title || 'Full Screen';
         document.getElementById('fullPageBody').innerHTML = bodyHtml || '';
+        document.getElementById('fullPageBody').removeAttribute('data-v14-enhanced'); document.getElementById('fullPageBody').removeAttribute('data-v14-qimg');
         document.getElementById('fullPageFooterInner').innerHTML = footerHtml || '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>';
         var backBtn = document.getElementById('fullPageBackBtn');
         if (backBtn) {
@@ -6740,95 +6824,168 @@
         openFullPageScreen(title, bodyHtml, fixedFooter, backAction || 'close-fullpage', backVal);
       }
 
-      function openZoomablePdfFullScreen(title, dataUrlOrBlobUrl) {
-        var isBlob = /^blob:/i.test(dataUrlOrBlobUrl);
-        var pdfSrc = dataUrlOrBlobUrl;
-        var rawBytes = null;
-        if (!isBlob) {
-          var isPdfData = /^data:application\/pdf/i.test(dataUrlOrBlobUrl);
-          var normalizedData = isPdfData
-            ? dataUrlOrBlobUrl
-            : ('data:application/pdf;base64,' + String(dataUrlOrBlobUrl || '').replace(/^data:[^;]+;base64,/, ''));
-          var bObj = dataUrlToPdfBlob(normalizedData);
-          if (bObj) {
-            pdfSrc = URL.createObjectURL(bObj);
-          } else {
-            pdfSrc = normalizedData;
+      /* ===== NFL: APK-safe PDF reader (pdf.js canvas pages, lazy, zoom) + crash-safe download ===== */
+      var NFL_PDFJS_VER = '3.11.174';
+      function nflLoadPdfJs(ok, fail) {
+        if (window.pdfjsLib) { ok(); return; }
+        var done = false, s = document.createElement('script');
+        function finish(good) { if (done) return; done = true; if (good) ok(); else fail(); }
+        s.src = window.__nflPdfJsSrc || ('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + NFL_PDFJS_VER + '/build/pdf.min.js');
+        s.onload = function () {
+          var tries = 0;
+          (function wait() {
+            if (window.pdfjsLib) {
+              try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = window.__nflPdfWorkerSrc || ('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + NFL_PDFJS_VER + '/build/pdf.worker.min.js'); } catch (e) { console.warn('[NFL]', e); }
+              finish(true);
+            } else if (++tries > 50) finish(false); else setTimeout(wait, 100);
+          })();
+        };
+        s.onerror = function () { finish(false); };
+        document.head.appendChild(s);
+        setTimeout(function () { finish(false); }, 25000);
+      }
+      function nflPdfBytes(src, cb) {
+        try {
+          if (/^data:/i.test(src)) {
+            var bin = atob(src.split(',')[1] || ''), u = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+            cb(u); return;
           }
-          try {
-            var b64Part = normalizedData.split(',')[1] || '';
-            if (b64Part) {
-              var binStr = atob(b64Part);
-              rawBytes = new Uint8Array(binStr.length);
-              for (var bi = 0; bi < binStr.length; bi++) rawBytes[bi] = binStr.charCodeAt(bi);
-            }
-          } catch (e) { console.warn('[NFL]', e); }
+          fetch(src).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { cb(new Uint8Array(ab)); }).catch(function () { cb(null); });
+        } catch (e) { cb(null); }
+      }
+      function nflPdfMount(box, src, hooks) {
+        hooks = hooks || {};
+        var ctl = { scale: 1, doc: null, obs: null, holders: [], rendered: {}, dead: false, inner: null };
+        function msg(t) { box.innerHTML = '<div style="padding:28px 14px;text-align:center;color:#475569;font-weight:700;font-size:13px;line-height:1.6;">' + t + '</div>'; }
+        function fail(t) { msg(t); if (hooks.onFail) hooks.onFail(); }
+        msg('⏳ Loading PDF...');
+        function renderPage(h) {
+          var n = parseInt(h.getAttribute('data-p'), 10); if (ctl.rendered[n] || ctl.dead) return; ctl.rendered[n] = 1;
+          ctl.doc.getPage(n).then(function (page) {
+            if (ctl.dead || !ctl.rendered[n]) return;
+            var base = page.getViewport({ scale: 1 }), cssW = h.clientWidth || 360, dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var sc = Math.min(2.2, Math.max(0.5, (cssW * dpr) / base.width)), vp = page.getViewport({ scale: sc }), cv = document.createElement('canvas');
+            cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+            cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;';
+            h.appendChild(cv);
+            page.render({ canvasContext: cv.getContext('2d'), viewport: vp, canvas: cv }).promise.catch(function () { });
+          }).catch(function () { delete ctl.rendered[n]; });
         }
-
-        var cleanFileName = (title || 'Document').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
+        function dropPage(h) {
+          var n = parseInt(h.getAttribute('data-p'), 10); if (!ctl.rendered[n]) return; delete ctl.rendered[n];
+          var c = h.querySelector('canvas'); if (c) { c.width = 0; c.height = 0; if (c.parentNode) c.parentNode.removeChild(c); }
+        }
+        function setupObserver() {
+          if (ctl.obs) { try { ctl.obs.disconnect(); } catch (e) { } ctl.obs = null; }
+          if (!('IntersectionObserver' in window)) { ctl.holders.slice(0, 30).forEach(renderPage); return; }
+          ctl.obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) { if (en.isIntersecting) renderPage(en.target); else dropPage(en.target); });
+          }, { rootMargin: '900px 0px 900px 0px' });
+          ctl.holders.forEach(function (h) { ctl.obs.observe(h); });
+        }
+        function start(params, retried) {
+          window.pdfjsLib.getDocument(params).promise.then(function (doc) {
+            if (ctl.dead) return null;
+            ctl.doc = doc;
+            return doc.getPage(1).then(function (p1) {
+              var vp = p1.getViewport({ scale: 1 }), ratio = vp.height / vp.width;
+              box.innerHTML = '';
+              var inner = document.createElement('div'); inner.style.cssText = 'width:100%;margin:0 auto;'; box.appendChild(inner); ctl.inner = inner;
+              for (var n = 1; n <= doc.numPages; n++) {
+                var h = document.createElement('div'); h.setAttribute('data-p', n);
+                h.style.cssText = 'position:relative;width:100%;height:0;padding-top:' + (ratio * 100) + '%;background:#ffffff;margin:0 0 8px;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden;';
+                inner.appendChild(h); ctl.holders.push(h);
+              }
+              setupObserver();
+              if (hooks.onReady) hooks.onReady(doc.numPages);
+            });
+          }).catch(function (err) {
+            console.warn('[NFL pdf]', err);
+            if (params.url && !retried) { start({ url: params.url, disableRange: true, disableStream: true }, true); return; }
+            fail('❌ Could not open this PDF.<br/>Check your internet connection or tap "Open in Browser" below.');
+          });
+        }
+        ctl.zoom = function (f) {
+          ctl.scale = Math.max(1, Math.min(3, ctl.scale * f)); if (!ctl.inner) return;
+          ctl.inner.style.width = (ctl.scale * 100) + '%';
+          ctl.holders.forEach(dropPage); setupObserver();
+        };
+        ctl.destroy = function () { ctl.dead = true; try { if (ctl.obs) ctl.obs.disconnect(); } catch (e) { } try { if (ctl.doc) ctl.doc.destroy(); } catch (e2) { } };
+        nflLoadPdfJs(function () {
+          if (/^https?:\/\//i.test(src)) start({ url: src, rangeChunkSize: 262144, disableAutoFetch: true }, false);
+          else nflPdfBytes(src, function (bytes) { if (bytes && bytes.length) start({ data: bytes }, true); else fail('❌ PDF data not found.'); });
+        }, function () { fail('❌ The PDF viewer could not load (check your internet).<br/>Tap "Open in Browser" below.'); });
+        return ctl;
+      }
+      var NFL_PDF_CTL = null, NFL_OMR_CTL = null;
+      function nflIsDriveUrl(u) { return /drive\.google\.com/i.test(u || ''); }
+      function nflPdfDownloadUrl(url, fileName) {
+        try { if (/\/storage\/v1\/object\/public\//i.test(url) && url.indexOf('download=') < 0) return url + (url.indexOf('?') < 0 ? '?' : '&') + 'download=' + encodeURIComponent(fileName); } catch (e) { }
+        return url;
+      }
+      function nflOpenInBrowser(url) {
+        if (/Android/i.test(navigator.userAgent || '')) {
+          var m = String(url).match(/^(https?):\/\/(.*)$/i);
+          if (m) { window.location.href = 'intent://' + m[2] + '#Intent;scheme=' + m[1].toLowerCase() + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; return; }
+        }
+        var w = null; try { w = window.open(url, '_blank'); } catch (e) { }
+        if (!w) { var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 300); }
+      }
+      function nflDownloadPdfFile(url, fileName) {
+        if (nflIsDriveUrl(url)) { nflOpenInBrowser(normalizeDrivePdfUrls(url).downloadUrl); return; }
+        var dl = nflPdfDownloadUrl(url, fileName || 'book.pdf');
+        try {
+          var f = document.createElement('iframe'); f.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden;'; f.src = dl; document.body.appendChild(f);
+          setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 60000);
+          toast('⬇️ Download starting... If nothing happens, tap "🌐 Open in Browser".', 'info');
+        } catch (e) { nflOpenInBrowser(dl); }
+      }
+      function nflMountOmrPdf(dataUrl) {
+        try {
+          var fr = document.getElementById('pdfPaperFrame'); if (!fr || !fr.parentNode) { return; }
+          var box = document.getElementById('pdfPaperMount');
+          if (!box) { box = document.createElement('div'); box.id = 'pdfPaperMount'; box.style.cssText = 'flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#e5e7eb;padding:6px;'; fr.parentNode.insertBefore(box, fr); }
+          fr.style.display = 'none'; box.style.display = 'block';
+          if (NFL_OMR_CTL) NFL_OMR_CTL.destroy();
+          NFL_OMR_CTL = nflPdfMount(box, dataUrl, { onFail: function () { box.style.display = 'none'; fr.style.display = 'block'; fr.src = dataUrl; } });
+        } catch (e) { console.warn('[NFL]', e); try { document.getElementById('pdfPaperFrame').src = dataUrl; } catch (e2) { } }
+      }
+      function nflUnmountOmrPdf() {
+        try { if (NFL_OMR_CTL) { NFL_OMR_CTL.destroy(); NFL_OMR_CTL = null; } var pm = document.getElementById('pdfPaperMount'); if (pm) pm.innerHTML = ''; } catch (e) { console.warn('[NFL]', e); }
+      }
+      function openZoomablePdfFullScreen(title, src) {
+        src = String(src || '');
+        var isRemote = /^https?:\/\//i.test(src);
+        var fileName = (title || 'Document').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
         var bodyHtml =
           '<div class="row-between" style="flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
             '<span class="badge badge-emerald">📄 PDF READER</span>' +
-            '<a href="' + pdfSrc + '" download="' + esc(cleanFileName) + '" class="btn btn-sm btn-emerald">⬇️ Save PDF File</a>' +
+            '<div class="row" style="gap:6px;align-items:center;">' +
+              '<button type="button" data-nfl-pdfz="0.8" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 12px;">−</button>' +
+              '<span id="nflPdfPg" style="font-size:11.5px;font-weight:800;color:var(--muted);min-width:58px;text-align:center;">—</span>' +
+              '<button type="button" data-nfl-pdfz="1.25" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 12px;">+</button>' +
+            '</div>' +
           '</div>' +
-          '<div id="pdfCanvasPagesWrap" class="stack-sm" style="background:#ffffff;padding:8px;border-radius:8px;min-height:60vh;">' +
-            '<iframe src="' + pdfSrc + '" style="width:100%;min-height:68vh;border:none;display:block;background:#ffffff;"></iframe>' +
-          '</div>';
-
-        openFullScreenZoomModal('📕 ' + esc(title), bodyHtml,
-          '<button type="button" data-action="close-modal" class="btn btn-navy" style="width:100%;">Close PDF</button>'
-        );
+          '<div id="pdfCanvasPagesWrap" style="background:#e5e7eb;padding:6px;border-radius:8px;min-height:60vh;overflow-x:auto;-webkit-overflow-scrolling:touch;"></div>';
+        var actions = isRemote
+          ? '<button type="button" data-nfl-pdfdl="' + esc(src) + '" data-nfl-fn="' + esc(fileName) + '" class="btn btn-emerald">⬇️ Download</button>' +
+            '<button type="button" data-nfl-pdfopen="' + esc(src) + '" class="btn btn-soft">🌐 Open in Browser</button>'
+          : '';
+        var footerHtml = (actions ? '<div class="grid-2" style="width:100%;gap:8px;margin-bottom:6px;">' + actions + '</div>' : '') +
+          '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close PDF</button>';
+        openFullScreenZoomModal('📕 ' + esc(title), bodyHtml, footerHtml);
         setStudentTestProtection(isSectionScreenshotBlocked('pdfs'));
-
-        // Render PDF pages to crisp canvases via PDF.js when available so Android WebViews never show a blank white box
-        try {
-          function startPdfJsWithBytes(bytes) {
-            if (!bytes || !bytes.length) return;
-
-            function renderWithPdfJs() {
-              if (!window.pdfjsLib) return;
-              window.pdfjsLib.getDocument({ data: bytes }).promise.then(function (pdfDoc) {
-                var wrap = document.getElementById('pdfCanvasPagesWrap');
-                if (!wrap) return;
-                wrap.innerHTML = '';
-                var totalPages = Math.min(pdfDoc.numPages, 25);
-                for (var p = 1; p <= totalPages; p++) {
-                  (function (pageNum) {
-                    pdfDoc.getPage(pageNum).then(function (page) {
-                      var vp = page.getViewport({ scale: 1.5 });
-                      var cnv = document.createElement('canvas');
-                      cnv.width = vp.width;
-                      cnv.height = vp.height;
-                      cnv.style.width = '100%';
-                      cnv.style.height = 'auto';
-                      cnv.style.display = 'block';
-                      cnv.style.marginBottom = '8px';
-                      wrap.appendChild(cnv);
-                      page.render({ canvasContext: cnv.getContext('2d'), viewport: vp });
-                    });
-                  })(p);
-                }
-              }).catch(function () {});
-            }
-
-            if (window.pdfjsLib) {
-              renderWithPdfJs();
-            } else {
-              var s = document.createElement('script');
-              s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-              s.onload = renderWithPdfJs;
-              document.head.appendChild(s);
-            }
-          }
-          if (rawBytes) {
-            startPdfJsWithBytes(rawBytes);
-          } else if (isBlob) {
-            fetch(pdfSrc).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
-              startPdfJsWithBytes(new Uint8Array(ab));
-            }).catch(function () {});
-          }
-        } catch (e) { console.warn('[NFL]', e); }
+        if (NFL_PDF_CTL) { NFL_PDF_CTL.destroy(); NFL_PDF_CTL = null; }
+        var box = document.getElementById('pdfCanvasPagesWrap');
+        if (box) NFL_PDF_CTL = nflPdfMount(box, src, { onReady: function (n) { var pg = document.getElementById('nflPdfPg'); if (pg) pg.textContent = n + (n === 1 ? ' page' : ' pages'); } });
       }
+      document.addEventListener('click', function (ev) {
+        var t = ev.target; if (!t || !t.closest) return;
+        var z = t.closest('[data-nfl-pdfz]'); if (z) { if (NFL_PDF_CTL) NFL_PDF_CTL.zoom(parseFloat(z.getAttribute('data-nfl-pdfz'))); return; }
+        var d = t.closest('[data-nfl-pdfdl]'); if (d) { nflDownloadPdfFile(d.getAttribute('data-nfl-pdfdl'), d.getAttribute('data-nfl-fn')); return; }
+        var o = t.closest('[data-nfl-pdfopen]'); if (o) { nflOpenInBrowser(o.getAttribute('data-nfl-pdfopen')); return; }
+      });
 
       // Modals & Exit Flow
       function openModal(title, body, footer, withConfetti) {
@@ -7267,6 +7424,7 @@
             var bItem = STATE.books[parseInt(val, 10)];
             if (!bItem) break;
             function openBookPdfByUrl(rawU) {
+              if (!nflIsDriveUrl(rawU)) { openZoomablePdfFullScreen(bItem.title, rawU); return; }
               var norm = normalizeDrivePdfUrls(rawU);
               openFullScreenZoomModal('📘 ' + esc(bItem.title),
                 '<iframe src="' + esc(norm.viewUrl) + '" style="width:100%;min-height:72vh;border:none;background:#fff;"></iframe>',
@@ -7299,6 +7457,7 @@
           case 'book-pdf-download': {
             var bItemD = STATE.books[parseInt(val, 10)];
             if (!bItemD) break;
+            if (bItemD.pdfUrl) { nflDownloadPdfFile(bItemD.pdfUrl, (bItemD.title || 'Book').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf'); break; }
             function triggerBlobPdfDownload(blobObj, titleStr) {
               var fileName = (titleStr || 'Book').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
               var bUrl = URL.createObjectURL(blobObj);
@@ -8310,7 +8469,7 @@
             break;
           case 'admin-sub-tab': {
             var n = parseInt(val, 10) || 1;
-            for (var k = 1; k <= 5; k++) {
+            for (var k = 1; k <= 6; k++) {
               var tEl = document.getElementById('admTab' + k);
               var pEl = document.getElementById('admPane' + k);
               if (tEl) tEl.classList.toggle('active', k === n);
@@ -8394,6 +8553,9 @@
               resultAtMs = liveStartMs + Math.round(hrsNum * 3600 * 1000);
             }
 
+            var nflLiveHrs = parseFloat((document.getElementById('pubTestLiveHours') || {}).value) || 0;
+            var nflLiveEndMs = (nflLiveHrs > 0 && (status === 'Live' || status === 'Upcoming')) ? (liveStartMs + Math.round(nflLiveHrs * 3600 * 1000)) : 0;
+
             var newTestObj = {
               id: 'tst_' + Date.now(),
               title: title,
@@ -8411,6 +8573,7 @@
               status: status,
               liveStartAt: liveStartMs,
               resultAt: resultAtMs,
+              liveEndAt: nflLiveEndMs,
               resultAnnounced: status === 'Past',
               instructions: ((document.getElementById('pubTestInstructions') && document.getElementById('pubTestInstructions').value) || '').trim(),
               isPdfPaper: false,
@@ -8434,6 +8597,7 @@
               }
 
               pushCloudState(false);
+              try { setTimeout(function () { nflVerifyCloud([finalObj.id], false); }, 3500); } catch (e) { console.warn('[NFL]', e); }
               STATE.parsedTestQs = [];
               STATE.draftPdfDataUrl = '';
               STATE.draftPdfName = '';
@@ -8453,11 +8617,23 @@
               finalizeTestPublish(newTestObj);
             } else if (STATE.draftPdfDataUrl) {
               var pdfId = 'pdf_' + Date.now();
-              savePdfBlob(pdfId, STATE.draftPdfDataUrl, function () {
+              var nflDraftPdf = STATE.draftPdfDataUrl, nflDraftName = STATE.draftPdfName;
+              toast('☁️ Uploading PDF paper to cloud for students...', 'info');
+              savePdfBlob(pdfId, nflDraftPdf, function () {
                 newTestObj.isPdfPaper = true;
                 newTestObj.pdfId = pdfId;
-                newTestObj.pdfName = STATE.draftPdfName;
-                finalizeTestPublish(newTestObj);
+                newTestObj.pdfName = nflDraftName;
+                /* NFL FIX: students open the paper from cloud storage (their phone does not have this PDF) */
+                uploadPdfToSupabaseStorage(pdfId, nflDraftPdf, nflDraftName || newTestObj.title, function (cloudUrl) {
+                  if (cloudUrl) {
+                    newTestObj.pdfUrl = cloudUrl;
+                  } else if (nflDraftPdf.length <= 2600000) {
+                    newTestObj.pdfDataUrl = nflDraftPdf;
+                  } else {
+                    toast('⚠️ PDF cloud upload failed - students will NOT see this paper yet. Check internet / run Supabase SQL setup (nfl-pdfs bucket), then tap "Fix PDF Tests".', 'error');
+                  }
+                  finalizeTestPublish(newTestObj);
+                });
               });
             } else {
               toast('Please upload a .PDF / .CSV / .JSON paper or add MCQs first.', 'error');
@@ -8493,7 +8669,7 @@
           case 'cycle-published-test-status': {
             var sIdx = parseInt(val, 10);
             if (STATE.tests[sIdx]) {
-              var stOrder = ['Live', 'Upcoming', 'Past'];
+              var stOrder = ['Live', 'Upcoming', 'Past', 'None'];
               var curSt = STATE.tests[sIdx].status || 'Live';
               var nxtSt = stOrder[(stOrder.indexOf(curSt) + 1) % stOrder.length];
               STATE.tests[sIdx].status = nxtSt;
@@ -8502,7 +8678,7 @@
               renderTestCategories();
               renderTestsView();
               renderAdminPublishedTests();
-              toast('Status updated to ' + nxtSt + '!', 'success');
+              toast('Status updated to ' + (nxtSt === 'None' ? 'Normal' : nxtSt) + '!', 'success');
             }
             break;
           }
@@ -9633,6 +9809,7 @@
             return;
           }
         }
+        if (/\.pdf($|[?#])|\/storage\/v1\/object\/|[?&]export=download/i.test(url)) { nflOpenInBrowser(url); return; }
         try {
           var win = window.open(url, '_blank', 'noopener,noreferrer');
           if (!win) window.location.href = url;
@@ -9724,6 +9901,136 @@
             .catch(function () { if (cb) cb(''); });
         } catch (e) { if (cb) cb(''); }
       }
+
+      /* ===== NFL FIX: send already-uploaded PDF papers (e.g. Pharma, Computer) to cloud so students can open them ===== */
+      var NFL_PDF_FIX_BUSY = false;
+      function nflFixPdfTests(manual) {
+        if (NFL_PDF_FIX_BUSY) return;
+        var cfg = getSupaConfig();
+        if (!cfg || !cfg.url || !cfg.key) { if (manual) toast('Supabase connection missing. Enter Project URL & key in the admin login box first.', 'error'); return; }
+        var todo = STATE.tests.filter(function (t) { return t && t.isPdfPaper && !t.pdfUrl && !t.pdfDataUrl; }).concat((STATE.books || []).filter(function (b) { return b && b.pdfId && !b.pdfUrl && !b.pdfDataUrl; }));
+        if (!todo.length) { if (manual) toast('All PDF tests are already on cloud. Students can open them.', 'success'); return; }
+        NFL_PDF_FIX_BUSY = true;
+        toast('☁️ Uploading ' + todo.length + ' PDF(s) (tests + books) to cloud...', 'info');
+        var ok = 0, missing = [], failed = [], i = 0;
+        (function next() {
+          if (i >= todo.length) {
+            NFL_PDF_FIX_BUSY = false;
+            if (ok) {
+              safeJsonSet(K.TESTS, STATE.tests);
+              try { safeJsonSet(K.BOOKS, STATE.books); renderBooksStore(); } catch (e) { console.warn('[NFL]', e); }
+              try { renderAdminPublishedTests(); } catch (e) { console.warn('[NFL]', e); }
+              try { renderTestsView(); } catch (e) { console.warn('[NFL]', e); }
+              pushCloudState(false);
+            }
+            var msg = '';
+            if (ok) msg += '✅ ' + ok + ' PDF(s) (tests/books) sent to students. ';
+            if (missing.length) msg += '❌ PDF file not found on THIS device for: ' + missing.join(', ') + ' (open admin on the phone/browser where you uploaded it, or re-upload). ';
+            if (failed.length) msg += '⚠️ Cloud upload failed for: ' + failed.join(', ') + ' (run the Supabase SQL setup - it creates the nfl-pdfs bucket). ';
+            toast(msg || 'Nothing to fix.', (missing.length || failed.length) ? 'error' : 'success');
+            return;
+          }
+          var t = todo[i++];
+          loadPdfBlob(t.pdfId, function (dataUrl) {
+            if (!dataUrl) { missing.push(t.title || t.id); next(); return; }
+            uploadPdfToSupabaseStorage(t.pdfId || ('pdf_' + Date.now()), dataUrl, t.pdfName || t.title, function (url) {
+              if (url) { t.pdfUrl = url; ok++; } else { failed.push(t.title || t.id); }
+              next();
+            });
+          });
+        })();
+      }
+      (function nflFixPdfUi() {
+        var autoDone = false;
+        setInterval(function () {
+          try {
+            var anchorBtn = document.querySelector('[data-action="jump-supabase-panel"]');
+            if (anchorBtn && !document.getElementById('nflFixPdfBtn')) {
+              var b = document.createElement('button');
+              b.type = 'button'; b.id = 'nflFixPdfBtn'; b.className = 'btn btn-sm btn-gold';
+              b.title = 'Upload PDF papers to cloud so students can open them';
+              b.textContent = '📄 Fix PDF Tests';
+              b.addEventListener('click', function () { nflFixPdfTests(true); });
+              anchorBtn.parentNode.insertBefore(b, anchorBtn);
+            }
+            if (STATE.adminUnlocked && !autoDone) {
+              autoDone = true;
+              setTimeout(function () { nflFixPdfTests(false); }, 2500);
+            }
+          } catch (e) { console.warn('[NFL]', e); }
+        }, 1500);
+      })();
+
+      /* ===== NFL CHECK: read cloud back and compare every admin section with what students receive ===== */
+      function nflReport(title, lines) {
+        var old = document.getElementById('nflRpt'); if (old && old.parentNode) old.parentNode.removeChild(old);
+        var d = document.createElement('div'); d.id = 'nflRpt';
+        d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100001;background:rgba(5,22,48,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+        var bx = document.createElement('div');
+        bx.style.cssText = 'background:#fff;color:#0b1b34;border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto;font-size:13px;line-height:1.55';
+        var h = document.createElement('div'); h.style.cssText = 'font-weight:900;font-size:15px;margin-bottom:8px'; h.textContent = title; bx.appendChild(h);
+        lines.forEach(function (l) { var p = document.createElement('div'); p.style.margin = '3px 0'; p.textContent = l; bx.appendChild(p); });
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-navy'; x.style.marginTop = '10px'; x.textContent = 'Close';
+        x.addEventListener('click', function () { if (d.parentNode) d.parentNode.removeChild(d); });
+        bx.appendChild(x); d.appendChild(bx); document.body.appendChild(d);
+      }
+      function nflCount(v) { if (Array.isArray(v)) return v.length; if (v && typeof v === 'object') return Object.keys(v).length; return v ? 1 : 0; }
+      function nflVerifyCloud(ids, manual) {
+        var cfg = getSupaConfig();
+        if (!cfg || !cfg.url || !cfg.key) { if (manual) toast('Supabase connection missing.', 'error'); return; }
+        var host = cfg.url.replace(/^https?:\/\//, '');
+        if (manual) toast('Checking cloud...', 'info');
+        fetch(cfg.url + '/rest/v1/nfl_app_state?id=in.(main,content)&select=id,payload', { headers: buildSupaHeaders(cfg.key, {}) })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (rows) {
+            var main = null, content = null;
+            (rows || []).forEach(function (row) { if (row.id === 'main') main = row.payload || {}; if (row.id === 'content') content = row.payload || {}; });
+            var cloud = Object.assign({}, main || {}, content || {});
+            var srv = ''; try { srv = localStorage.getItem('nfl_srv') || ''; } catch (e) { }
+            var lines = [], bad = 0;
+            lines.push('Project: ' + host + ' | main row: ' + (main ? 'yes' : 'NO') + ' | content row: ' + (content ? 'yes' : 'no') + ' | Owner Lock: ' + (srv === '1' ? 'ON' : 'OFF'));
+            var scopeTests = (!manual && ids && ids.length) ? STATE.tests.filter(function (t) { return ids.indexOf(t.id) !== -1; }) : STATE.tests;
+            var pushable = scopeTests.filter(function (t) { return !t.isPdfPaper || !!t.pdfUrl || (t.pdfDataUrl && t.pdfDataUrl.length <= 2600000); });
+            var cloudIds = {}; (Array.isArray(cloud.tests) ? cloud.tests : []).forEach(function (t) { if (t && t.id) cloudIds[t.id] = 1; });
+            var missing = pushable.filter(function (t) { return !cloudIds[t.id]; });
+            var pdfLocal = manual ? STATE.tests.filter(function (t) { return t.isPdfPaper && !t.pdfUrl && !(t.pdfDataUrl && t.pdfDataUrl.length <= 2600000); }) : [];
+            if (missing.length) { bad++; lines.push('❌ Tests: admin ' + pushable.length + ', cloud ' + (pushable.length - missing.length) + '. Missing in cloud: ' + missing.map(function (t) { return t.title; }).join(', ')); }
+            else lines.push('✅ Tests: ' + pushable.length + ' (admin = cloud)');
+            if (pdfLocal.length) { bad++; lines.push('❌ PDF tests are not in the cloud (tap 📄 Fix PDF Tests): ' + pdfLocal.map(function (t) { return t.title; }).join(', ')); }
+            if (manual) [['subjects', 'Subjects', STATE.subjects], ['books', 'Books', STATE.books], ['slides', 'Slides', STATE.slides], ['liveClasses', 'Live classes', STATE.liveClasses],
+             ['liveNotes', 'Notes', STATE.liveNotes], ['alerts', 'Alerts', STATE.alerts], ['customTabs', 'Custom tabs', STATE.customTabs], ['examPortals', 'Exam portals', getExamPortals()],
+             ['socials', 'Social links', STATE.socials], ['brand', 'Brand', STATE.brand], ['featureFlags', 'Feature flags', STATE.featureFlags], ['siteContent', 'Site content', STATE.siteContent || {}]
+            ].forEach(function (sec) {
+              var an = nflCount(sec[2]), cn = nflCount(cloud[sec[0]]);
+              if (an === cn) lines.push('✅ ' + sec[1] + ': ' + an + ' (admin = cloud)');
+              else { bad++; lines.push('❌ ' + sec[1] + ': admin ' + an + ', cloud ' + cn); }
+            });
+            var mvC = (cloud.siteContent || {}).motivation;
+            lines.push(mvC ? ('✅ Daily Motivation: ' + (mvC.on === false ? 'OFF' : 'ON') + ', ' + ((mvC.lines || []).length) + ' lines saved in the cloud') : 'ℹ️ Daily Motivation: nothing saved yet - students see the built-in default lines');
+            if (bad) {
+              if (content && srv !== '1') lines.push('⚠️ A protected content row exists on the server but this browser does not detect Owner Lock: go to Admin > Owner Lock > Re-check, log in with your owner password and publish again.');
+              else if (srv === '1') lines.push('⚠️ Owner Lock is ON: log in with your owner password and publish, or tap "Move content".');
+              lines.push('If it is still missing, make any small change in admin and save (this pushes again), then tap Check Cloud again.');
+              nflReport('❌ ' + bad + ' section(s) did not reach students', lines);
+            } else if (manual) nflReport('✅ Everything is live', lines.concat(['The student app pulls all these sections from the cloud.']));
+            else toast('✅ Confirmed in the cloud: students are receiving it.', 'success');
+          })
+          .catch(function (e) { nflReport('Cloud check fail', ['Error: ' + (e && e.message ? e.message : 'network'), 'Project: ' + host, 'Check your internet, the Supabase project (paused?) and the key. Open this file in Chrome or your Netlify link, not in the Claude preview.']); });
+      }
+      (function nflCheckUi() {
+        setInterval(function () {
+          try {
+            var anchorBtn = document.querySelector('[data-action="jump-supabase-panel"]');
+            if (anchorBtn && !document.getElementById('nflCheckCloudBtn')) {
+              var b = document.createElement('button');
+              b.type = 'button'; b.id = 'nflCheckCloudBtn'; b.className = 'btn btn-sm btn-soft';
+              b.textContent = '🔍 Check Cloud';
+              b.addEventListener('click', function () { nflVerifyCloud(null, true); });
+              anchorBtn.parentNode.insertBefore(b, anchorBtn);
+            }
+          } catch (e) { console.warn('[NFL]', e); }
+        }, 1500);
+      })();
 
       /* ===== SECURITY HELPERS (v15-secured) =====
          Salted iterated SHA-256 (sync). Stopgap: real protection needs server-side auth + RLS. */
@@ -9928,7 +10235,7 @@
         var cfg = getSupaConfig();
         var payload = {
           examPortals: getExamPortals(),
-          tests: STATE.tests.filter(function (t) { return !t.isPdfPaper || (t.pdfDataUrl && t.pdfDataUrl.length <= 2600000); }),
+          tests: STATE.tests.filter(function (t) { return !t.isPdfPaper || !!t.pdfUrl || (t.pdfDataUrl && t.pdfDataUrl.length <= 2600000); }),
           liveClasses: STATE.liveClasses,
           liveNotes: STATE.liveNotes,
           socials: STATE.socials,
@@ -10059,7 +10366,7 @@
           '<div style="text-align:center;padding:6px 2px;" class="stack-sm">' +
             '<div style="font-size:34px;">🎓</div>' +
             '<strong style="font-size:15px;">Only registered students can take tests</strong>' +
-            '<p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;">To start a test, please first complete your <b>Free Student Registration</b> ya <b>Login</b> to continue. This also saves your scorecard and rank.</p>' +
+            '<p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;">To start a test, please first complete your <b>Free Student Registration</b> or <b>Login</b> to continue. This also saves your scorecard and rank.</p>' +
           '</div>',
           '<div class="grid-2" style="width:100%;gap:8px;">' +
             '<button type="button" data-action="go-student-login" class="btn btn-soft">🔑 Student Login</button>' +
@@ -10101,7 +10408,8 @@
               STATE._lastCloudSig = payloadSig;
               if (Array.isArray(p.examPortals) && p.examPortals.length) { STATE.examPortals = p.examPortals; safeJsonSet(K.EXAMS, p.examPortals); }
               if (Array.isArray(p.tests)) {
-                var localPdfs = STATE.tests.filter(function (t) { return t.isPdfPaper; });
+                var nflCloudIds = {}; p.tests.forEach(function (ct) { if (ct && ct.id) nflCloudIds[ct.id] = 1; });
+                var localPdfs = STATE.tests.filter(function (t) { return t.isPdfPaper && !nflCloudIds[t.id]; });
                 STATE.tests = p.tests.concat(localPdfs);
                 var wasRepaired = autoRepairCorruptedTests(STATE.tests);
                 safeJsonSet(K.TESTS, STATE.tests);
@@ -10916,6 +11224,7 @@
                   '<option value="Live"' + ((t.status || 'Live') === 'Live' ? ' selected' : '') + '>🟢 Live Now</option>' +
                   '<option value="Upcoming"' + (t.status === 'Upcoming' ? ' selected' : '') + '>🗓️ Upcoming</option>' +
                   '<option value="Past"' + (t.status === 'Past' ? ' selected' : '') + '>✅ Past / Result Out</option>' +
+                  '<option value="None"' + (t.status === 'None' ? ' selected' : '') + '>📘 Normal (no Live/Upcoming/Past)</option>' +
                 '</select>' +
               '</div>' +
             '</div>' +
@@ -10931,6 +11240,12 @@
               '<div><label class="label">POSITIVE (+)</label><input type="number" id="edTestPosMark" class="input" step="0.25" value="' + (t.posMark || 1) + '" /></div>' +
               '<div><label class="label">NEGATIVE (-)</label><input type="number" id="edTestNegMark" class="input" step="0.01" value="' + (t.negMark !== undefined ? t.negMark : 0.33) + '" /></div>' +
             '</div>' +
+            '<div><label class="label">⏳ LIVE ENDS IN (from now) - moves to Past automatically when time is up' + (t.liveEndAt ? ' • Abhi: ' + (Number(t.liveEndAt) > Date.now() ? 'ends ' : 'ended ') + new Date(Number(t.liveEndAt)).toLocaleString() : '') + '</label>' +
+                '<select id="edTestLiveHours" class="select">' +
+                  '<option value="keep">Keep as it is</option>' +
+                  '<option value="0">♾️ No limit</option>' +
+                  '<option value="6">6 Hours</option><option value="12">12 Hours</option><option value="24">24 Hours</option><option value="48">48 Hours</option><option value="72">72 Hours</option>' +
+                '</select></div>' +
             '<div><label class="label">SECTION PATTERN</label>' +
               '<select id="edTestSectionMode" class="select">' +
                 '<option value="none"' + ((t.sectionMode || 'none') === 'none' ? ' selected' : '') + '>No Sections (Continuous Single Paper)</option>' +
@@ -11417,6 +11732,11 @@
             tst.title = nTestTitle;
             tst.testMode = nMode;
             tst.status = nStat;
+            var nLive = (document.getElementById('edTestLiveHours') || {}).value || 'keep';
+            if (nStat === 'None' || nStat === 'Past' || nLive === '0') { delete tst.liveEndAt; }
+            else if (nLive !== 'keep' && parseFloat(nLive) > 0) { tst.liveEndAt = Date.now() + Math.round(parseFloat(nLive) * 3600 * 1000); }
+            if (nStat === 'Live' && tst.liveStartAt && Number(tst.liveStartAt) > Date.now()) tst.liveStartAt = Date.now();
+            if (nStat === 'Past') tst.resultAnnounced = true;
             tst.category = nMode === 'PYQ' ? nCat : (nMode === 'Subject' ? nSubj : (nMode + ' Test'));
             tst.subjectName = nMode === 'Subject' ? nSubj : '';
             tst.dateLabel = (document.getElementById('edTestDateLabel').value || '').trim() || tst.dateLabel;
@@ -11593,7 +11913,7 @@ try { (function nflV2() {
   function fillType() { var t = $('v2Type'); if (!t) return; var m = t.value, c = $('v2Cat'), sb = $('v2Sub'); if (c) { var cv = c.value; c.innerHTML = getExamPortals().map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name || x.label || x.id) + '</option>'; }).join(''); if (cv) c.value = cv; c.style.display = m === 'PYQ' ? '' : 'none'; } if (sb) { var sv = sb.value; sb.innerHTML = (STATE.subjects || []).map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>'; }).join(''); if (sv) sb.value = sv; sb.style.display = m === 'Subject' ? '' : 'none'; } }
   function fillPick() { fillType(); var p = $('v2Pick'); if (!p) return; var v = p.value; p.innerHTML = STATE.tests.filter(function (t) { return !t.isPdfPaper; }).map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + ' • ' + (t.qs ? t.qs.length : 0) + 'Q • v' + (t.ver || 1) + '</option>'; }).join('') || '<option value="">No editable tests</option>'; if (v) p.value = v; showVers(); }
   function showVers() { var t = STATE.tests.filter(function (x) { return x.id === ($('v2Pick') || {}).value; })[0], el = $('v2Vers'); if (!el) return; el.innerHTML = t && (t.versions || []).length ? '<div style="font-size:11.5px;font-weight:800;margin:6px 0 3px">🕘 Previous versions (restoring creates a new version)</div>' + t.versions.map(function (v, i) { return '<div class="row-between" style="font-size:11.5px;padding:4px 0"><span>v' + v.ver + ' • ' + v.qs.length + 'Q • ' + new Date(v.at).toLocaleDateString() + '</span><button type="button" class="btn btn-sm btn-soft" data-v2="restore" data-i="' + i + '">♻️ Restore</button></div>'; }).join('') : ''; }
-  function newVersion(t, qs) { t.versions = (t.versions || []).concat([{ ver: t.ver || 1, qs: t.qs, at: Date.now() }]).slice(-5); t.ver = (t.ver || 1) + 1; t.baseTitle = t.baseTitle || t.title; t.title = t.baseTitle + ' (v' + t.ver + ')'; t.qs = qs; t.qCount = qs.length; t.dateLabel = getTodayShortDate() + ' • v' + t.ver; t.updatedAt = Date.now(); }
+  function newVersion(t, qs) { t.versions = (t.versions || []).concat([{ ver: t.ver || 1, qs: t.qs, at: Date.now() }]).slice(-5); t.ver = (t.ver || 1) + 1; t.baseTitle = t.baseTitle || t.title; t.title = t.baseTitle; t.qs = qs; t.qCount = qs.length; t.dateLabel = getTodayShortDate(); t.updatedAt = Date.now(); }
   function readFile(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onerror = rej; if (/\.xlsx$/i.test(f.name)) { if (typeof DecompressionStream === 'undefined') return rej(new Error('xlsx')); r.onload = function () { readXlsx(r.result).then(function (rows) { res(rows.map(function (x) { return x.map(cell).join(','); }).join('\n')); }, rej); }; r.readAsArrayBuffer(f); } else { r.onload = function () { res(String(r.result || '')); }; r.readAsText(f); } }); }
   function bulk() {
     var fs = $('v2File').files; if (!fs || !fs.length) { toast('Select one or more files first.', 'error'); return; } var ok = 0, bad = [], i = 0, neg = parseFloat($('v2Neg').value);
@@ -11683,8 +12003,9 @@ try { (function nflV3() {
   var _card = renderPhoto2TestCard;
   renderPhoto2TestCard = function (t) {
     if (!vis(t)) return ''; var r = _card.apply(this, arguments); if (typeof r !== 'string' || !t) return r;
-    var b = ''; if ((t.ver || 1) > 1) b += ' <span class="v3-new">🆕 UPDATED v' + t.ver + '</span>'; if (t.assignTo && t.assignTo.length) b += ' <span class="v3-new" style="background:#0f9d73">🎯 FOR YOU</span>';
-    return b ? r.replace(esc(t.title), esc(t.title) + b) : r;
+    var b = ''; if (t.assignTo && t.assignTo.length) b += ' <span class="v3-new" style="background:#0f9d73">🎯 FOR YOU</span>';
+    var shown = esc(t.title); if ((t.ver || 1) > 1) { var ct = String(t.title || '').replace(/\s*\(v\d+\)\s*$/i, ''); if (ct && ct !== t.title) { r = r.replace(shown, function () { return esc(ct); }); shown = esc(ct); } }
+    return b ? r.replace(shown, function () { return shown + b; }) : r;
   };
   function mountAssign() {
     var host = $('nflV2Tests'); if (!host || $('nflV3Assign')) return;
@@ -12234,7 +12555,11 @@ try { (function nflV8() {
     var TOKEN = ''; try { TOKEN = localStorage.getItem('nfl_tok') || ''; } catch (e) { console.warn('[NFL]', e); }
   function sa() { return SRV && CONTENT_OK && STATE.ctrl && STATE.ctrl.serverAccounts === true; }
   function emsg(c) { return ({ INVALID: 'Incorrect username or password.', LOCKED: 'Too many attempts. Please try again in 10 minutes.', BLOCKED: 'Your account has been blocked by the admin.', EXISTS: 'This email is already registered. Please log in.', BAD_EMAIL: 'Please enter a valid email address.', WEAK_PASSWORD: 'The password must be at least 6 characters.', BAD_NAME: 'Please enter your full name.', WRONG_OLD_PASSWORD: 'Current password is incorrect.' })[c] || 'Something went wrong. Please try again.'; }
-  function offline() { toast('Could not reach the server. Check your internet connection.', 'error'); }
+  function offline(e) {
+    var host = ''; try { host = getSupaConfig().url.replace(/^https?:\/\//, ''); } catch (x) { }
+    var why = (e && e.status) ? ('server ne HTTP ' + e.status + ' diya' + (e.status === 404 ? ' - nfl_student_login SQL function nahi mila' : '')) : 'Could not reach Supabase - the project may be paused or the URL is wrong';
+    toast('Could not reach the server. Check your internet connection. [' + why + ' | ' + host + ']', 'error');
+  }
   function keep(r, pass) {
     TOKEN = r.token; try { localStorage.setItem('nfl_tok', TOKEN); } catch (e) { console.warn('[NFL]', e); } var p = r.student;
     var st = { id: p.id, name: p.name, email: p.email, mobile: '', year: p.year, targetExam: p.targetExam, avatar: p.avatar, tests: p.tests, history: p.history || [], joined: p.joined }; setStudentPass(st, pass);
@@ -12487,8 +12812,202 @@ try { (function nflV15() {
   applyFeatureFlagsAndCustomTabs = function () { var r = _af.apply(this, arguments); try { applyExtra(); } catch (x) { console.warn('[NFL]', x); } return r; };
   setTimeout(applyExtra, 800); setTimeout(applyExtra, 2500);
 
+  /* ===== NFL: tap an attempted test card -> existing full Result screen (analysis chart + answer key + Reattempt) + topic-wise block ===== */
+  (function () { var st = document.createElement('style'); st.textContent = '.nfl-perf{cursor:pointer}'; document.head.appendChild(st); })();
+  function nflTopicHtml(rec) {
+    var topics = {}, order = [];
+    (rec.qs || []).forEach(function (q, i) {
+      var m = /^\s*\[([^\]]{2,60})\]/.exec(String((q && q.q) || '')); var tn = m ? m[1].trim() : ''; if (!tn) return;
+      if (!topics[tn]) { topics[tn] = { t: 0, r: 0 }; order.push(tn); }
+      var pick = rec.ans ? rec.ans[i] : null; topics[tn].t++; if (pick !== null && pick !== undefined && pick === Number(q.ans)) topics[tn].r++;
+    });
+    if (order.length < 2) return '';
+    return '<div id="nflTopicCard" class="card stack-sm" style="padding:12px;"><strong style="font-size:13px;">🧩 Topic-wise Performance</strong>' + order.map(function (tn) {
+      var o = topics[tn], p = Math.round(o.r * 100 / Math.max(1, o.t)), col = p >= 70 ? '#059669' : p >= 40 ? '#d97706' : '#dc2626';
+      return '<div><div class="row-between" style="font-size:12px;font-weight:700;gap:8px;"><span style="min-width:0;word-break:break-word;">' + e(tn) + '</span><span style="white-space:nowrap;">' + o.r + '/' + o.t + ' • ' + p + '%</span></div><div style="height:7px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:3px;"><div style="width:' + p + '%;height:100%;background:' + col + ';"></div></div></div>';
+    }).join('') + '</div>';
+  }
+  function nflInjectTopic() {
+    try {
+      var body = $('fullPageBody'); if (!body || body.querySelector('#nflTopicCard') || body.getAttribute('data-v14-enhanced') !== '1') return;
+      var ttl = ($('fullPageTitle') || {}).textContent || ''; if (ttl.indexOf('Result') === -1) return;
+      var rec = null; for (var k in STATE.solvedTests) { var r = STATE.solvedTests[k]; if (r && r.title && ttl.indexOf(r.title) !== -1) { rec = r; break; } }
+      if (!rec) return; var th = nflTopicHtml(rec); if (!th) return;
+      var wrap = body.querySelector('.stack-sm'), chart = wrap && wrap.firstElementChild;
+      if (chart) chart.insertAdjacentHTML('afterend', th);
+    } catch (x) { console.warn('[NFL]', x); }
+  }
+  (function () { var fb = $('fullPageBody'); if (fb && window.MutationObserver) new MutationObserver(nflInjectTopic).observe(fb, { childList: true, attributes: true, attributeFilter: ['data-v14-enhanced'] }); })();
+  document.addEventListener('click', function (ev) {
+    try {
+      var tg = ev.target; if (!tg || !tg.closest) return;
+      if (tg.closest('button, a, [data-action], input, select, textarea')) return;
+      var card = tg.closest('.nfl-perf'); if (!card) return;
+      var key = card.getAttribute('data-perf'); if (key && STATE.solvedTests[key]) openSolvedScorecardModal(key);
+    } catch (x) { console.warn('[NFL]', x); }
+  });
+
+  /* ===== NFL: daily motivation (admin editable, changes every day, optional image) ===== */
+  var NFL_DEFAULT_LINES = ["Small steps every day lead to big results.", "Your future self is counting on the effort you put in today.", "Don't stop when you're tired. Stop when you're done.", "Every MCQ you solve brings you closer to your dream posting.", "Consistency beats intensity. Show up every single day.", "Discipline is choosing what you want most over what you want now.", "One more chapter. One more test. One step closer.", "Hard work today, a white coat tomorrow.", "You don't have to be perfect, you just have to keep going.", "The harder you work for something, the better it feels when you achieve it.", "Mistakes are proof that you are trying. Learn and move on.", "Success is the sum of small efforts repeated day after day.", "Believe in yourself. You are stronger than your excuses.", "Make today count. Your exam is waiting for you.", "Dream big, study smart, stay humble.", "Every expert was once a beginner. Keep learning.", "Focus on progress, not perfection.", "Your only competition is who you were yesterday.", "Great nurses are made by practice, patience and persistence.", "Don't wish for it. Work for it.", "Push yourself, because no one else is going to do it for you.", "A little progress each day adds up to big results.", "Stay positive, work hard, make it happen.", "The pain of discipline is far less than the pain of regret.", "Winners are not people who never fail, but people who never quit.", "Study now so that you can serve better tomorrow.", "Every revision makes you sharper. Revise today.", "Today is a new chance to get closer to your goal.", "You've got this. Keep going, future officer!", "Be proud of how far you've come and keep climbing."];
+  var NFL_DEFAULT_MV = { on: true, auto: true, def: true, img: '', lines: NFL_DEFAULT_LINES.map(function (t) { return { t: t }; }) };
+  function nflMvData() {
+    var m = (STATE.siteContent || {}).motivation;
+    if (m && m.on === false) return null;
+    if (m && Array.isArray(m.lines) && m.lines.length) return m;
+    return NFL_DEFAULT_MV;
+  }
+  function nflMvImgOk(u) { return /^(data:image\/(png|jpe?g|webp|gif);base64,|https?:\/\/)/i.test(String(u || '')); }
+  function nflMvToday(m) {
+    var d = new Date(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5), n = m.lines.length;
+    var ln = m.lines[m.auto === false ? 0 : (day % n)] || {};
+    var img = nflMvImgOk(ln.img) ? ln.img : (nflMvImgOk(m.img) ? m.img : '');
+    return { key: day + ':' + (ln.t || '') + ':' + (m.upd || 0), text: String(ln.t || ''), img: img };
+  }
+  window.__nflMvToday = function () { var m = nflMvData(); return m ? nflMvToday(m) : null; };
+  function nflMvBuild(tdy, big) {
+    var wrap = document.createElement('div');
+    if (tdy.img) { var im = document.createElement('img'); im.alt = ''; im.src = tdy.img; im.style.cssText = 'width:100%;max-height:' + (big ? '220px' : '170px') + ';object-fit:cover;display:block'; wrap.appendChild(im); }
+    var body = document.createElement('div'); body.style.cssText = 'padding:12px 14px';
+    var tag = document.createElement('div'); tag.style.cssText = 'font-size:11px;font-weight:900;color:#b45309;letter-spacing:.3px'; tag.textContent = '💡 TODAY\'S MOTIVATION';
+    var tx = document.createElement('div'); tx.style.cssText = 'font-size:' + (big ? '17px' : '15px') + ';font-weight:800;line-height:1.5;margin-top:5px;word-break:break-word'; tx.textContent = tdy.text;
+    body.appendChild(tag); body.appendChild(tx); wrap.appendChild(body);
+    return wrap;
+  }
+  function nflMvTick() {
+    try {
+      if (ADMIN) return;
+      var card = $('nflMotivCard'), m = nflMvData();
+      if (!m) { if (card && card.parentNode) card.parentNode.removeChild(card); return; }
+      if (document.body.classList.contains('nfl-auth-gate')) return;
+      var tdy = nflMvToday(m);
+      var sl = $('homeBannerSlider');
+      if (sl && sl.parentNode && (!card || card.getAttribute('data-k') !== tdy.key || !card.parentNode)) {
+        if (card && card.parentNode) card.parentNode.removeChild(card);
+        card = document.createElement('div'); card.id = 'nflMotivCard'; card.className = 'card'; card.setAttribute('data-k', tdy.key);
+        card.style.cssText = 'padding:0;overflow:hidden;border:1.5px solid rgba(245,158,11,.55);margin-bottom:10px;background:linear-gradient(135deg,#fffbeb,#ecfdf5);box-shadow:0 6px 18px rgba(245,158,11,.15)';
+        card.appendChild(nflMvBuild(tdy, false));
+        sl.parentNode.insertBefore(card, sl);
+      }
+      var seen = ''; try { seen = localStorage.getItem('nfl_motiv_seen') || ''; } catch (x) { }
+      if (seen !== tdy.key && STATE.curStu && !document.body.classList.contains('student-test-protected') && !$('nflMotivPop')) {
+        try { localStorage.setItem('nfl_motiv_seen', tdy.key); } catch (x) { }
+        var pop = document.createElement('div'); pop.id = 'nflMotivPop';
+        pop.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:100003;background:rgba(5,22,48,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+        var bx = document.createElement('div'); bx.style.cssText = 'background:var(--card,#fff);color:var(--text,#0b1b34);width:100%;max-width:400px;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)';
+        bx.appendChild(nflMvBuild(tdy, true));
+        var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn btn-emerald'; bt.style.cssText = 'width:calc(100% - 28px);margin:0 14px 14px'; bt.textContent = 'Start your day 💪';
+        bt.addEventListener('click', function () { if (pop.parentNode) pop.parentNode.removeChild(pop); });
+        bx.appendChild(bt); pop.appendChild(bx);
+        pop.addEventListener('click', function (e2) { if (e2.target === pop && pop.parentNode) pop.parentNode.removeChild(pop); });
+        document.body.appendChild(pop);
+      }
+    } catch (x) { console.warn('[NFL motivation]', x); }
+  }
+  setInterval(nflMvTick, 1500); setTimeout(nflMvTick, 600);
+
   /* admin editor card */
   if (!ADMIN) return;
+  (function nflYearAdmin() {
+    function sig() { return (STATE.subjects || []).map(function (s) { return s.name + '|' + (s.year || ''); }).join(';'); }
+    var lastSig = '';
+    function inject() {
+      var p = $('admPane2'); if (!p) return;
+      var card = $('nflYearAdm'), cur = sig();
+      if (card && lastSig === cur) return;
+      if (card) card.parentNode.removeChild(card);
+      lastSig = cur;
+      var opts = ['', '1st Year', '2nd Year', '3rd Year', '4th Year'];
+      var rows = (STATE.subjects || []).map(function (s, i) {
+        return '<div class="row-between" style="gap:8px;"><span style="font-size:12.5px;font-weight:700;min-width:0;word-break:break-word;">' + e(s.name) + '</span>' +
+          '<select class="select nflYrSel" data-i="' + i + '" style="max-width:130px;font-size:12px;">' + opts.map(function (o) { return '<option value="' + o + '"' + ((s.year || '') === o ? ' selected' : '') + '>' + (o || '— no year —') + '</option>'; }).join('') + '</select></div>';
+      }).join('');
+      p.insertAdjacentHTML('beforeend', '<div id="nflYearAdm" class="card stack-sm"><strong style="font-size:14px;">🎓 Subject Year Tags</strong><div style="font-size:11.5px;color:var(--muted);">These tags create the 1st Year / 2nd Year... filter chips in the student Subject Test list.</div>' + (rows || '<div style="font-size:12px;color:var(--muted);">Add subjects first.</div>') + '<button type="button" id="nflYearSave" class="btn btn-emerald">💾 Save &amp; Push Live</button></div>');
+      var sv = $('nflYearSave');
+      if (sv) sv.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.nflYrSel'), function (sel) { var i = parseInt(sel.getAttribute('data-i'), 10); if (STATE.subjects[i]) { if (sel.value) STATE.subjects[i].year = sel.value; else delete STATE.subjects[i].year; } });
+        safeJsonSet(K.QBANK, STATE.subjects); lastSig = sig();
+        try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+        toast('Year tags saved - live for students!', 'success');
+      });
+    }
+    inject(); setInterval(inject, 2000);
+  })();
+  (function nflMvAdmin() {
+    var pendingImg = null;
+    var SAMPLE = NFL_DEFAULT_LINES.join('\n');
+    function mvInject() {
+      var p5 = $('admPane5'), t5 = $('admTab5'); if (!p5 || !t5 || $('nflMotivAdm')) return;
+      if (!$('admTab6')) { var tb = document.createElement('button'); tb.type = 'button'; tb.id = 'admTab6'; tb.setAttribute('data-action', 'admin-sub-tab'); tb.setAttribute('data-val', '6'); tb.className = 'pill-tab'; tb.textContent = '5. 💡 Daily Motivation'; t5.parentNode.insertBefore(tb, t5.nextSibling); }
+      var card = $('admPane6'); if (!card) { card = document.createElement('div'); card.id = 'admPane6'; card.className = 'hidden stack'; p5.parentNode.insertBefore(card, p5.nextSibling); }
+      var m = (STATE.siteContent || {}).motivation || {};
+      var linesTxt = (m.lines || []).map(function (l) { return l.t + (l.img && /^https?:\/\//i.test(l.img) ? ' | ' + l.img : ''); }).join('\n');
+      var curImg = m.img || '';
+      card.insertAdjacentHTML('beforeend',
+        '<div id="nflMotivAdm" class="card stack-sm">' +
+        '<strong style="font-size:14.5px;">💡 Daily Motivation (student portal par auto)</strong>' +
+        '<div style="font-size:11.5px;color:var(--muted);">After login, students see one line every day as a popup and on a Home card. The line changes automatically each day.</div>' +
+        '<label style="font-size:12px;font-weight:800;display:flex;gap:8px;align-items:center;"><input type="checkbox" id="nflMvOn" ' + (m.on === false ? '' : 'checked') + ' /> Show to students (ON)</label>' +
+        '<label style="font-size:12px;font-weight:800;">Mode</label>' +
+        '<select id="nflMvAuto" class="select"><option value="1"' + (m.auto === false ? '' : ' selected') + '>🔁 Auto - a new line every day (cycles through the list)</option><option value="0"' + (m.auto === false ? ' selected' : '') + '>📌 First line only (fixed)</option></select>' +
+        '<label style="font-size:12px;font-weight:800;">Motivation lines (one line = one day). Optional: line | https://image-link</label>' +
+        '<textarea id="nflMvLines" class="textarea" rows="7" placeholder="Today\'s hard work is tomorrow\'s success."></textarea>' +
+        '<div class="row-between" style="gap:8px;"><button type="button" id="nflMvSample" class="btn btn-sm btn-soft">➕ Sample lines</button><span id="nflMvToday" style="font-size:11px;color:var(--muted);text-align:right;"></span></div>' +
+        '<label style="font-size:12px;font-weight:800;">🖼️ Image (optional - upload from gallery or paste a link)</label>' +
+        '<input type="file" id="nflMvFile" accept="image/*" class="input" />' +
+        '<input type="url" id="nflMvUrl" class="input" placeholder="https://... image link (optional)" />' +
+        '<img id="nflMvPrev" alt="" style="display:none;max-width:100%;max-height:140px;border-radius:10px;object-fit:cover;" />' +
+        '<div class="row-between" style="gap:8px;"><button type="button" id="nflMvSave" class="btn btn-emerald">💾 Save &amp; Push Live</button><button type="button" id="nflMvClrImg" class="btn btn-soft">🗑️ Remove image</button></div>' +
+        '</div>');
+      $('nflMvLines').value = linesTxt || NFL_DEFAULT_LINES.join('\n');
+      var urlEl = $('nflMvUrl'), prev = $('nflMvPrev');
+      if (curImg) { if (/^https?:\/\//i.test(curImg)) urlEl.value = curImg; prev.src = curImg; prev.style.display = 'block'; }
+      function showToday() { var t = window.__nflMvToday && window.__nflMvToday(); $('nflMvToday').textContent = t ? ('Today students see: "' + t.text.slice(0, 40) + (t.text.length > 40 ? '…' : '') + '"') : 'Nothing published yet'; }
+      showToday();
+      $('nflMvSample').addEventListener('click', function () { if (!$('nflMvLines').value.trim()) $('nflMvLines').value = SAMPLE; else toast('Clear the lines first, then add the samples.', 'info'); });
+      urlEl.addEventListener('input', function () { pendingImg = null; var v = urlEl.value.trim(); if (/^https?:\/\//i.test(v)) { prev.src = v; prev.style.display = 'block'; } else prev.style.display = 'none'; });
+      $('nflMvClrImg').addEventListener('click', function () { pendingImg = ''; urlEl.value = ''; $('nflMvFile').value = ''; prev.style.display = 'none'; prev.removeAttribute('src'); toast('Image removed - tap Save.', 'info'); });
+      $('nflMvFile').addEventListener('change', function () {
+        var f = this.files && this.files[0]; if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var best = '', widths = [720, 560, 420], quals = [0.72, 0.6, 0.5];
+            for (var i = 0; i < widths.length; i++) {
+              var sc = Math.min(1, widths[i] / im.width), cv = document.createElement('canvas');
+              cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+              cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+              best = cv.toDataURL('image/jpeg', quals[i]); if (best.length <= 170000) break;
+            }
+            if (best.length > 260000) { toast('This image is too large. Please choose a smaller one.', 'error'); return; }
+            pendingImg = best; urlEl.value = ''; prev.src = best; prev.style.display = 'block'; toast('Image ready - tap Save.', 'success');
+          };
+          im.onerror = function () { toast('This image could not be read.', 'error'); };
+          im.src = String(fr.result || '');
+        };
+        fr.readAsDataURL(f);
+      });
+      $('nflMvSave').addEventListener('click', function () {
+        var lines = [];
+        $('nflMvLines').value.split(/\r?\n/).forEach(function (ln) {
+          ln = ln.trim(); if (!ln) return; var i = ln.lastIndexOf('|'), t = ln, img = '';
+          if (i > 0 && /^https?:\/\//i.test(ln.slice(i + 1).trim())) { t = ln.slice(0, i).trim(); img = ln.slice(i + 1).trim(); }
+          if (t) lines.push(img ? { t: t, img: img } : { t: t });
+        });
+        var img = pendingImg !== null ? pendingImg : (urlEl.value.trim() && /^https?:\/\//i.test(urlEl.value.trim()) ? urlEl.value.trim() : ((STATE.siteContent || {}).motivation || {}).img || '');
+        if (pendingImg === null && !urlEl.value.trim() && prev.style.display === 'none') img = '';
+        var mv = { on: $('nflMvOn').checked, auto: $('nflMvAuto').value === '1', lines: lines, img: img, upd: Date.now() };
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { motivation: lines.length ? mv : undefined });
+        if (!lines.length) delete STATE.siteContent.motivation;
+        jset('nfl_v15_site', STATE.siteContent); pendingImg = null;
+        try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+        showToday();
+        toast(lines.length ? ('Saved: ' + lines.length + ' motivation line(s) - live for students!') : 'Motivation removed.', 'success');
+      });
+    }
+    mvInject(); setTimeout(mvInject, 1200);
+    document.addEventListener('click', function () { setTimeout(mvInject, 80); });
+  })();
   function toText() {
     var sc = STATE.siteContent || {};
     return {
@@ -12526,13 +13045,13 @@ try { (function nflV15() {
         var a = parseInt(p[5], 10) - 1;
         if (p.length >= 6 && p[0] && p[1] && p[2] && p[3] && p[4] && a >= 0 && a <= 3) qotd.push({ q: p[0], o: [p[1], p[2], p[3], p[4]], a: a, r: p.slice(6).join(' | ') }); else bad++;
       });
-      STATE.siteContent = { links: links, terms: $('v15Terms').value.trim(), qotd: qotd };
+      STATE.siteContent = { links: links, terms: $('v15Terms').value.trim(), qotd: qotd, motivation: (STATE.siteContent || {}).motivation };
       jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
       try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
       toast('Saved: ' + links.length + ' links, ' + qotd.length + ' QOTD' + (bad ? ' (' + bad + ' galat line skip hui)' : '') + '.', bad ? 'info' : 'success');
     });
     $('v15Reset').addEventListener('click', function () {
-      STATE.siteContent = {}; jset('nfl_v15_site', {}); window.__nflApplySite();
+      STATE.siteContent = { motivation: (STATE.siteContent || {}).motivation }; jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
       $('v15Links').value = ''; $('v15Terms').value = ''; $('v15Qotd').value = '';
       try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
       toast('Default content restore ho gaya.', 'success');
@@ -12547,18 +13066,18 @@ try { (function nflV15() {
     var curUrl = ''; try { curUrl = localStorage.getItem('nfl_v8_supa_url') || ''; } catch (x) { }
     ap.parentNode.insertAdjacentHTML('afterend',
       '<details id="v15Conn"' + openAttr + ' style="margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--soft);">' +
-      '<summary style="font-size:12.5px;font-weight:800;cursor:pointer;">⚙️ Server connection (pehli baar key daalo)</summary>' +
+      '<summary style="font-size:12.5px;font-weight:800;cursor:pointer;">⚙️ Server connection (enter your key the first time)</summary>' +
       '<div style="display:grid;gap:6px;margin-top:8px;">' +
       '<input id="v15Url" class="input" type="url" placeholder="Project URL (https://xxxx.supabase.co)" value="' + e(curUrl) + '" />' +
       '<input id="v15Key" class="input" type="password" autocomplete="off" placeholder="anon / publishable key paste karo" />' +
       '<button type="button" id="v15ConnSave" class="btn btn-emerald">💾 Save connection</button>' +
-      '<div style="font-size:11px;color:var(--muted);">Key sirf is phone/browser mein save hoti hai, file mein nahi.</div></div></details>');
+      '<div style="font-size:11px;color:var(--muted);">The key is saved only on this phone/browser, not in the file.</div></div></details>');
     $('v15ConnSave').addEventListener('click', function () {
       var u = ($('v15Url').value || '').trim().replace(/\/$/, ''), k = ($('v15Key').value || '').trim();
       if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u || 'x') && u) { toast('URL aisa hona chahiye: https://xxxx.supabase.co', 'error'); return; }
       if (!k && !hasKey()) { toast('Key paste karo.', 'error'); return; }
-      try { if (u) localStorage.setItem('nfl_v8_supa_url', u); if (k) localStorage.setItem('nfl_v8_supa_key', k); } catch (x) { toast('Browser storage band hai, Chrome mein kholo.', 'error'); return; }
-      toast('Saved. Page reload ho raha hai...', 'success'); setTimeout(function () { location.reload(); }, 700);
+      try { if (u) localStorage.setItem('nfl_v8_supa_url', u); if (k) localStorage.setItem('nfl_v8_supa_key', k); } catch (x) { toast('Browser storage is blocked. Please open this in Chrome.', 'error'); return; }
+      toast('Saved. Reloading the page...', 'success'); setTimeout(function () { location.reload(); }, 700);
     });
   }
   gateBox(); setTimeout(gateBox, 600); setTimeout(gateBox, 1800);
