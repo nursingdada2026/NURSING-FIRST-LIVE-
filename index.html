@@ -3524,6 +3524,7 @@
             '</div>' +
             '<div style="font-size:12.5px;white-space:pre-line;">' + esc(p.text || '[Image Attachment]') + '</div>' +
             '<div class="row" style="gap:6px;">' +
+              '<button type="button" data-action="admin-reply-post" data-val="' + realIdx + '" class="btn btn-sm btn-emerald">↩️ Reply' + ((p.replies && p.replies.length) ? ' (' + p.replies.length + ')' : '') + '</button>' +
               '<button type="button" data-nav="community" class="btn btn-sm btn-navy">💬 Open Chat</button>' +
               '<button type="button" data-action="delete-comm-post" data-val="' + realIdx + '" class="btn btn-sm btn-danger">🗑️ Delete</button>' +
             '</div>' +
@@ -5527,6 +5528,11 @@
           var isPinnedPost = (p.time === 'Pinned' || p.pinned === true || p.author === 'NFL Academic Mentor');
           var isOwn = !isPinnedPost && STATE.curStu && ((p.mobile && p.mobile === STATE.curStu.mobile) || (p.author && p.author === STATE.curStu.name));
           var canDelete = STATE.adminUnlocked || isOwn;
+          var repHtml = (p.replies && p.replies.length) ? '<div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">' + p.replies.map(function (r, ri) {
+            return '<div style="padding:9px 11px;border-radius:12px;background:linear-gradient(135deg,#ecfdf5,#e0f2fe);border-left:3px solid #059669;"><div class="row-between" style="gap:6px;"><strong style="font-size:11.5px;color:#047857;">👑 ' + esc(r.by || 'Admin') + ' replied</strong><span style="font-size:10px;color:var(--muted);">' + esc(r.time || '') + '</span></div><div style="font-size:12.5px;white-space:pre-line;margin-top:3px;">' + esc(r.text) + '</div>' +
+              (STATE.adminUnlocked ? '<button type="button" data-action="admin-del-reply" data-val="' + realIdx + ':' + ri + '" class="btn btn-sm btn-danger" style="min-height:22px;padding:1px 7px;font-size:10px;margin-top:4px;">Remove reply</button>' : '') + '</div>';
+          }).join('') + '</div>' : '';
+          var replyBtn = STATE.adminUnlocked ? '<button type="button" data-action="admin-reply-post" data-val="' + realIdx + '" class="btn btn-sm btn-emerald" style="min-height:28px;padding:3px 12px;font-size:11.5px;align-self:flex-start;">↩️ Reply as Admin</button>' : '';
           var delBtn = canDelete
             ? '<button type="button" data-action="delete-comm-post" data-val="' + realIdx + '" class="btn btn-sm btn-danger" style="min-height:26px;padding:2px 8px;font-size:10.5px;">🗑️ Delete</button>'
             : '';
@@ -5537,7 +5543,7 @@
               '<div class="row" style="gap:6px;"><span style="font-size:10.5px;color:var(--muted);">' + esc(p.time) + '</span>' + delBtn + '</div>' +
             '</div>' +
             '<div style="font-size:13px;white-space:pre-line;">' + esc(p.text) + '</div>' +
-            imgs +
+            imgs + repHtml + replyBtn +
           '</div>';
         }).join('');
       }
@@ -7097,6 +7103,33 @@
           case 'qbank-notes': openSubjectNotes(parseInt(val, 10) || 0); break;
           case 'refresh-community': {
             pullCloudState(true);
+            break;
+          }
+          case 'admin-reply-post': {
+            if (!STATE.adminUnlocked) { toast('Please log in as admin to reply.', 'error'); break; }
+            var rpIdx = parseInt(val, 10), rpPost = STATE.posts[rpIdx]; if (!rpPost) break;
+            STATE._replyIdx = rpIdx;
+            openModal('↩️ Reply to ' + esc(rpPost.author || 'Student'),
+              '<div style="padding:9px 11px;border-radius:10px;background:var(--soft);font-size:12.5px;white-space:pre-line;margin-bottom:8px;">' + esc(rpPost.text || '[Image Attachment]') + '</div>' +
+              '<textarea id="adminReplyText" class="textarea" rows="4" placeholder="Type your reply for the student..."></textarea>',
+              '<button type="button" data-action="send-admin-reply" class="btn btn-emerald" style="width:100%;">Send Reply</button>');
+            break;
+          }
+          case 'send-admin-reply': {
+            if (!STATE.adminUnlocked) break;
+            var srPost = STATE.posts[STATE._replyIdx], srTxt = String((document.getElementById('adminReplyText') || {}).value || '').trim();
+            if (!srPost || !srTxt) { toast('Please type a reply first.', 'error'); break; }
+            srPost.replies = (srPost.replies || []).concat([{ by: 'Admin', text: srTxt, ts: Date.now(), time: new Date().toLocaleString() }]);
+            safeJsonSet(K.POSTS, STATE.posts);
+            try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
+            renderCommunityFeed(); try { closeModal(); } catch (x2) { }
+            toast('Reply sent ✅', 'success');
+            break;
+          }
+          case 'admin-del-reply': {
+            if (!STATE.adminUnlocked) break;
+            var dp = String(val).split(':'), dPost = STATE.posts[parseInt(dp[0], 10)];
+            if (dPost && dPost.replies) { dPost.replies.splice(parseInt(dp[1], 10), 1); safeJsonSet(K.POSTS, STATE.posts); try { pushCloudState(true); } catch (x) { } renderCommunityFeed(); toast('Reply removed.', 'info'); }
             break;
           }
           case 'delete-comm-post': {
@@ -11433,6 +11466,28 @@ try { (function nflV8() {
     var bk = $('v8Bk'); if (bk && !bk.__w) { bk.__w = 1; bk.addEventListener('click', function () { if (!SRV || !STATE.adminUnlocked || !OWNER) { toast('Log in to the admin portal with your owner password first.', 'error'); return; } rpc('nfl_owner_backups', { p_pass: OWNER }).then(function (l) { var el = $('v8BkList'); if (!l || !l.length) { el.textContent = 'No backups yet. The server keeps one every 10 minutes while the app is in use.'; return; } el.innerHTML = l.slice(0, 10).map(function (b) { return '<div class="row-between" style="font-size:12px;padding:4px 0;border-top:1px solid var(--border)"><span>' + esc(new Date(b.at).toLocaleString()) + '</span><button type="button" class="btn btn-sm btn-soft" data-v8r="' + b.id + '">Restore</button></div>'; }).join(''); }).catch(function () { toast('Could not load backups. Is the SQL installed?', 'error'); }); }); $('v8BkList').addEventListener('click', function (e) { var r = e.target.closest('[data-v8r]'); if (!r) return; dlg.confirm('Restore this backup of student, community and rating data? Newer changes will be replaced.', function () { rpc('nfl_owner_restore', { p_pass: OWNER, p_backup: Number(r.getAttribute('data-v8r')) }).then(function (ok) { toast(ok ? 'Backup restored.' : 'Restore failed.', ok ? 'success' : 'error'); if (ok) pullCloudState(true); }); }); }); }
   }
     var TOKEN = ''; try { TOKEN = localStorage.getItem('nfl_tok') || ''; } catch (e) { console.warn('[NFL]', e); }
+  window.nflForgotHelp = function () {
+    var em = String((document.getElementById('fpEmailInput') || {}).value || '').trim();
+    var s = STATE.socials || {}, care = String(STATE.careEmail || 'rahulsongara367@gmail.com').trim();
+    var msg = 'Hello Admin, I forgot my password for the Nursing First Live app. My registered email is: ' + (em || '[type your email here]') + '. Please reset my password.';
+    var btns = [];
+    var wa = String(s.whatsapp || '').trim();
+    if (/^https?:\/\//i.test(wa)) { var waLink = /wa\.me|api\.whatsapp\.com|whatsapp\.com\/send/i.test(wa) ? wa + (wa.indexOf('?') < 0 ? '?' : '&') + 'text=' + encodeURIComponent(msg) : wa; btns.push('<a href="' + esc(waLink) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(waLink) + '" class="btn btn-emerald" style="width:100%;">💬 Message Admin on WhatsApp</a>'); }
+    var tg = String(s.telegram || '').trim();
+    if (/^https?:\/\//i.test(tg)) btns.push('<a href="' + esc(tg) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(tg) + '" class="btn btn-navy" style="width:100%;">✈️ Message Admin on Telegram</a>');
+    var mail = 'mailto:' + care + '?subject=' + encodeURIComponent('Password reset request') + '&body=' + encodeURIComponent(msg);
+    btns.push('<a href="' + esc(mail) + '" data-external-link="' + esc(mail) + '" class="btn btn-soft" style="width:100%;">✉️ Email the Admin</a>');
+    btns.push('<button type="button" data-nfl-copyfp="1" class="btn btn-soft" style="width:100%;">📋 Copy message</button>');
+    openModal('🔑 Reset your password',
+      '<div style="font-size:13px;line-height:1.6;color:var(--text);">For your account security, passwords are reset by the admin. Send the message below to the admin. You will get a temporary password, and you can change it after logging in (Profile → Change Password).</div>' +
+      '<textarea id="nflFpMsg" class="textarea" rows="4" readonly style="margin-top:8px;">' + esc(msg) + '</textarea>',
+      '<div class="stack-sm" style="width:100%;">' + btns.join('') + '</div>');
+  };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('[data-nfl-copyfp]'); if (!b) return;
+    var t = document.getElementById('nflFpMsg'); if (!t) return;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value); else { t.select(); document.execCommand('copy'); } toast('Message copied ✅', 'success'); } catch (x) { toast('Please copy the message manually.', 'info'); }
+  });
   function sa() { return SRV && CONTENT_OK && STATE.ctrl && STATE.ctrl.serverAccounts === true; }
   function emsg(c) { return ({ INVALID: 'Incorrect username or password.', LOCKED: 'Too many attempts. Please try again in 10 minutes.', BLOCKED: 'Your account has been blocked by the admin.', EXISTS: 'This email is already registered. Please log in.', BAD_EMAIL: 'Please enter a valid email address.', WEAK_PASSWORD: 'The password must be at least 6 characters.', BAD_NAME: 'Please enter your full name.', WRONG_OLD_PASSWORD: 'Current password is incorrect.' })[c] || 'Something went wrong. Please try again.'; }
   function offline(e) {
@@ -11461,7 +11516,7 @@ try { (function nflV8() {
   }, true);
   document.addEventListener('click', function (e) {
     if (!sa() || window.__v9Re) return; var t = e.target.closest && e.target.closest('[data-action]'); if (!t) return; var a = t.getAttribute('data-action');
-    if (a === 'send-forgot-email-otp' || a === 'reset-forgot-password') { e.preventDefault(); e.stopImmediatePropagation(); toast('Password resets are handled by the admin. Please contact support.', 'info'); }
+    if (a === 'send-forgot-email-otp' || a === 'reset-forgot-password') { e.preventDefault(); e.stopImmediatePropagation(); window.nflForgotHelp(); }
     else if (a === 'save-stu-new-pass') {
       e.preventDefault(); e.stopImmediatePropagation(); if (!TOKEN) { toast('Please log in again to change your password.', 'error'); return; }
       rpc('nfl_student_change_pass', { p_token: TOKEN, p_old: $('stuOldPassModal').value.trim(), p_new: $('stuNewPassModal').value.trim() }).then(function (r) { if (!r.ok) { toast(emsg(r.error), 'error'); return; } window.__v9Re = true; t.click(); setTimeout(function () { window.__v9Re = false; }, 600); }).catch(offline);
@@ -13144,7 +13199,7 @@ try { (function nflV15() {
   window.__nflMvToday = function () { var m = nflMvData(); return m ? nflMvToday(m) : null; };
   function nflMvBuild(tdy, big) {
     var wrap = document.createElement('div');
-    if (tdy.img) { var im = document.createElement('img'); im.alt = ''; im.src = tdy.img; im.style.cssText = 'width:100%;max-height:' + (big ? '220px' : '170px') + ';object-fit:cover;display:block'; wrap.appendChild(im); }
+    if (tdy.img) { var fr = document.createElement('div'); fr.style.cssText = 'position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:#0b2545'; var im = document.createElement('img'); im.alt = ''; im.src = tdy.img; im.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block'; fr.appendChild(im); wrap.appendChild(fr); }
     var body = document.createElement('div'); body.style.cssText = 'padding:12px 14px';
     var tag = document.createElement('div'); tag.style.cssText = 'font-size:11px;font-weight:900;color:#b45309;letter-spacing:.3px'; tag.textContent = '💡 TODAY\'S MOTIVATION';
     var tx = document.createElement('div'); tx.style.cssText = 'font-size:' + (big ? '17px' : '15px') + ';font-weight:800;line-height:1.5;margin-top:5px;word-break:break-word'; tx.textContent = tdy.text;
@@ -13158,14 +13213,15 @@ try { (function nflV15() {
       if (!m) { if (card && card.parentNode) card.parentNode.removeChild(card); return; }
       if (document.body.classList.contains('nfl-auth-gate')) return;
       var tdy = nflMvToday(m);
-      var sl = $('homeBannerSlider');
-      if (sl && sl.parentNode && (!card || card.getAttribute('data-k') !== tdy.key || !card.parentNode)) {
+      var hv = $('view-home'), sl = hv && hv.querySelector('.stack');
+      if (sl && (!card || card.getAttribute('data-k') !== tdy.key || !card.parentNode)) {
         if (card && card.parentNode) card.parentNode.removeChild(card);
         card = document.createElement('div'); card.id = 'nflMotivCard'; card.className = 'card'; card.setAttribute('data-k', tdy.key);
         card.style.cssText = 'padding:0;overflow:hidden;border:1.5px solid rgba(245,158,11,.55);margin-bottom:10px;background:linear-gradient(135deg,#fffbeb,#ecfdf5);box-shadow:0 6px 18px rgba(245,158,11,.15)';
         card.appendChild(nflMvBuild(tdy, false));
-        sl.parentNode.insertBefore(card, sl);
+        sl.appendChild(card);
       }
+      if (card && sl && card.parentNode === sl && sl.lastElementChild !== card) sl.appendChild(card);
       var seen = ''; try { seen = localStorage.getItem('nfl_motiv_seen') || ''; } catch (x) { }
       if (seen !== tdy.key && STATE.curStu && !document.body.classList.contains('student-test-protected') && !$('nflMotivPop')) {
         try { localStorage.setItem('nfl_motiv_seen', tdy.key); } catch (x) { }
@@ -13230,10 +13286,10 @@ try { (function nflV15() {
         '<label style="font-size:12px;font-weight:800;">Motivation lines (one line = one day). Optional: line | https://image-link</label>' +
         '<textarea id="nflMvLines" class="textarea" rows="7" placeholder="Today\'s hard work is tomorrow\'s success."></textarea>' +
         '<div class="row-between" style="gap:8px;"><button type="button" id="nflMvSample" class="btn btn-sm btn-soft">➕ Sample lines</button><span id="nflMvToday" style="font-size:11px;color:var(--muted);text-align:right;"></span></div>' +
-        '<label style="font-size:12px;font-weight:800;">🖼️ Image (optional - upload from gallery or paste a link)</label>' +
+        '<label style="font-size:12px;font-weight:800;">🖼️ Image (optional - upload or paste a link)</label><div style="font-size:11.5px;color:var(--muted);font-weight:700;">Recommended size: 16:9 (for example 1280 × 720). Other sizes are cropped to 16:9 automatically.</div>' +
         '<input type="file" id="nflMvFile" accept="image/*" class="input" />' +
         '<input type="url" id="nflMvUrl" class="input" placeholder="https://... image link (optional)" />' +
-        '<img id="nflMvPrev" alt="" style="display:none;max-width:100%;max-height:140px;border-radius:10px;object-fit:cover;" />' +
+        '<img id="nflMvPrev" alt="" style="display:none;width:100%;aspect-ratio:16/9;border-radius:10px;object-fit:cover;" />' +
         '<div class="row-between" style="gap:8px;"><button type="button" id="nflMvSave" class="btn btn-emerald">💾 Save &amp; Push Live</button><button type="button" id="nflMvClrImg" class="btn btn-soft">🗑️ Remove image</button></div>' +
         '</div>');
       $('nflMvLines').value = linesTxt || NFL_DEFAULT_LINES.join('\n');
@@ -13250,11 +13306,12 @@ try { (function nflV15() {
         fr.onload = function () {
           var im = new Image();
           im.onload = function () {
-            var best = '', widths = [720, 560, 420], quals = [0.72, 0.6, 0.5];
+            var best = '', widths = [800, 640, 480], quals = [0.72, 0.6, 0.5], tr = 16 / 9, sw = im.width, sh = im.height, sx = 0, sy = 0;
+            if (sw / sh > tr) { var nw = Math.round(sh * tr); sx = Math.round((sw - nw) / 2); sw = nw; } else { var nh = Math.round(sw / tr); sy = Math.round((sh - nh) / 2); sh = nh; }
             for (var i = 0; i < widths.length; i++) {
-              var sc = Math.min(1, widths[i] / im.width), cv = document.createElement('canvas');
-              cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
-              cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+              var cw = Math.min(widths[i], sw), cv = document.createElement('canvas');
+              cv.width = cw; cv.height = Math.round(cw / tr);
+              cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
               best = cv.toDataURL('image/jpeg', quals[i]); if (best.length <= 170000) break;
             }
             if (best.length > 260000) { toast('This image is too large. Please choose a smaller one.', 'error'); return; }
