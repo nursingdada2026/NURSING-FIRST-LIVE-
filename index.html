@@ -1288,7 +1288,7 @@
     }
     .tests-icon-tabs {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       background: var(--card);
       border: 1px solid var(--border);
@@ -1783,6 +1783,61 @@
       window.onerror = function () { return true; };
     })();
   </script>
+
+  <style id="nflPwEyeCss">
+    /* ===== Password show / hide (eye) ===== */
+    .pw-eye-wrap { position: relative; display: block; width: 100%; min-width: 0; }
+    .pw-eye-wrap > input { width: 100%; padding-right: 46px !important; box-sizing: border-box; }
+    .pw-eye-btn {
+      position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+      width: 36px; height: 36px; padding: 0; margin: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: none; border-radius: 10px; background: transparent;
+      color: var(--muted, #475569); cursor: pointer; z-index: 3;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .pw-eye-btn:active { background: rgba(100, 116, 139, 0.16); }
+    .pw-eye-btn.on { color: var(--emerald, #059669); }
+    .pw-eye-btn svg { width: 20px; height: 20px; pointer-events: none; }
+    /* closed drawer must not leak its shadow onto the left edge of the screen */
+    .nav-drawer:not(.open) { box-shadow: none !important; }
+    /* captcha placeholder was cut off ("ENTER CAPTCH") */
+    .v6cap input::placeholder { letter-spacing: 0 !important; font-size: 12px; }
+
+    /* ===== Smooth animations (auto-off if the phone has "reduce motion" on) ===== */
+    @keyframes nflViewIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes nflCardUp { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes nflSweep { 0% { transform: translateX(-130%); } 55%, 100% { transform: translateX(130%); } }
+    @keyframes nflPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: .55; } }
+    @keyframes nflPop { 0% { transform: scale(.72); } 60% { transform: scale(1.16); } 100% { transform: scale(1); } }
+    @keyframes nflRing { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(16deg); } 88% { transform: rotate(-14deg); } 92% { transform: rotate(9deg); } 96% { transform: rotate(-5deg); } }
+    @keyframes nflFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    html body .app-view.active { animation: nflViewIn .38s cubic-bezier(.22, 1, .36, 1) backwards !important; }
+    html body .book-store-card { animation: nflCardUp .5s cubic-bezier(.22, 1, .36, 1) backwards !important; transition: transform .22s ease, box-shadow .22s ease !important; }
+    html body .book-store-card:nth-child(2) { animation-delay: .07s !important; }
+    html body .book-store-card:nth-child(3) { animation-delay: .14s !important; }
+    html body .book-store-card:nth-child(4) { animation-delay: .21s !important; }
+    html body .book-store-card:nth-child(5) { animation-delay: .28s !important; }
+    html body .book-store-card:nth-child(n+6) { animation-delay: .34s !important; }
+    html body .book-store-card:hover, html body .book-store-card:active { transform: translateY(-3px) !important; box-shadow: 0 10px 24px rgba(15, 23, 42, .14) !important; }
+    .book-store-card .book-cover-box img { transition: transform .4s ease; }
+    .book-store-card:hover .book-cover-box img { transform: scale(1.06) rotate(-1deg); }
+    .book-store-card .btn-gold { position: relative; overflow: hidden; }
+    .book-store-card .btn-gold::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; pointer-events: none;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, .6) 50%, transparent 80%); animation: nflSweep 2.8s ease-in-out infinite; }
+    .nflAffNote { font-size: 10.5px; line-height: 1.4; color: var(--muted, #475569); background: rgba(245, 158, 11, .12); border: 1px dashed rgba(245, 158, 11, .6); border-radius: 8px; padding: 5px 8px; margin-top: 4px; }
+    .b-tab.active .nav-icon-wrap { animation: nflPop .45s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+    .t-icon-tab.active .t-icon-box { animation: nflPop .4s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+    .t-live-mini-dot { display: inline-block; animation: nflPulse 1.4s ease-in-out infinite; }
+    .notif-count-dot { animation: nflPulse 1.8s ease-in-out infinite; }
+    .notif-bell-btn > span:first-child { display: inline-block; transform-origin: 50% 10%; animation: nflRing 4.5s ease-in-out infinite; }
+    .center-raised-circle { animation: nflFloat 3s ease-in-out infinite; }
+    .btn { transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
+    .btn:active { transform: scale(.96); }
+    @media (prefers-reduced-motion: reduce) {
+      html body *, html body *::before, html body *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
 </head>
 <body class="is-home-view">
   <!-- Reusable Emerald & Gold NFL Medical Shield Symbol -->
@@ -1864,6 +1919,56 @@
 
     <!-- Clean Student Drawer Options (No Exit App & No App Permissions here) -->
     <div class="drawer-student-list">
+      <button type="button" class="drawer-btn" data-action="open-drive-vault">
+        <span class="drawer-item-left">
+          <span class="drawer-item-icon" style="color:#0284c7;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>My Drive &amp; Internal Storage</span>
+        </span>
+        <span class="drawer-chevron">›</span>
+      </button>
+
+      <button type="button" class="drawer-btn" data-action="drawer-change-password">
+        <span class="drawer-item-left">
+          <span class="drawer-item-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          </span>
+          <span>Change Password</span>
+        </span>
+        <span class="drawer-chevron">›</span>
+      </button>
+
+      <button type="button" class="drawer-btn" data-action="toggle-drawer-theme">
+        <span class="drawer-item-left">
+          <span class="drawer-item-icon" style="color:#7c3aed;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </span>
+          <span>App Theme</span>
+        </span>
+        <span id="drawerThemeChevron" class="drawer-chevron">›</span>
+      </button>
+
+      <div id="drawerThemeSubMenu" class="hidden drawer-theme-section" style="padding:10px 16px;">
+        <div class="drawer-theme-grid" style="margin-top:0;">
+          <button type="button" id="themeBtn-light" data-action="set-theme" data-val="light" class="btn btn-sm btn-navy" style="min-height:34px;padding:4px 6px;font-size:11.5px;">🏛️ Navy</button>
+          <button type="button" id="themeBtn-mint" data-action="set-theme" data-val="mint" class="btn btn-sm btn-soft" style="min-height:34px;padding:4px 6px;font-size:11.5px;">🌿 Teal</button>
+          <button type="button" id="themeBtn-dark" data-action="set-theme" data-val="dark" class="btn btn-sm btn-soft" style="min-height:34px;padding:4px 6px;font-size:11.5px;">🌙 Dark</button>
+        </div>
+      </div>
+
+      <div id="drawerCustomLinksWrap"></div>
+
+      <button type="button" class="drawer-btn" data-action="share-app-link">
+        <span class="drawer-item-left">
+          <span class="drawer-item-icon" style="color:#d97706;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </span>
+          <span style="font-weight:800;color:var(--navy);">Share App &amp; Website Link</span>
+        </span>
+        <span class="drawer-chevron">›</span>
+      </button>
+
       <button type="button" class="drawer-btn" data-action="drawer-how-to-use">
         <span class="drawer-item-left">
           <span class="drawer-item-icon">
@@ -1880,6 +1985,16 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           </span>
           <span>Important Links</span>
+        </span>
+        <span class="drawer-chevron">›</span>
+      </button>
+
+      <button type="button" class="drawer-btn" data-action="drawer-customer-care">
+        <span class="drawer-item-left">
+          <span class="drawer-item-icon" style="color:#059669;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </span>
+          <span>Customer Care Support</span>
         </span>
         <span class="drawer-chevron">›</span>
       </button>
@@ -1904,48 +2019,6 @@
         <span class="drawer-chevron">›</span>
       </button>
 
-      <button type="button" class="drawer-btn" data-action="drawer-change-password">
-        <span class="drawer-item-left">
-          <span class="drawer-item-icon">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-          </span>
-          <span>Change Password</span>
-        </span>
-        <span class="drawer-chevron">›</span>
-      </button>
-
-      <button type="button" class="drawer-btn" data-action="open-drive-vault">
-        <span class="drawer-item-left">
-          <span class="drawer-item-icon" style="color:#0284c7;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          </span>
-          <span>My Drive &amp; Internal Storage</span>
-        </span>
-        <span class="drawer-chevron">›</span>
-      </button>
-
-      <div id="drawerCustomLinksWrap"></div>
-
-      <button type="button" class="drawer-btn" data-action="share-app-link">
-        <span class="drawer-item-left">
-          <span class="drawer-item-icon" style="color:#d97706;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          </span>
-          <span style="font-weight:800;color:var(--navy);">Share App &amp; Website Link</span>
-        </span>
-        <span class="drawer-chevron">›</span>
-      </button>
-
-      <button type="button" class="drawer-btn" data-action="drawer-customer-care">
-        <span class="drawer-item-left">
-          <span class="drawer-item-icon" style="color:#059669;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-          </span>
-          <span>Customer Care Support</span>
-        </span>
-        <span class="drawer-chevron">›</span>
-      </button>
-
       <button type="button" id="drawerAuthActionBtn" class="drawer-btn" data-action="drawer-auth-action">
         <span class="drawer-item-left">
           <span class="drawer-item-icon" style="color:#0f766e;">
@@ -1955,24 +2028,6 @@
         </span>
         <span class="drawer-chevron">›</span>
       </button>
-
-      <!-- Collapsible App Theme Option -->
-      <button type="button" class="drawer-btn" data-action="toggle-drawer-theme">
-        <span class="drawer-item-left">
-          <span class="drawer-item-icon" style="color:#7c3aed;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-          </span>
-          <span>App Theme</span>
-        </span>
-        <span id="drawerThemeChevron" class="drawer-chevron">›</span>
-      </button>
-      <div id="drawerThemeSubMenu" class="hidden drawer-theme-section" style="padding:10px 16px;">
-        <div class="drawer-theme-grid" style="margin-top:0;">
-          <button type="button" id="themeBtn-light" data-action="set-theme" data-val="light" class="btn btn-sm btn-navy" style="min-height:34px;padding:4px 6px;font-size:11.5px;">🏛️ Navy</button>
-          <button type="button" id="themeBtn-mint" data-action="set-theme" data-val="mint" class="btn btn-sm btn-soft" style="min-height:34px;padding:4px 6px;font-size:11.5px;">🌿 Teal</button>
-          <button type="button" id="themeBtn-dark" data-action="set-theme" data-val="dark" class="btn btn-sm btn-soft" style="min-height:34px;padding:4px 6px;font-size:11.5px;">🌙 Dark</button>
-        </div>
-      </div>
     </div>
 
     <!-- FOLLOW US: Only YouTube, Telegram & WhatsApp Icons -->
@@ -2105,7 +2160,7 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: TESTS PORTAL (PYQ • SUBJECT • DAILY • MINI • LIVE) ==================== -->
+    <!-- ==================== VIEW 4: TESTS PORTAL (LIVE • PYQ • SUBJECT) ==================== -->
     <section id="view-tests" class="app-view">
       <div class="stack">
         <!-- Top Header matching Photo 2 -->
@@ -2119,11 +2174,16 @@
 
         <!-- Optional Search Input -->
         <div id="testsSearchWrap" class="hidden">
-          <input type="search" id="testsSearchInput" class="input" placeholder="Search exam PYQ, subject test, daily or live test..." />
+          <input type="search" id="testsSearchInput" class="input" placeholder="Search exam PYQ, subject test or live test..." />
         </div>
 
         <!-- 5 Icon Category Tabs (Photo-2 Layout) -->
         <div class="tests-icon-tabs" role="tablist">
+          <button type="button" id="tModeTab-Live" data-action="set-test-mode" data-val="Live" class="t-icon-tab active">
+            <span class="t-icon-box">🎯</span>
+            <span class="t-icon-lbl">Live Test</span>
+            <span class="t-live-mini-dot">• LIVE</span>
+          </button>
           <button type="button" id="tModeTab-PYQ" data-action="set-test-mode" data-val="PYQ" class="t-icon-tab">
             <span class="t-icon-box">📋</span>
             <span class="t-icon-lbl">PYQ Test</span>
@@ -2131,19 +2191,6 @@
           <button type="button" id="tModeTab-Subject" data-action="set-test-mode" data-val="Subject" class="t-icon-tab">
             <span class="t-icon-box">📚</span>
             <span class="t-icon-lbl">Subject Test</span>
-          </button>
-          <button type="button" id="tModeTab-Daily" data-action="set-test-mode" data-val="Daily" class="t-icon-tab">
-            <span class="t-icon-box">🖥️</span>
-            <span class="t-icon-lbl">Daily Test</span>
-          </button>
-          <button type="button" id="tModeTab-Mini" data-action="set-test-mode" data-val="Mini" class="t-icon-tab">
-            <span class="t-icon-box">⚡</span>
-            <span class="t-icon-lbl">Mini Test</span>
-          </button>
-          <button type="button" id="tModeTab-Live" data-action="set-test-mode" data-val="Live" class="t-icon-tab active">
-            <span class="t-icon-box">🎯</span>
-            <span class="t-icon-lbl">Live Test</span>
-            <span class="t-live-mini-dot">• LIVE</span>
           </button>
         </div>
 
@@ -2169,8 +2216,8 @@
             <span class="badge" style="background:#f59e0b;color:#0b2545;">📚 NURSING BOOKSTORE &amp; PDF LIBRARY</span>
             <button type="button" data-action="open-drive-vault" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#ffffff;min-height:28px;padding:3px 9px;font-size:11px;">📁 My Files</button>
           </div>
-          <h2 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;">Nursing Exam Books &amp; Direct PDFs</h2>
-          <p style="margin:0;font-size:12px;color:#e0f2fe;">Read or download Book PDFs directly to your phone storage, or order print editions via Buy Link.</p>
+          <h2 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;">Nursing Exam Books &amp; Study PDFs</h2>
+          <p style="margin:0;font-size:12px;color:#e0f2fe;">Read Book PDFs inside the app, or order print editions via Buy Link.</p>
         </div>
         <div id="booksListContainer" class="stack-sm"></div>
       </div>
@@ -2834,8 +2881,8 @@
           builtin: true,
           bg: 'linear-gradient(135deg, #0f172a 0%, #0f766e 58%, #f59e0b 145%)',
           badge: 'DEC 2026 • CLINICAL & EXAM EDITION',
-          title: 'High-Yield OBG, MSN, Pharmacology & Daily MCQ Challenge',
-          sub: 'Fresh QBank Notes, Daily Question of the Day & Instant Answer Key Review'
+          title: 'High-Yield OBG, MSN & Pharmacology MCQ Practice',
+          sub: 'Fresh QBank Notes, Live Tests & Instant Answer Key Review'
         }
       ];
 
@@ -4975,7 +5022,7 @@
         }
       }
 
-            // Photo-2 Unified Tests Portal (PYQ Test • Subject Test • Daily Test • Mini Test • Live Test)
+            // Photo-2 Unified Tests Portal (Live Test • PYQ Test • Subject Test)
       function getTodayShortDate() {
         var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         var d = new Date();
@@ -5194,7 +5241,8 @@
       }
 
       function renderTestsView() {
-        var modes = ['PYQ', 'Subject', 'Daily', 'Mini', 'Live'];
+        var modes = ['Live', 'PYQ', 'Subject'];
+        if (modes.indexOf(STATE.testMode) === -1) STATE.testMode = 'Live';
         modes.forEach(function (m) {
           var tabEl = document.getElementById('tModeTab-' + m);
           if (tabEl) tabEl.classList.toggle('active', STATE.testMode === m);
@@ -5271,7 +5319,7 @@
           return;
         }
 
-        // Case 3: Filtered Feed (Specific Exam PYQ, Specific Subject, Daily Test, Mini Test, Live Test, Search, or Saved)
+        // Case 3: Filtered Feed (Specific Exam PYQ, Specific Subject, Live Test, Search, or Saved)
         dirGrid.classList.add('hidden');
         if (STATE.testMode === 'PYQ' && STATE.testCategory) {
           subHeader.classList.remove('hidden');
@@ -5329,14 +5377,11 @@
             if (hay.indexOf(qStr) === -1) return;
           } else if (!STATE.testSavedOnly) {
             var itemMode = t.testMode || (t.paperType === 'PYQ' ? 'PYQ' : 'Live');
+            if (itemMode === 'Daily' || itemMode === 'Mini') itemMode = 'Live'; // old Daily/Mini tests now appear under Live Test
             if (STATE.testMode === 'PYQ') {
               if ((t.category || '').toUpperCase() !== STATE.testCategory) return;
             } else if (STATE.testMode === 'Subject') {
               if (itemMode !== 'Subject' || !matchesSubjectTest(t, STATE.testSubjectFilter)) return;
-            } else if (STATE.testMode === 'Daily') {
-              if (itemMode !== 'Daily') return;
-            } else if (STATE.testMode === 'Mini') {
-              if (itemMode !== 'Mini') return;
             } else if (STATE.testMode === 'Live') {
               // Live Test tab shows Live Tests + general Mock tests
               if (itemMode !== 'Live' && itemMode !== 'Mock' && (t.status || 'Live') !== 'Live') return;
@@ -5367,7 +5412,7 @@
         }
 
         if (!out.length) {
-          var modeNames = { PYQ: 'PYQ Test', Subject: 'Subject Test', Daily: 'Daily Test', Mini: 'Mini Test', Live: 'Live Test' };
+          var modeNames = { PYQ: 'PYQ Test', Subject: 'Subject Test', Live: 'Live Test' };
           out.push(
             '<div class="card stack-sm" style="text-align:center;padding:22px 14px;">' +
               '<div style="font-size:14px;font-weight:900;color:var(--navy);">No ' + esc(modeNames[STATE.testMode] || 'Tests') + ' Found</div>' +
@@ -5680,6 +5725,7 @@
             var buyBtnHtml = b.url
               ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.url) + '" class="btn btn-sm btn-gold" style="flex:1;">🛒 Buy Book ↗</a>'
               : '';
+            var affNote = (b.url && b.affiliate) ? '<div class="nflAffNote">🤝 <b>Affiliate link:</b> is link se kharidne par NFL ko chhota commission milta hai. Aapko koi extra paisa nahi dena padta.</div>' : '';
 
             return '<div class="book-store-card">' +
               '<div class="book-cover-box">' +
@@ -5694,9 +5740,9 @@
                 '<div style="font-size:11.5px;color:var(--muted);">' + esc(b.author || 'Nursing Exam Series') + '</div>' +
                 '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:2px;">' +
                   readPdfBtn +
-                  downloadPdfBtn +
                   buyBtnHtml +
                 '</div>' +
+                affNote +
               '</div>' +
             '</div>';
           }).join('');
@@ -6242,9 +6288,9 @@
       function nflUnmountOmrPdf() {
         try { if (NFL_OMR_CTL) { NFL_OMR_CTL.destroy(); NFL_OMR_CTL = null; } var pm = document.getElementById('pdfPaperMount'); if (pm) pm.innerHTML = ''; } catch (e) { console.warn('[NFL]', e); }
       }
-      function openZoomablePdfFullScreen(title, src) {
+      function openZoomablePdfFullScreen(title, src, noDownload) {
         src = String(src || '');
-        var isRemote = /^https?:\/\//i.test(src);
+        var isRemote = !noDownload && /^https?:\/\//i.test(src);
         var fileName = (title || 'Document').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
         var bodyHtml =
           '<div class="row-between" style="flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
@@ -6711,23 +6757,23 @@
             var bItem = STATE.books[parseInt(val, 10)];
             if (!bItem) break;
             function openBookPdfByUrl(rawU) {
-              if (!nflIsDriveUrl(rawU)) { openZoomablePdfFullScreen(bItem.title, rawU); return; }
+              if (!nflIsDriveUrl(rawU)) { openZoomablePdfFullScreen(bItem.title, rawU, true); return; }
               var norm = normalizeDrivePdfUrls(rawU);
               openFullScreenZoomModal('📘 ' + esc(bItem.title),
                 '<iframe src="' + esc(norm.viewUrl) + '" style="width:100%;min-height:72vh;border:none;background:#fff;"></iframe>',
-                '<a href="' + esc(norm.downloadUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-emerald" style="width:100%;">⬇️ Download / Open PDF ↗</a>'
+                '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>'
               );
             }
             if (bItem.pdfDataUrl) {
-              openZoomablePdfFullScreen(bItem.title, bItem.pdfDataUrl);
+              openZoomablePdfFullScreen(bItem.title, bItem.pdfDataUrl, true);
             } else if (bItem.pdfId) {
               loadPdfBlob(bItem.pdfId, function (dUrl) {
-                if (dUrl) { openZoomablePdfFullScreen(bItem.title, dUrl); return; }
+                if (dUrl) { openZoomablePdfFullScreen(bItem.title, dUrl, true); return; }
                 if (bItem.pdfUrl) { openBookPdfByUrl(bItem.pdfUrl); return; }
                 var bIndex2 = parseInt(val, 10);
                 openFullScreenZoomModal('📘 ' + esc(bItem.title),
                   buildBuiltInBookReaderHtml(bItem),
-                  '<button type="button" data-action="book-pdf-download" data-val="' + bIndex2 + '" class="btn btn-emerald" style="width:100%;">⬇️ Download PDF File</button>'
+                  '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>'
                 );
               });
             } else if (bItem.pdfUrl) {
@@ -6736,12 +6782,14 @@
               var bIndex = parseInt(val, 10);
               openFullScreenZoomModal('📘 ' + esc(bItem.title),
                 buildBuiltInBookReaderHtml(bItem),
-                '<button type="button" data-action="book-pdf-download" data-val="' + bIndex + '" class="btn btn-emerald" style="width:100%;">⬇️ Download PDF File</button>'
+                '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>'
               );
             }
             break;
           }
           case 'book-pdf-download': {
+            toast('Book PDF download is disabled. Please read it inside the app.', 'info');
+            break;
             var bItemD = STATE.books[parseInt(val, 10)];
             if (!bItemD) break;
             if (bItemD.pdfUrl) { nflDownloadPdfFile(bItemD.pdfUrl, (bItemD.title || 'Book').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf'); break; }
@@ -8209,6 +8257,7 @@
                 coverImg: bDraftCover || '',
                 coverColors: ['#0f766e', '#0d9488'],
                 url: bu,
+                affiliate: !!bu && !!((document.getElementById('admBookAff') || {}).checked),
                 pdfUrl: finalPdfUrl,
                 pdfId: savedPdfId || '',
                 pdfDataUrl: cloudPdfInline
@@ -10395,8 +10444,6 @@
                 '<select id="edTestMode" class="select">' +
                   '<option value="PYQ"' + ((t.testMode || 'PYQ') === 'PYQ' ? ' selected' : '') + '>📋 PYQ Test</option>' +
                   '<option value="Subject"' + (t.testMode === 'Subject' ? ' selected' : '') + '>📚 Subject Test</option>' +
-                  '<option value="Daily"' + (t.testMode === 'Daily' ? ' selected' : '') + '>🖥️ Daily Test</option>' +
-                  '<option value="Mini"' + (t.testMode === 'Mini' ? ' selected' : '') + '>⚡ Mini Test</option>' +
                   '<option value="Live"' + (t.testMode === 'Live' ? ' selected' : '') + '>🔴 Live Test</option>' +
                 '</select>' +
               '</div>' +
@@ -11055,7 +11102,7 @@ try { (function nflV2() {
         var title = ($('v2Title').value || '').trim() || fname.replace(/\.[^.]+$/, ''); if (!title) { toast('Please enter a test title.', 'error'); return; }
         var neg = parseFloat($('v2Neg').value);
         STATE.tests.unshift({ id: 'tst_' + Date.now(), title: title, baseTitle: title, ver: 1, versions: [], testMode: tt().mode, category: tt().cat, subjectName: tt().sub, paperType: tt().pt, dateLabel: getTodayShortDate() + ' • v1', qCount: cur.qs.length, duration: Math.max(1, parseInt($('v2Dur').value, 10) || 90), sectionMode: 'none', customSecSize: 0, posMark: Math.max(0.25, parseFloat($('v2Pos').value) || 1), negMark: isNaN(neg) ? 0.33 : Math.max(0, neg), status: 'Live', liveStartAt: 0, resultAt: 0, resultAnnounced: false, isPdfPaper: false, qs: cur.qs });
-        saveTests(); toast('🚀 Test published (' + cur.qs.length + ' Qs) - students will find it under ' + ({ Mock: 'Live Test', PYQ: 'PYQ', Subject: 'Subject Test', Daily: 'Daily Test', Mini: 'Mini Test' })[tt().mode], 'success');
+        saveTests(); toast('🚀 Test published (' + cur.qs.length + ' Qs) - students will find it under ' + ({ Mock: 'Live Test', Live: 'Live Test', PYQ: 'PYQ', Subject: 'Subject Test' })[tt().mode], 'success');
       } else if (a === 'newver') {
         var t = STATE.tests.filter(function (x) { return x.id === $('v2Pick').value; })[0]; if (!t) { toast('Please select a test first.', 'error'); return; }
         newVersion(t, cur.qs); saveTests(); toast('🆕 ' + t.title + ' is now live', 'success');
@@ -11341,7 +11388,7 @@ try { (function nflV6() {
     for (i = 0; i < 5; i++) { x.save(); x.translate(14 + i * 25, 24 + rnd(8) - 4); x.rotate((rnd(40) - 20) * Math.PI / 180); x.font = 'bold ' + (24 + rnd(6)) + 'px Arial'; x.fillStyle = ['#0b2545', '#0f766e', '#7c2d12', '#1d4ed8'][rnd(4)]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(code[i], 0, 0); x.restore(); }
     var inp = $('v6i_' + k); if (inp) inp.value = '';
   }
-  function capHtml(k) { return '<div class="v6cap-wrap"><div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px">🛡️ Security check - type the characters shown</div><div class="v6cap"><canvas id="v6c_' + k + '" width="130" height="44"></canvas><button type="button" class="btn btn-sm btn-soft" data-v6cap="' + k + '" aria-label="New captcha">↻</button><input id="v6i_' + k + '" class="input" placeholder="Enter captcha" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div>'; }
+  function capHtml(k) { return '<div class="v6cap-wrap"><div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px">🛡️ Security check - type the characters shown</div><div class="v6cap"><canvas id="v6c_' + k + '" width="130" height="44"></canvas><button type="button" class="btn btn-sm btn-soft" data-v6cap="' + k + '" aria-label="New captcha">↻</button><input id="v6i_' + k + '" class="input" placeholder="Type code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div>'; }
   function check(k) { var v = (($('v6i_' + k) || {}).value || '').trim().toUpperCase(); if (v && v === CAP[k]) { setTimeout(function () { draw(k); }, 600); return true; } toast(v ? 'Incorrect captcha. Please try again.' : 'Please enter the captcha first.', 'error'); draw(k); return false; }
   function mountCap() {
     var f = $('stuLoginForm'); if (f && !$('v6c_S')) { var sb = f.querySelector('button[type="submit"]'); if (sb) { sb.insertAdjacentHTML('beforebegin', capHtml('S')); draw('S'); } }
@@ -11626,7 +11673,8 @@ try { (function nflV12Polish() {
   var style = document.getElementById('nflV12Style') || document.createElement('style');
   style.id = 'nflV12Style';
   style.textContent = [
-    'body, body.theme-dark, body.theme-mint { background: #ffffff !important; background-image: none !important; animation: none !important; }',
+    'body, body.theme-mint { background: #ffffff !important; background-image: none !important; animation: none !important; min-height: 100vh; }',
+    'body.theme-dark { background: var(--bg) !important; background-image: none !important; animation: none !important; min-height: 100vh; }',
     '.app-view.active, .card, .card-gold, .p2-test-card, .book-store-card, .btn, .pill-tab, .badge { animation: none !important; }',
     '.card, .card-gold, .p2-test-card, .book-store-card { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important; border-color: #e2e8f0 !important; }',
     '.card:hover, .p2-test-card:hover, .book-store-card:hover { transform: none !important; border-color: #cbd5e1 !important; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important; }',
@@ -12916,9 +12964,7 @@ try { (function nflV15() {
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) { console.warn('[NFL]', x); } }
   var ADMIN = (typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin');
   var DEF_INSTR = {
-    Mini: 'Rapid Mini Drill: Read each clinical question carefully and manage time per question.\nNegative marking applies as displayed above.\nSubmit the test on the last question to view instant score & clinical rationales.',
     Subject: 'Subject-Wise Practice Test: Focuses on core subject concepts & clinical application.\nEach question carries positive & negative marks as shown above.\nReview detailed explanations after submitting the paper.',
-    Daily: 'Daily Clinical Challenge: Attempt all questions within the allotted time.\nMarked questions can be revisited from the top question strip before final submission.',
     PYQ: 'Previous Year Question (PYQ) Paper: Based on official nursing officer exam pattern.\nAttempt all questions carefully; net score & rank analysis unlock immediately after submit.',
     Live: 'All-India Live Test: Attempt within the live window.\nDo not refresh or close the exam screen during the live test; results are announced as scheduled.'
   };
@@ -13437,6 +13483,45 @@ try { (function nflV15() {
           }
         }
       } catch (e) {}
+    })();
+  </script>
+
+  <script id="nflPwEyeJs">
+    /* ===== Password show / hide: auto-adds an eye button to EVERY password field (also popups/modals) ===== */
+    (function () {
+      var OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var SHUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      function decorate(inp) {
+        if (!inp || inp.__pwEye || inp.type !== 'password') return;
+        var par = inp.parentNode; if (!par) return;
+        inp.__pwEye = true;
+        var wrap = document.createElement('span');
+        wrap.className = 'pw-eye-wrap';
+        try { var d = getComputedStyle(par).display; if (d.indexOf('flex') > -1) wrap.style.flex = '1 1 auto'; } catch (e) {}
+        par.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pw-eye-btn'; b.innerHTML = OPEN;
+        b.setAttribute('aria-label', 'Show password'); b.title = 'Show password';
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        b.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var show = inp.type === 'password';
+          try { var s = inp.selectionStart, t = inp.selectionEnd; inp.type = show ? 'text' : 'password'; inp.setSelectionRange(s, t); } catch (x) { inp.type = show ? 'text' : 'password'; }
+          b.innerHTML = show ? SHUT : OPEN; b.classList.toggle('on', show);
+          b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); b.title = show ? 'Hide password' : 'Show password';
+        });
+        wrap.appendChild(b);
+      }
+      function scan(root) {
+        try { (root || document).querySelectorAll('input[type="password"]').forEach(decorate); } catch (e) {}
+      }
+      scan();
+      var pending = false;
+      new MutationObserver(function () {
+        if (pending) return; pending = true;
+        setTimeout(function () { pending = false; scan(); }, 30);
+      }).observe(document.documentElement, { childList: true, subtree: true });
     })();
   </script>
 </body>
