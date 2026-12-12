@@ -4791,10 +4791,11 @@
               statusBadge +
             '</div>' +
             '<div style="font-size:15.5px;font-weight:800;line-height:1.5;">' + esc(item.q) + '</div>' +
+            ((item.img || item.image) ? '<div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;"><img src="' + esc(item.img || item.image) + '" alt="Question image" style="max-width:100%;max-height:260px;" /></div>' : '') +
             '<div class="stack-sm" style="margin-top:4px;">' + optsHtml + '</div>' +
             '<div style="padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--emerald);font-size:13px;">' +
               '<b>✅ Correct Option:</b> ' + letters[correctIdx] + ') ' + esc(item.opts[correctIdx]) +
-              (item.rat ? '<div style="margin-top:5px;color:var(--muted);"><b>💡 Clinical Rationale:</b> ' + esc(item.rat) + '</div>' : '') +
+              ((item.rat || item.exp || item.explanation) ? '<div style="margin-top:5px;color:var(--muted);line-height:1.55;white-space:pre-line;"><b>💡 Clinical Rationale:</b> ' + esc(item.rat || item.exp || item.explanation) + '</div>' : '') +
             '</div>' +
           '</div>';
 
@@ -8973,7 +8974,8 @@
                         q: qTxt,
                         opts: optsArr.map(function (o) { return String(o).trim(); }),
                         ans: normalizeAnswerIndex(ansRaw),
-                        rat: ratTxt
+                        rat: ratTxt,
+                        img: String(it.img || it.image || '').trim()
                       });
                     }
                   });
@@ -8992,15 +8994,16 @@
                     var aIdxH = lowCols.findIndex(function (c) { return /^(opta|opt_a|optiona|option_a|option a|a)$/.test(c); });
                     var ansIdxH = lowCols.findIndex(function (c) { return /^(answer|ans|correct|correct_option|correct option)$/.test(c); });
                     var ratIdxH = lowCols.findIndex(function (c) { return /^(rationale|explanation|rat|solution)$/.test(c); });
+                    var imgIdxH = lowCols.findIndex(function (c) { return /^(image|img|image_url|imageurl|image_link|diagram|picture)$/.test(c); });
                     if (qIdxH >= 0 && aIdxH >= 0) {
-                      colMap = { q: qIdxH, a: aIdxH, ans: ansIdxH >= 0 ? ansIdxH : (aIdxH + 4), rat: ratIdxH };
+                      colMap = { q: qIdxH, a: aIdxH, ans: ansIdxH >= 0 ? ansIdxH : (aIdxH + 4), rat: ratIdxH, img: imgIdxH };
                       continue;
                     }
                     if (/^(question|q|sr|sr\.no|s\.no|no|#)$/i.test(lowCols[0])) continue;
                   }
-                  var qC = 0, aC = 1, ansC = 5, ratC = 6;
+                  var qC = 0, aC = 1, ansC = 5, ratC = 6, imgC = -1;
                   if (colMap) {
-                    qC = colMap.q; aC = colMap.a; ansC = colMap.ans; ratC = colMap.rat;
+                    qC = colMap.q; aC = colMap.a; ansC = colMap.ans; ratC = colMap.rat; imgC = colMap.img;
                   } else if (cols.length > 7) {
                     var foundAns = -1;
                     for (var ci = 5; ci < cols.length; ci++) {
@@ -9023,7 +9026,8 @@
                     q: cols[qC],
                     opts: [cols[aC], cols[aC + 1], cols[aC + 2], cols[aC + 3]],
                     ans: normalizeAnswerIndex(cols[ansC]),
-                    rat: (ratC >= 0 && cols[ratC]) ? cols[ratC] : ''
+                    rat: (ratC >= 0 && cols[ratC]) ? cols[ratC] : '',
+                    img: (imgC >= 0 && cols[imgC]) ? String(cols[imgC]).trim() : ''
                   });
                 }
               }
@@ -11029,22 +11033,22 @@ try { (function nflV2() {
   function parseQs(text, fallback) {
     text = String(text || '').replace(/^\uFEFF/, '').trim(); var qs = [], errs = [];
     if (!text) return { qs: qs, errs: ['The input is empty'] };
-    function add(q, opts, a, ex, n) {
+    function add(q, opts, a, ex, n, img) {
       opts = (opts || []).map(function (o) { return String(o == null ? '' : o).trim(); }); while (opts.length && !opts[opts.length - 1]) opts.pop();
       q = String(q || '').trim(); var ai = ansIdx(a, opts);
       if (!q) errs.push('Q' + n + ': the question is empty'); else if (opts.length < 2 || opts.some(function (o) { return !o; })) errs.push('Q' + n + ': at least 2 complete options are required'); else if (ai < 0 || ai >= opts.length) errs.push('Q' + n + ': the answer does not match any option');
-      else qs.push({ q: q, opts: opts, ans: ai, exp: ex ? String(ex).trim() : '', explanation: ex ? String(ex).trim() : '' });
+      else qs.push({ q: q, opts: opts, ans: ai, exp: ex ? String(ex).trim() : '', explanation: ex ? String(ex).trim() : '', rat: ex ? String(ex).trim() : '', img: img ? String(img).trim() : '' });
     }
     if (/^[\[{]/.test(text)) {
-      try { var j = JSON.parse(text); if (!Array.isArray(j)) j = j.questions || j.qs || []; j.forEach(function (it, i) { add(it.q || it.question, it.opts || it.options || [it.a || it.A || it.option_a, it.b || it.B || it.option_b, it.c || it.C || it.option_c, it.d || it.D || it.option_d], it.ans != null ? it.ans : (it.answer != null ? it.answer : it.correct), it.exp || it.explanation, i + 1); }); } catch (e) { errs.push('Invalid JSON: ' + e.message); }
+      try { var j = JSON.parse(text); if (!Array.isArray(j)) j = j.questions || j.qs || []; j.forEach(function (it, i) { add(it.q || it.question, it.opts || it.options || [it.a || it.A || it.option_a, it.b || it.B || it.option_b, it.c || it.C || it.option_c, it.d || it.D || it.option_d], it.ans != null ? it.ans : (it.answer != null ? it.answer : it.correct), it.exp || it.explanation || it.rationale || it.rat, i + 1, it.img || it.image); }); } catch (e) { errs.push('Invalid JSON: ' + e.message); }
       return { qs: qs, errs: errs };
     }
     var first = text.split(/\r?\n/)[0], d = first.indexOf('\t') >= 0 ? '\t' : ',';
     if (/(^|[,\t])\s*"?(question|q)"?\s*([,\t]|$)/i.test(first)) {
       var rows = parseCsv(text, d), H = rows[0].map(norm), ix = function (names) { for (var i = 0; i < H.length; i++) if (names.indexOf(H[i]) >= 0) return i; return -1; };
-      var iq = ix(['question', 'q']), io = [ix(['a', 'opta', 'optiona', 'option1', '1']), ix(['b', 'optb', 'optionb', 'option2', '2']), ix(['c', 'optc', 'optionc', 'option3', '3']), ix(['d', 'optd', 'optiond', 'option4', '4'])], ia = ix(['answer', 'ans', 'correct', 'correctanswer']), ie = ix(['explanation', 'exp', 'solution', 'rationale']);
+      var iq = ix(['question', 'q']), io = [ix(['a', 'opta', 'optiona', 'option1', '1']), ix(['b', 'optb', 'optionb', 'option2', '2']), ix(['c', 'optc', 'optionc', 'option3', '3']), ix(['d', 'optd', 'optiond', 'option4', '4'])], ia = ix(['answer', 'ans', 'correct', 'correctanswer']), ie = ix(['explanation', 'exp', 'solution', 'rationale', 'rat']), ii = ix(['image', 'img', 'imageurl', 'imagelink', 'diagram', 'picture']);
       if (iq < 0 || io[0] < 0 || io[1] < 0 || ia < 0) return { qs: qs, errs: ['A header row is required: question, option_a, option_b, option_c, option_d, answer, explanation'] };
-      rows.slice(1).forEach(function (r, i) { add(r[iq], io.map(function (x) { return x >= 0 ? r[x] : ''; }), r[ia], ie >= 0 ? r[ie] : '', i + 1); });
+      rows.slice(1).forEach(function (r, i) { add(r[iq], io.map(function (x) { return x >= 0 ? r[x] : ''; }), r[ia], ie >= 0 ? r[ie] : '', i + 1, ii >= 0 ? r[ii] : ''); });
       return { qs: qs, errs: errs };
     }
     var r2 = (fallback ? fallback(text) : []) || []; r2.forEach(function (x) { qs.push(x); });
@@ -12622,18 +12626,7 @@ try { (function nflV14AnalyticsAndImageMcqs() {
     if (!item) return '';
     if (item.img) return item.img;
     if (item.image) return item.image;
-    var txt = (String(item.q || '') + ' ' + String(item.rat || '')).toLowerCase();
-    if (/ecg|myocardial|chest pain|stemi|troponin|infarction|angina|tamponade/.test(txt)) return IMG_STEMI_ECG;
-    if (/potassium|hyperkalemia|t-wave|t wave|electrolyte|digoxin/.test(txt)) return IMG_HYPERKALEMIA_ECG;
-    if (/burn|parkland|rule of nines|tbsa|ringer lactate/.test(txt)) return IMG_RULE_OF_NINES;
-    if (/biomedical|bmw|waste|needle|catheter|incinerat|puncture/.test(txt)) return IMG_BMW_BINS;
-    if (/ctg|fetal heart|fhr|deceleration|contraction|labor|labour|oxytocin|pph|eclampsia/.test(txt)) return IMG_CTG_LATE;
-    if (/cold chain|vaccine|ilr|immunization|bcg|opv|pentavalent|hepatitis/.test(txt)) return IMG_COLD_CHAIN;
-    if (/emphysema|copd|dyspnea|pursed-lip|pursed lip|respirat|ventilat|abg|asthma/.test(txt)) return IMG_RESP_COPD;
-    if (/oliguria|dehydration|urine|renal|kidney|gfr|creatinine|fluid/.test(txt)) return IMG_RENAL_FLUID;
-    if (/diabetes|ketoacidosis|dka|insulin|fruity|glucose|hba1c/.test(txt)) return IMG_ENDOCRINE_DKA;
-    if (/hemisphere|brain|stroke|speech|aphasia|icp|cushing|glasgow|gcs|seizure/.test(txt)) return IMG_NEURO_BRAIN;
-    return '';
+    return ''; // no keyword-guessing: a wrong picture is worse than none
   }
 
   var AUTO_IMAGE_QUESTIONS = [
