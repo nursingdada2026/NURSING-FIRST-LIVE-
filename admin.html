@@ -5294,6 +5294,7 @@
 
       function startCbtSimulator(title, mins, qs, posMark, negMark, sectionMode, customSecSize) {
         if (!qs || !qs.length) { toast('No questions found in this test.', 'error'); return; }
+        if (isSectionScreenshotBlocked('tests') && nflNeedAppBlocked()) { nflShowAppOnlyWall(true); return; }
         closeModal();
         vibrate(25);
         var pM = (posMark !== undefined && posMark !== null && !isNaN(Number(posMark))) ? Number(posMark) : 1;
@@ -10728,7 +10729,7 @@
               '<b style="flex:1;">' + esc(it.label) + '</b>' +
               '<button type="button" data-action="toggle-ss-rule" data-val="' + it.key + '" class="btn btn-sm ' + (isBlocked ? 'btn-danger' : 'btn-emerald') + '" style="min-width:108px;">' + (isBlocked ? '🔒 Blocked' : '✅ Allowed') + '</button>' +
             '</div>';
-          }).join('');
+          }).join('') + nflNeedAppRowHtml(ss);
         }
 
         var ff = STATE.featureFlags || {};
@@ -10854,9 +10855,52 @@
         return STATE.adminUnlocked === true;
       }
 
+
+      // ===== "Use the NFL App" wall: protected sections open only inside the Android app (when admin switches it ON) =====
+      function nflInApkApp() {
+        try { return !!(window.Android && typeof window.Android.setSecureFlag === 'function'); } catch (e) { return false; }
+      }
+      function nflNeedAppBlocked() {
+        return !!(STATE.screenshotRules && STATE.screenshotRules.needApp) && !nflInApkApp() && !isOwnerOrAdmin();
+      }
+      function nflShowAppOnlyWall(show) {
+        var w = document.getElementById('nflAppOnlyWall');
+        if (!show) { if (w) w.style.display = 'none'; return; }
+        if (!w) {
+          w = document.createElement('div');
+          w.id = 'nflAppOnlyWall';
+          w.setAttribute('role', 'alert');
+          w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b2545;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;';
+          w.innerHTML =
+            '<div style="max-width:340px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">' +
+              '<div style="font-size:52px;">📱</div>' +
+              '<h2 style="margin:0;font-size:20px;font-weight:900;">Please use the NFL App</h2>' +
+              '<p style="margin:0;font-size:13.5px;line-height:1.55;opacity:.92;">Tests, PDFs and protected study material open only inside the official <b>Nursing First Live</b> app, where screenshots and screen recording are blocked.</p>' +
+              '<button type="button" id="nflAppWallDl" class="btn btn-emerald" style="width:100%;">⬇️ Download / Open NFL App</button>' +
+              '<button type="button" id="nflAppWallBack" class="btn btn-soft" style="width:100%;">← Go back</button>' +
+            '</div>';
+          document.body.appendChild(w);
+          w.querySelector('#nflAppWallDl').addEventListener('click', function () { try { startAppDownloadWithPermissions(); } catch (e) { toast('Please ask the admin for the NFL app link.', 'info'); } });
+          w.querySelector('#nflAppWallBack').addEventListener('click', function () {
+            w.style.display = 'none';
+            try { var cl = document.querySelector('[data-action="close-fullpage"]'); if (cl && cl.offsetParent !== null) cl.click(); } catch (e) {}
+            try { var hm = document.querySelector('[data-nav="home"]'); if (hm) hm.click(); } catch (e) {}
+          });
+        }
+        w.style.display = 'flex';
+      }
+      function nflNeedAppRowHtml(ss) {
+        var on = !!(ss && ss.needApp);
+        return '<div style="padding:10px;border-radius:10px;background:rgba(245,158,11,.12);border:1.5px dashed rgba(245,158,11,.7);font-size:12.5px;display:flex;flex-direction:column;gap:6px;">' +
+          '<div class="row-between" style="gap:6px;"><b style="flex:1;">📱 Open blocked sections ONLY in the NFL App</b>' +
+          '<button type="button" data-action="toggle-ss-rule" data-val="needApp" class="btn btn-sm ' + (on ? 'btn-danger' : 'btn-emerald') + '" style="min-width:74px;">' + (on ? '✅ ON' : '⛔ OFF') + '</button></div>' +
+          '<div style="font-size:11.5px;color:var(--muted);line-height:1.5;">When ON, a student on a browser sees a "Please use the NFL App" screen for every section marked Blocked above. Turn it ON only after your APK contains the <code>Android.setSecureFlag</code> bridge, otherwise app users are locked out too.</div></div>';
+      }
+
       function setStudentTestProtection(active) {
         var wm = document.getElementById('testAntiPiracyWatermark');
         if (!active) {
+          nflShowAppOnlyWall(false);
           document.body.classList.remove('student-test-protected');
           var sh = document.getElementById('screenshotShieldOverlay');
           if (sh) { sh.classList.remove('open'); sh.style.display = 'none'; }
@@ -10869,6 +10913,7 @@
           return;
         }
         document.body.classList.add('student-test-protected');
+        if (nflNeedAppBlocked()) nflShowAppOnlyWall(true);
         try { if (window.Android && typeof window.Android.setSecureFlag === 'function') window.Android.setSecureFlag(true); } catch (e) { console.warn('[NFL]', e); }
       }
 
