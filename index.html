@@ -11992,13 +11992,19 @@ try { (function nflV8() {
       return r.json().catch(function () { return { ok: false, error: 'SERVER' }; }).then(function (j) { j = j || {}; j._status = r.status; return j; });
     });
   }
-  function otpMsg(j) {
+  function otpMsg(j) { var m0 = otpMsg0(j); return (j && j.detail) ? m0 + ' [' + String(j.detail).slice(0, 120) + ']' : m0; }
+  function otpMsg0(j) {
     var c = j && j.error;
     if (c === 'WAIT') return 'Thodi der ruko. Naya OTP ' + (Number(j.wait) || 60) + ' second baad mil sakta hai.';
     if (j && j._status === 404) return 'OTP service abhi chalu nahi hai. Admin se sampark karein.';
     return ({ LIMIT: 'Aaj is email par OTP ki limit poori ho gayi. Kal try karein.', BUSY: 'Abhi bahut zyada requests hain. Thodi der baad try karein.', EXISTS: 'Ye email pehle se registered hai. Login karein.', NO_ACCOUNT: 'Is email se koi account nahi mila.', BAD_INPUT: 'Sahi Email ID daalein.', MAIL_FAILED: 'OTP email bhej nahi paaye. Thodi der baad try karein.' })[c] || 'OTP bhejne mein problem aayi. Dobara try karein.';
   }
   var OTP_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function otpNetErr(box) {
+    var m = 'OTP service tak request pahunch nahi paayi. Net chalu hai to Supabase mein send-otp function deploy hua ya nahi aur uska Verify JWT OFF hai ya nahi, ye check karein.';
+    if (box) box.innerHTML = '⚠️ ' + esc(m);
+    toast(m, 'error');
+  }
   window.nflForgotHelp = function () {
     var em = String((document.getElementById('fpEmailInput') || {}).value || '').trim();
     var s = STATE.socials || {}, care = String(STATE.careEmail || 'rahulsongara367@gmail.com').trim();
@@ -12061,7 +12067,7 @@ try { (function nflV8() {
       otpCall(oe, 'register', $('regNameInput') && $('regNameInput').value).then(function (j) {
         if (j && j.ok) { if (oInfo) oInfo.innerHTML = '✉️ OTP sent to <b>' + esc(oe) + '</b>! Inbox/spam check karke 6-digit OTP daalein.'; toast('OTP sent to ' + oe, 'success'); }
         else { if (oInfo) oInfo.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
-      }).catch(offline);
+      }).catch(function () { otpNetErr(oInfo); });
     } else if (a === 'verify-reg-email-otp') {
       e.preventDefault(); e.stopImmediatePropagation();
       var ve = ($('regEmailInput').value || '').trim().toLowerCase(), vc = ($('regEmailOtpInput').value || '').trim();
@@ -12082,7 +12088,7 @@ try { (function nflV8() {
         if (j && j.ok) { if (fst) fst.innerHTML = '✉️ OTP sent to <b>' + esc(fe) + '</b>! Inbox/spam check karein.'; toast('OTP sent to ' + fe, 'success'); }
         else if (j && j._status === 404) { window.nflForgotHelp(); }
         else { if (fst) fst.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
-      }).catch(offline);
+      }).catch(function () { otpNetErr(fst); });
     } else if (a === 'reset-forgot-password') {
       e.preventDefault(); e.stopImmediatePropagation();
       var re = ($('fpEmailInput').value || '').trim().toLowerCase(), rc = ($('fpOtpInput').value || '').trim(), rp = ($('fpNewPassInput').value || '').trim();

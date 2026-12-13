@@ -13129,6 +13129,16 @@ try { (function nflV8() {
     "revoke all on function public._nfl_otp_check(text, text, text) from public, anon, authenticated;",
     "revoke all on function public.nfl_otp_verify(text, text), public.nfl_student_register_v2(text, text, text, text, text, uuid), public.nfl_student_reset_pass(text, text, text) from public;",
     "grant execute on function public.nfl_otp_verify(text, text), public.nfl_student_register_v2(text, text, text, text, text, uuid), public.nfl_student_reset_pass(text, text, text) to anon, authenticated;",
+    "",
+    "-- PART 5c: a failed email must not use up the person's daily OTP limit. Safe to run more than once.",
+    "create or replace function public.nfl_otp_refund(p_email text) returns void language plpgsql security definer set search_path = public, extensions as $$",
+    "declare e text := lower(trim(coalesce(p_email, '')));",
+    "begin",
+    "  delete from public.nfl_otp_log where id = (select id from public.nfl_otp_log where email = e order by created_at desc, id desc limit 1);",
+    "  delete from public.nfl_otps where email = e and proof is null;",
+    "end $$;",
+    "revoke all on function public.nfl_otp_refund(text) from public, anon, authenticated;",
+    "grant execute on function public.nfl_otp_refund(text) to service_role;",
     "notify pgrst, 'reload schema';"
   ].join('\n');
   var SRV = false, OWNER = ''; try { SRV = localStorage.getItem('nfl_srv') === '1'; } catch (e) { console.warn('[NFL]', e); }
@@ -13233,13 +13243,19 @@ try { (function nflV8() {
       return r.json().catch(function () { return { ok: false, error: 'SERVER' }; }).then(function (j) { j = j || {}; j._status = r.status; return j; });
     });
   }
-  function otpMsg(j) {
+  function otpMsg(j) { var m0 = otpMsg0(j); return (j && j.detail) ? m0 + ' [' + String(j.detail).slice(0, 120) + ']' : m0; }
+  function otpMsg0(j) {
     var c = j && j.error;
     if (c === 'WAIT') return 'Thodi der ruko. Naya OTP ' + (Number(j.wait) || 60) + ' second baad mil sakta hai.';
     if (j && j._status === 404) return 'OTP service abhi chalu nahi hai. Admin se sampark karein.';
     return ({ LIMIT: 'Aaj is email par OTP ki limit poori ho gayi. Kal try karein.', BUSY: 'Abhi bahut zyada requests hain. Thodi der baad try karein.', EXISTS: 'Ye email pehle se registered hai. Login karein.', NO_ACCOUNT: 'Is email se koi account nahi mila.', BAD_INPUT: 'Sahi Email ID daalein.', MAIL_FAILED: 'OTP email bhej nahi paaye. Thodi der baad try karein.' })[c] || 'OTP bhejne mein problem aayi. Dobara try karein.';
   }
   var OTP_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function otpNetErr(box) {
+    var m = 'OTP service tak request pahunch nahi paayi. Net chalu hai to Supabase mein send-otp function deploy hua ya nahi aur uska Verify JWT OFF hai ya nahi, ye check karein.';
+    if (box) box.innerHTML = '⚠️ ' + esc(m);
+    toast(m, 'error');
+  }
   window.nflForgotHelp = function () {
     var em = String((document.getElementById('fpEmailInput') || {}).value || '').trim();
     var s = STATE.socials || {}, care = String(STATE.careEmail || 'rahulsongara367@gmail.com').trim();
@@ -13302,7 +13318,7 @@ try { (function nflV8() {
       otpCall(oe, 'register', $('regNameInput') && $('regNameInput').value).then(function (j) {
         if (j && j.ok) { if (oInfo) oInfo.innerHTML = '✉️ OTP sent to <b>' + esc(oe) + '</b>! Inbox/spam check karke 6-digit OTP daalein.'; toast('OTP sent to ' + oe, 'success'); }
         else { if (oInfo) oInfo.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
-      }).catch(offline);
+      }).catch(function () { otpNetErr(oInfo); });
     } else if (a === 'verify-reg-email-otp') {
       e.preventDefault(); e.stopImmediatePropagation();
       var ve = ($('regEmailInput').value || '').trim().toLowerCase(), vc = ($('regEmailOtpInput').value || '').trim();
@@ -13323,7 +13339,7 @@ try { (function nflV8() {
         if (j && j.ok) { if (fst) fst.innerHTML = '✉️ OTP sent to <b>' + esc(fe) + '</b>! Inbox/spam check karein.'; toast('OTP sent to ' + fe, 'success'); }
         else if (j && j._status === 404) { window.nflForgotHelp(); }
         else { if (fst) fst.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
-      }).catch(offline);
+      }).catch(function () { otpNetErr(fst); });
     } else if (a === 'reset-forgot-password') {
       e.preventDefault(); e.stopImmediatePropagation();
       var re = ($('fpEmailInput').value || '').trim().toLowerCase(), rc = ($('fpOtpInput').value || '').trim(), rp = ($('fpNewPassInput').value || '').trim();
