@@ -3487,9 +3487,6 @@
         for (var i = 0; i < blocks.length; i++) {
           var blk = blocks[i].trim();
           var topicTag = '';
-          var imgTag = '';
-          var imT = blk.match(/\n\s*Image\s*[:\-]\s*(https?:\/\/\S+)/i);
-          if (imT) { imgTag = imT[1].trim(); blk = blk.replace(imT[0], ''); }
           var tmT = blk.match(/\n\s*Topic\s*[:\-]\s*([^\n]+)/i);
           if (tmT) { topicTag = tmT[1].replace(/\s+/g, ' ').trim(); blk = blk.replace(tmT[0], ''); }
           var m = blk.match(/^\d{1,3}[\.\)]\s*([\s\S]+?)\nA[\.\)]\s*([\s\S]+?)\nB[\.\)]\s*([\s\S]+?)\nC[\.\)]\s*([\s\S]+?)\nD[\.\)]\s*([\s\S]+?)(?:\nAns(?:wer)?\s*[:\-]\s*([A-Da-d0-3]))?(?:\nRationale\s*[:\-]\s*([\s\S]+))?$/i);
@@ -3504,8 +3501,7 @@
               ],
               ans: normalizeAnswerIndex(m[6] || 'A'),
               rat: (m[7] || '').replace(/\s+/g, ' ').trim(),
-              topic: topicTag,
-              img: imgTag
+              topic: topicTag
             });
           }
         }
@@ -5818,7 +5814,7 @@
               statusBadge +
             '</div>' +
             '<div style="font-size:15.5px;font-weight:800;line-height:1.5;">' + esc(item.q) + '</div>' +
-            ((item.img || item.image) ? '<div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;"><img class="nfl-qimg" data-nfl-zoom="1" src="' + esc(item.img || item.image) + '" alt="Question image" style="max-width:100%;max-height:260px;cursor:zoom-in;" /></div>' : '') +
+            ((item.img || item.image) ? '<div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;"><img src="' + esc(item.img || item.image) + '" alt="Question image" style="max-width:100%;max-height:260px;" /></div>' : '') +
             '<div class="stack-sm" style="margin-top:4px;">' + optsHtml + '</div>' +
             '<div style="padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--emerald);font-size:13px;">' +
               '<b>✅ Correct Option:</b> ' + letters[correctIdx] + ') ' + esc(item.opts[correctIdx]) +
@@ -7052,6 +7048,8 @@
           return;
         }
         var statusBox = document.getElementById('adminOtpStatusBox');
+        var rlO = otpThrottle('owner', 'owner');
+        if (!rlO.ok) { toast(rlO.msg, 'error'); return; }
         var otp = secureOtp();
         STATE.pendingOtp = otp;
         if (statusBox) statusBox.textContent = '⏳ Sending 6-digit OTP to Telegram (Chat ID: ' + STATE.tgChat + ')...';
@@ -8656,6 +8654,8 @@
               toast('Please enter a valid Email ID first.', 'error');
               break;
             }
+            var rlR = otpThrottle('reg', rEmail);
+            if (!rlR.ok) { toast(rlR.msg, 'error'); break; }
             var genOtp = secureOtp();
             STATE._pendingRegEmailOtp = genOtp;
             STATE._pendingRegEmailOtpAt = Date.now();
@@ -8742,6 +8742,8 @@
               toast('Enter a valid registered Email ID.', 'error');
               break;
             }
+            var rlF = otpThrottle('fp', fpEm);
+            if (!rlF.ok) { toast(rlF.msg, 'error'); break; }
             var fpOtp = secureOtp();
             STATE._pendingFpOtp = fpOtp;
             STATE._pendingFpOtpAt = Date.now();
@@ -10498,6 +10500,30 @@
         } catch (e) { console.warn('[NFL]', e); }
         for (i = 0; i < nBytes; i++) out += ('0' + Math.floor(Math.random() * 256).toString(16)).slice(-2);
         return out;
+      }
+      /* ===== OTP send limits (per device): 60s gap, 5/day per email, 10/day total ===== */
+      var OTP_RL_MEM = null;
+      function otpThrottle(kind, who) {
+        try {
+          var key = 'nfl_v9_otp_rl', now = Date.now(), DAY = 86400000, GAP = 60000;
+          var d = safeJsonGet(key, null);
+          if (!d || typeof d !== 'object') d = OTP_RL_MEM || {};
+          var total = 0;
+          Object.keys(d).forEach(function (k) {
+            d[k] = (Array.isArray(d[k]) ? d[k] : []).filter(function (t) { return now - t < DAY; });
+            if (!d[k].length) delete d[k]; else total += d[k].length;
+          });
+          var id = kind + '|' + String(who || '').toLowerCase();
+          var mine = d[id] || [];
+          var last = mine.length ? Math.max.apply(null, mine) : 0;
+          if (last && now - last < GAP) return { ok: false, msg: 'Thodi der ruko. Naya OTP ' + Math.ceil((GAP - (now - last)) / 1000) + ' second baad mil sakta hai.' };
+          if (mine.length >= 5) return { ok: false, msg: 'Aaj is email par OTP ki limit (5) poori ho gayi. Kal try karein ya admin se sampark karein.' };
+          if (total >= 10) return { ok: false, msg: 'Aaj is device par OTP ki limit poori ho gayi. Kal try karein.' };
+          mine.push(now); d[id] = mine;
+          OTP_RL_MEM = d;
+          safeJsonSet(key, d);
+          return { ok: true };
+        } catch (e) { console.warn('[NFL]', e); return { ok: true }; }
       }
       function secureOtp() {
         try {
@@ -13029,6 +13055,80 @@ try { (function nflV8() {
     "end $$;",
     "revoke all on function public.nfl_owner_analytics(text) from public;",
     "grant execute on function public.nfl_owner_analytics(text) to anon, authenticated;",
+    "",
+    "-- PART 5: server-side OTP. Run AFTER part 2. Safe to run more than once. Old registration keeps working until part 5b.",
+    "create table if not exists public.nfl_otps (email text not null, purpose text not null, code_hash text not null, expires_at timestamptz not null, tries int not null default 0, created_at timestamptz not null default now(), proof uuid, proof_expires timestamptz, primary key (email, purpose));",
+    "create table if not exists public.nfl_otp_log (id bigserial primary key, email text not null, created_at timestamptz not null default now());",
+    "create index if not exists nfl_otp_log_email_idx on public.nfl_otp_log (email, created_at);",
+    "create index if not exists nfl_otp_log_time_idx on public.nfl_otp_log (created_at);",
+    "alter table public.nfl_otps enable row level security;",
+    "alter table public.nfl_otp_log enable row level security;",
+    "revoke all on public.nfl_otps, public.nfl_otp_log from anon, authenticated;",
+    "create or replace function public.nfl_otp_issue(p_email text, p_purpose text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$",
+    "declare e text := lower(trim(coalesce(p_email, ''))); code text; last_at timestamptz; cnt int; b bytea;",
+    "begin",
+    "  if p_purpose not in ('register', 'reset') or length(e) > 200 or e !~ '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$' then return jsonb_build_object('ok', false, 'error', 'BAD_INPUT'); end if;",
+    "  if p_purpose = 'register' and exists (select 1 from public.nfl_students where email = e) then return jsonb_build_object('ok', false, 'error', 'EXISTS'); end if;",
+    "  if p_purpose = 'reset' and not exists (select 1 from public.nfl_students where email = e and not blocked) then return jsonb_build_object('ok', false, 'error', 'NO_ACCOUNT'); end if;",
+    "  select max(created_at) into last_at from public.nfl_otp_log where email = e;",
+    "  if last_at is not null and last_at > now() - interval '60 seconds' then return jsonb_build_object('ok', false, 'error', 'WAIT', 'wait', ceil(extract(epoch from (last_at + interval '60 seconds' - now())))::int); end if;",
+    "  select count(*) into cnt from public.nfl_otp_log where email = e and created_at > now() - interval '1 day';",
+    "  if cnt >= 5 then return jsonb_build_object('ok', false, 'error', 'LIMIT'); end if;",
+    "  select count(*) into cnt from public.nfl_otp_log where created_at > now() - interval '1 hour';",
+    "  if cnt >= 300 then return jsonb_build_object('ok', false, 'error', 'BUSY'); end if;",
+    "  b := extensions.gen_random_bytes(4);",
+    "  code := lpad(((((get_byte(b, 0)::bigint * 16777216) + (get_byte(b, 1) * 65536) + (get_byte(b, 2) * 256) + get_byte(b, 3)) % 900000) + 100000)::text, 6, '0');",
+    "  insert into public.nfl_otp_log (email) values (e);",
+    "  delete from public.nfl_otp_log where created_at < now() - interval '2 days';",
+    "  insert into public.nfl_otps (email, purpose, code_hash, expires_at, tries, created_at, proof, proof_expires) values (e, p_purpose, encode(extensions.digest(code || '|' || e || '|' || p_purpose, 'sha256'), 'hex'), now() + interval '10 minutes', 0, now(), null, null)",
+    "  on conflict (email, purpose) do update set code_hash = excluded.code_hash, expires_at = excluded.expires_at, tries = 0, created_at = now(), proof = null, proof_expires = null;",
+    "  return jsonb_build_object('ok', true, 'code', code);",
+    "end $$;",
+    "create or replace function public._nfl_otp_check(p_email text, p_purpose text, p_code text) returns boolean language plpgsql security definer set search_path = public, extensions as $$",
+    "declare r public.nfl_otps;",
+    "begin",
+    "  select * into r from public.nfl_otps where email = p_email and purpose = p_purpose for update;",
+    "  if not found or r.expires_at < now() or r.tries >= 5 or r.proof is not null then return false; end if;",
+    "  if encode(extensions.digest(coalesce(p_code, '') || '|' || p_email || '|' || p_purpose, 'sha256'), 'hex') <> r.code_hash then",
+    "    update public.nfl_otps set tries = tries + 1 where email = p_email and purpose = p_purpose;",
+    "    return false;",
+    "  end if;",
+    "  return true;",
+    "end $$;",
+    "create or replace function public.nfl_otp_verify(p_email text, p_code text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$",
+    "declare e text := lower(trim(coalesce(p_email, ''))); pr uuid;",
+    "begin",
+    "  if not public._nfl_otp_check(e, 'register', p_code) then return jsonb_build_object('ok', false, 'error', 'BAD_OTP'); end if;",
+    "  pr := gen_random_uuid();",
+    "  update public.nfl_otps set proof = pr, proof_expires = now() + interval '30 minutes' where email = e and purpose = 'register';",
+    "  return jsonb_build_object('ok', true, 'proof', pr);",
+    "end $$;",
+    "create or replace function public.nfl_student_register_v2(p_email text, p_name text, p_year text, p_target text, p_pass text, p_proof uuid) returns jsonb language plpgsql security definer set search_path = public, extensions as $$",
+    "declare e text := lower(trim(coalesce(p_email, ''))); r jsonb;",
+    "begin",
+    "  if p_proof is null or not exists (select 1 from public.nfl_otps where email = e and purpose = 'register' and proof = p_proof and proof_expires > now()) then return jsonb_build_object('ok', false, 'error', 'NOT_VERIFIED'); end if;",
+    "  r := public.nfl_student_register(e, p_name, p_year, p_target, p_pass);",
+    "  if coalesce((r ->> 'ok')::boolean, false) then delete from public.nfl_otps where email = e and purpose = 'register'; end if;",
+    "  return r;",
+    "end $$;",
+    "create or replace function public.nfl_student_reset_pass(p_email text, p_code text, p_new text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$",
+    "declare e text := lower(trim(coalesce(p_email, ''))); n int;",
+    "begin",
+    "  if length(coalesce(p_new, '')) < 6 then return jsonb_build_object('ok', false, 'error', 'WEAK_PASSWORD'); end if;",
+    "  if not public._nfl_otp_check(e, 'reset', p_code) then return jsonb_build_object('ok', false, 'error', 'BAD_OTP'); end if;",
+    "  update public.nfl_students set pass_hash = extensions.crypt(p_new, extensions.gen_salt('bf')), legacy_salt = null where email = e and not blocked;",
+    "  get diagnostics n = row_count;",
+    "  if n = 0 then return jsonb_build_object('ok', false, 'error', 'NO_ACCOUNT'); end if;",
+    "  delete from public.nfl_sessions where email = e;",
+    "  delete from public.nfl_login_tries where k = e;",
+    "  delete from public.nfl_otps where email = e and purpose = 'reset';",
+    "  return jsonb_build_object('ok', true);",
+    "end $$;",
+    "revoke all on function public.nfl_otp_issue(text, text) from public, anon, authenticated;",
+    "grant execute on function public.nfl_otp_issue(text, text) to service_role;",
+    "revoke all on function public._nfl_otp_check(text, text, text) from public, anon, authenticated;",
+    "revoke all on function public.nfl_otp_verify(text, text), public.nfl_student_register_v2(text, text, text, text, text, uuid), public.nfl_student_reset_pass(text, text, text) from public;",
+    "grant execute on function public.nfl_otp_verify(text, text), public.nfl_student_register_v2(text, text, text, text, text, uuid), public.nfl_student_reset_pass(text, text, text) to anon, authenticated;",
     "notify pgrst, 'reload schema';"
   ].join('\n');
   var SRV = false, OWNER = ''; try { SRV = localStorage.getItem('nfl_srv') === '1'; } catch (e) { console.warn('[NFL]', e); }
@@ -13036,236 +13136,7 @@ try { (function nflV8() {
   function rpc(n, b) { return fetch(getSupaConfig().url + '/rest/v1/rpc/' + n, { method: 'POST', headers: H({ 'Content-Type': 'application/json' }), body: JSON.stringify(b) }).then(function (r) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); }); }
   var DIAG = '';
   function detect() { return rpc('nfl_owner_check', { p_pass: '' }).then(function () { SRV = true; DIAG = 'ok'; }).catch(function (e) { if (e.status === 404 || e.status === 400) { SRV = false; DIAG = 'missing'; } else if (e.status) { DIAG = 'http' + e.status; } else { DIAG = 'offline'; } }).then(function () { try { if (DIAG !== 'offline') localStorage.setItem('nfl_srv', SRV ? '1' : '0'); } catch (e) { console.warn('[NFL]', e); } paint(); }); }
-  /* ===== NFL v16: Question images — tap-to-zoom viewer, image in live test, admin image manager ===== */
- function nflSafeImg(u) {
- u = String(u || '').trim();
- return /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,|blob:)/i.test(u) ? u : '';
- }
- (function nflZoomCss() {
- var s = document.createElement('style');
- s.textContent = '#nflCbtAutoImgBox{position:relative}#nflCbtAutoImgBox img,.nfl-qimg{cursor:zoom-in;-webkit-user-drag:none}#nflCbtAutoImgBox::after{content:"🔍 Tap to zoom";position:absolute;right:10px;bottom:10px;background:rgba(11,37,69,.85);color:#fff;font:800 11px sans-serif;padding:4px 9px;border-radius:99px;pointer-events:none}';
- document.head.appendChild(s);
- })();
- (function nflZoomViewer() {
- var ov = null, im = null, S = 1, X = 0, Y = 0, pts = {}, d0 = 0, s0 = 1, lastTap = 0, lx = 0, ly = 0, moved = false, dt = null, closeT = 0;
- function build() {
- ov = document.createElement('div');
- ov.id = 'nflImgZoom';
- ov.setAttribute('role', 'dialog');
- ov.setAttribute('aria-label', 'Zoomed image');
- ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.98);display:none;touch-action:none;-webkit-user-select:none;user-select:none;';
- var bs = 'width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;font-weight:800;cursor:pointer;';
- ov.innerHTML = '<div id="nflZStage" style="position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;">' +
- '<img id="nflZImg" alt="Zoomed question image" draggable="false" style="max-width:100vw;max-height:100dvh;transform-origin:center center;will-change:transform;-webkit-user-drag:none;"></div>' +
- '<div style="position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;">' +
- '<span style="color:#e2e8f0;font:700 12px sans-serif;background:rgba(0,0,0,.5);padding:6px 11px;border-radius:99px;">Pinch / double-tap to zoom</span>' +
- '<button type="button" id="nflZClose" aria-label="Close" style="' + bs + 'pointer-events:auto;">✕</button></div>' +
- '<div style="position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:12px;justify-content:center;">' +
- '<button type="button" data-z="-" aria-label="Zoom out" style="' + bs + '">−</button>' +
- '<button type="button" data-z="0" aria-label="Reset zoom" style="' + bs + '">⟲</button>' +
- '<button type="button" data-z="+" aria-label="Zoom in" style="' + bs + '">+</button></div>';
- document.body.appendChild(ov);
- im = ov.querySelector('#nflZImg');
- var st = ov.querySelector('#nflZStage');
- st.addEventListener('pointerdown', function (e) {
- dt = e.target;
- try { st.setPointerCapture(e.pointerId); } catch (x) { }
- pts[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = false; lx = e.clientX; ly = e.clientY;
- var ks = Object.keys(pts);
- if (ks.length === 2) { d0 = dist(); s0 = S; }
- });
- st.addEventListener('pointermove', function (e) {
- var p = pts[e.pointerId]; if (!p) return;
- var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
- if (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) > 8) moved = true;
- var ks = Object.keys(pts);
- if (ks.length >= 2) { var m = mid(); zoomTo(s0 * dist() / (d0 || 1), m.x, m.y); }
- else if (S > 1) { X += dx; Y += dy; clamp(); apply(); }
- });
- function up(e) {
- var had = pts[e.pointerId]; delete pts[e.pointerId];
- if (!had || Object.keys(pts).length) return;
- if (!moved) {
- var now = Date.now();
- if (now - lastTap < 320) { lastTap = 0; clearTimeout(closeT); if (S > 1.05) reset(); else zoomTo(2.6, e.clientX, e.clientY); }
- else { lastTap = now; if (S <= 1.05 && dt && dt.id === 'nflZStage') { clearTimeout(closeT); closeT = setTimeout(close, 300); } }
- }
- }
- st.addEventListener('pointerup', up);
- st.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; });
- st.addEventListener('wheel', function (e) { e.preventDefault(); zoomTo(S * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
- ov.addEventListener('click', function (e) {
- var b = e.target.closest && e.target.closest('button');
- if (!b) return;
- if (b.id === 'nflZClose') close();
- else if (b.getAttribute('data-z') === '+') zoomTo(S * 1.4, innerWidth / 2, innerHeight / 2);
- else if (b.getAttribute('data-z') === '-') zoomTo(S / 1.4, innerWidth / 2, innerHeight / 2);
- else if (b.getAttribute('data-z') === '0') reset();
- });
- }
- function dist() { var k = Object.keys(pts); if (k.length < 2) return 1; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
- function mid() { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
- function apply() { im.style.transform = 'translate(' + X + 'px,' + Y + 'px) scale(' + S + ')'; }
- function clamp() {
- if (S <= 1) { X = 0; Y = 0; return; }
- var mx = Math.max(0, (im.offsetWidth * S - innerWidth) / 2), my = Math.max(0, (im.offsetHeight * S - innerHeight) / 2);
- X = Math.max(-mx, Math.min(mx, X)); Y = Math.max(-my, Math.min(my, Y));
- }
- function zoomTo(ns, cx, cy) {
- ns = Math.max(1, Math.min(6, ns));
- var px = cx - innerWidth / 2, py = cy - innerHeight / 2;
- X = px - (px - X) * ns / S; Y = py - (py - Y) * ns / S; S = ns;
- clamp(); apply();
- }
- function reset() { S = 1; X = 0; Y = 0; if (im) { im.style.transition = 'transform .2s'; apply(); setTimeout(function () { if (im) im.style.transition = ''; }, 230); } }
- function close() { if (!ov) return; ov.style.display = 'none'; pts = {}; S = 1; X = 0; Y = 0; if (im) { im.removeAttribute('src'); apply(); } document.documentElement.style.overflow = ''; }
- function open(src) {
- src = nflSafeImg(src); if (!src) return;
- if (!ov) build();
- S = 1; X = 0; Y = 0; pts = {}; im.onload = function () { clamp(); apply(); };
- im.src = src; apply(); ov.style.display = 'block';
- document.documentElement.style.overflow = 'hidden';
- try { history.pushState({ nflz: 1 }, '', location.href); } catch (e) { }
- }
- window.nflOpenImageZoom = open;
- document.addEventListener('click', function (e) {
- var t = e.target.closest && e.target.closest('img[data-nfl-zoom], #nflCbtAutoImgBox img, #cbtScreen .nfl-qimg');
- if (!t) return;
- e.preventDefault(); e.stopPropagation();
- open(t.getAttribute('src'));
- }, true);
- document.addEventListener('keydown', function (e) {
- if (!ov || ov.style.display === 'none') return;
- if (e.key === 'Escape') close();
- else if (e.key === '+' || e.key === '=') zoomTo(S * 1.3, innerWidth / 2, innerHeight / 2);
- else if (e.key === '-') zoomTo(S / 1.3, innerWidth / 2, innerHeight / 2);
- });
- // Android/browser Back closes the zoom first (instead of triggering "exit test")
- window.addEventListener('popstate', function (e) {
- if (ov && ov.style.display !== 'none') { e.stopImmediatePropagation(); close(); try { history.pushState({ nfl: 1 }, '', location.href); } catch (x) { } }
- }, true);
- })();
-
- /* ---- Admin: attach / change / remove an image on any question of a published test ---- */
- var QI = { tid: null, idx: -1 };
- function nflQiTests() { return (STATE.tests || []).filter(function (t) { return t && Array.isArray(t.qs) && t.qs.length && !t.isPdfPaper; }); }
- function nflQiFind(id) { var a = nflQiTests(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
- function nflQiHtml() {
- var t = QI.tid ? nflQiFind(QI.tid) : null;
- if (!t) {
- var L = nflQiTests();
- if (!L.length) return '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">Abhi koi MCQ test publish nahi hua. Pehle test upload karo, phir yahan se questions mein image lagao.</div>';
- return '<div class="card" style="font-size:12.5px;color:var(--muted);">Test chuno, phir har question ke saath image jodo. Student test dete waqt image par tap karke zoom kar sakega.</div>' +
- L.map(function (x) {
- var n = x.qs.filter(function (q) { return q && (q.img || q.image); }).length;
- return '<button type="button" data-qi="test:' + esc(x.id) + '" class="card" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;"><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:13.5px;">' + esc(x.title) + '</div><div style="font-size:11.5px;color:var(--muted);">' + x.qs.length + ' questions • 🖼️ ' + n + ' images</div></div><span style="font-size:18px;color:var(--muted);">›</span></button>';
- }).join('');
- }
- return '<button type="button" data-qi="back" class="btn btn-sm btn-soft" style="align-self:flex-start;">← Tests list</button>' +
- '<div class="card" style="font-size:12.5px;"><b>' + esc(t.title) + '</b><div style="color:var(--muted);margin-top:2px;">Photo/diagram chuno (auto-compress hoti hai) ya image ka link paste karo.</div></div>' +
- t.qs.map(function (q, i) {
- var src = nflSafeImg(q.img || q.image);
- return '<div class="card" style="display:flex;gap:10px;align-items:flex-start;">' +
- '<div style="width:64px;height:64px;flex-shrink:0;border-radius:10px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px;">' + (src ? '<img src="' + esc(src) + '" alt="Q' + (i + 1) + ' image" data-nfl-zoom="1" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in;">' : '🖼️') + '</div>' +
- '<div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:700;line-height:1.35;">Q' + (i + 1) + '. ' + esc(String(q.q || '').slice(0, 110)) + '</div>' +
- '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">' +
- '<button type="button" class="btn btn-sm btn-emerald" data-qi="pick:' + i + '">📷 ' + (src ? 'Change' : 'Add image') + '</button>' +
- '<button type="button" class="btn btn-sm btn-soft" data-qi="url:' + i + '">🔗 Link</button>' +
- (src ? '<button type="button" class="btn btn-sm btn-soft" data-qi="del:' + i + '" style="color:#e11d48;">🗑️</button>' : '') +
- '</div></div></div>';
- }).join('');
- }
- function nflQiPaint() { var b = document.getElementById('fullPageBody'); if (b) { var y = b.scrollTop; b.innerHTML = '<div class="stack-sm" style="width:100%;">' + nflQiHtml() + '</div>'; b.scrollTop = y; } }
- function nflQiOpen() { QI.tid = null; openFullScreenZoomModal('🖼️ Question Images', nflQiHtml(), ''); }
- function nflQiSave(t, idx, url, note) {
- var q = t.qs[idx]; if (!q) return;
- if (url) { q.img = url; delete q.image; } else { delete q.img; delete q.image; }
- safeJsonSet(K.TESTS, STATE.tests);
- try { pushCloudState(false); } catch (e) { console.warn('[NFL]', e); }
- nflQiPaint();
- toast(note || (url ? '✅ Image save ho gayi' : '🗑️ Image hata di'), 'success');
- }
- function nflQiCompress(file, cb) {
- var fr = new FileReader();
- fr.onerror = function () { cb(null); };
- fr.onload = function () {
- var im = new Image();
- im.onerror = function () { cb(null); };
- im.onload = function () {
- var sc = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
- c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc));
- var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
- var q = 0.82;
- (function pass() {
- c.toBlob(function (b) {
- if (!b) { cb(null); return; }
- if (b.size > 160000 && q > 0.4) { q -= 0.12; pass(); return; }
- cb(b, c.toDataURL('image/jpeg', q));
- }, 'image/jpeg', q);
- })();
- };
- im.src = fr.result;
- };
- fr.readAsDataURL(file);
- }
- function nflQiUpload(blob, name, cb) {
- try {
- var cfg = getSupaConfig(), path = 'qimg/' + name;
- fetch(cfg.url + '/storage/v1/object/nfl-pdfs/' + path, { method: 'POST', headers: buildSupaHeaders(cfg.key, { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }), body: blob })
- .then(function (r) { cb(r && r.ok ? cfg.url + '/storage/v1/object/public/nfl-pdfs/' + path : ''); })
- .catch(function () { cb(''); });
- } catch (e) { cb(''); }
- }
- (function nflQiWire() {
- var inp = document.createElement('input');
- inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'nflQiFile'; inp.style.display = 'none';
- document.body.appendChild(inp);
- inp.addEventListener('change', function () {
- var f = inp.files && inp.files[0], t = QI.tid ? nflQiFind(QI.tid) : null, idx = QI.idx;
- inp.value = '';
- if (!f || !t || idx < 0) return;
- if (!/^image\//.test(f.type)) { toast('Sirf image file chuno.', 'error'); return; }
- toast('⏳ Image process ho rahi hai...', 'info');
- nflQiCompress(f, function (blob, dataUrl) {
- if (!blob) { toast('Image padhi nahi ja saki.', 'error'); return; }
- var nm = String(t.id || 'test').replace(/[^a-zA-Z0-9_-]/g, '_') + '_q' + (idx + 1) + '_' + Date.now() + '.jpg';
- nflQiUpload(blob, nm, function (url) {
- if (url) nflQiSave(t, idx, url, '✅ Image cloud par upload ho gayi (' + Math.round(blob.size / 1024) + ' KB)');
- else nflQiSave(t, idx, dataUrl, '✅ Image test ke andar save hui (' + Math.round(dataUrl.length * 0.75 / 1024) + ' KB). Zyada images ho to cloud storage bucket ready rakho.');
- });
- });
- });
- document.addEventListener('click', function (e) {
- var b = e.target.closest && e.target.closest('[data-qi]'); if (!b) return;
- var v = b.getAttribute('data-qi'), p = v.split(':'), cmd = p[0], arg = p.slice(1).join(':');
- if (cmd === 'test') { QI.tid = arg; nflQiPaint(); }
- else if (cmd === 'back') { QI.tid = null; nflQiPaint(); }
- else if (cmd === 'pick') { QI.idx = parseInt(arg, 10); inp.click(); }
- else if (cmd === 'url') {
- var t = nflQiFind(QI.tid), i = parseInt(arg, 10), cur = t && t.qs[i] ? (t.qs[i].img || t.qs[i].image || '') : '';
- var u = window.prompt('Image ka link (https://...) paste karo:', cur);
- if (u === null) return;
- u = nflSafeImg(u);
- if (!u) { toast('Valid https:// image link do.', 'error'); return; }
- nflQiSave(t, i, u);
- } else if (cmd === 'del') {
- var t2 = nflQiFind(QI.tid); if (t2) nflQiSave(t2, parseInt(arg, 10), '');
- }
- }, true);
- })();
- function nflQiMountCard() {
- var ac = document.getElementById('adminUnlockedCard');
- if (!ac || document.getElementById('nflQiCard')) return;
- var d = document.createElement('div');
- d.id = 'nflQiCard'; d.className = 'card';
- d.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><div style="font-size:24px;">🖼️</div><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:14px;">Question Images</div><div style="font-size:11.5px;color:var(--muted);">Test ke questions mein image / diagram jodo (student tap karke zoom karega)</div></div><button type="button" class="btn btn-sm btn-emerald" id="nflQiBtn">Open</button></div>';
- ac.insertBefore(d, ac.firstChild);
- document.getElementById('nflQiBtn').addEventListener('click', nflQiOpen);
- }
- nflQiMountCard();
- setTimeout(nflQiMountCard, 1500);
-
- /* ===== Student analytics card (owner) ===== */
+  /* ===== Student analytics card (owner) ===== */
   function anDays(iso) { var t = Date.parse(iso || ''); return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000); }
   function anAgo(iso) { var d = anDays(iso); return d === null ? '-' : (d <= 0 ? 'aaj' : d + ' din pehle'); }
   function anBox(n, l) { return '<div style="flex:1 1 30%;min-width:84px;padding:8px;border-radius:10px;background:var(--soft);border:1px solid var(--border);text-align:center"><div style="font-size:18px;font-weight:800;color:var(--text)">' + (Number(n) || 0) + '</div><div style="font-size:10.5px;color:var(--muted)">' + l + '</div></div>'; }
@@ -13355,6 +13226,20 @@ try { (function nflV8() {
     var bk = $('v8Bk'); if (bk && !bk.__w) { bk.__w = 1; bk.addEventListener('click', function () { if (!SRV || !STATE.adminUnlocked || !OWNER) { toast('Log in to the admin portal with your owner password first.', 'error'); return; } rpc('nfl_owner_backups', { p_pass: OWNER }).then(function (l) { var el = $('v8BkList'); if (!l || !l.length) { el.textContent = 'No backups yet. The server keeps one every 10 minutes while the app is in use.'; return; } el.innerHTML = l.slice(0, 10).map(function (b) { return '<div class="row-between" style="font-size:12px;padding:4px 0;border-top:1px solid var(--border)"><span>' + esc(new Date(b.at).toLocaleString()) + '</span><button type="button" class="btn btn-sm btn-soft" data-v8r="' + b.id + '">Restore</button></div>'; }).join(''); }).catch(function () { toast('Could not load backups. Is the SQL installed?', 'error'); }); }); $('v8BkList').addEventListener('click', function (e) { var r = e.target.closest('[data-v8r]'); if (!r) return; dlg.confirm('Restore this backup of student, community and rating data? Newer changes will be replaced.', function () { rpc('nfl_owner_restore', { p_pass: OWNER, p_backup: Number(r.getAttribute('data-v8r')) }).then(function (ok) { toast(ok ? 'Backup restored.' : 'Restore failed.', ok ? 'success' : 'error'); if (ok) pullCloudState(true); }); }); }); }
   }
     var TOKEN = ''; try { TOKEN = localStorage.getItem('nfl_tok') || ''; } catch (e) { console.warn('[NFL]', e); }
+  /* ===== Server-side OTP (needs SQL part 5 + send-otp Edge Function) ===== */
+  function otpCall(email, purpose, name) {
+    var cfg = getSupaConfig();
+    return fetch(cfg.url + '/functions/v1/send-otp', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + cfg.key }, body: JSON.stringify({ email: email, purpose: purpose, name: name || '' }) }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: 'SERVER' }; }).then(function (j) { j = j || {}; j._status = r.status; return j; });
+    });
+  }
+  function otpMsg(j) {
+    var c = j && j.error;
+    if (c === 'WAIT') return 'Thodi der ruko. Naya OTP ' + (Number(j.wait) || 60) + ' second baad mil sakta hai.';
+    if (j && j._status === 404) return 'OTP service abhi chalu nahi hai. Admin se sampark karein.';
+    return ({ LIMIT: 'Aaj is email par OTP ki limit poori ho gayi. Kal try karein.', BUSY: 'Abhi bahut zyada requests hain. Thodi der baad try karein.', EXISTS: 'Ye email pehle se registered hai. Login karein.', NO_ACCOUNT: 'Is email se koi account nahi mila.', BAD_INPUT: 'Sahi Email ID daalein.', MAIL_FAILED: 'OTP email bhej nahi paaye. Thodi der baad try karein.' })[c] || 'OTP bhejne mein problem aayi. Dobara try karein.';
+  }
+  var OTP_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   window.nflForgotHelp = function () {
     var em = String((document.getElementById('fpEmailInput') || {}).value || '').trim();
     var s = STATE.socials || {}, care = String(STATE.careEmail || 'rahulsongara367@gmail.com').trim();
@@ -13378,7 +13263,7 @@ try { (function nflV8() {
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value); else { t.select(); document.execCommand('copy'); } toast('Message copied ✅', 'success'); } catch (x) { toast('Please copy the message manually.', 'info'); }
   });
   function sa() { return SRV && CONTENT_OK && STATE.ctrl && STATE.ctrl.serverAccounts === true; }
-  function emsg(c) { return ({ INVALID: 'Incorrect username or password.', LOCKED: 'Too many attempts. Please try again in 10 minutes.', BLOCKED: 'Your account has been blocked by the admin.', EXISTS: 'This email is already registered. Please log in.', BAD_EMAIL: 'Please enter a valid email address.', WEAK_PASSWORD: 'The password must be at least 6 characters.', BAD_NAME: 'Please enter your full name.', WRONG_OLD_PASSWORD: 'Current password is incorrect.' })[c] || 'Something went wrong. Please try again.'; }
+  function emsg(c) { return ({ INVALID: 'Incorrect username or password.', LOCKED: 'Too many attempts. Please try again in 10 minutes.', BLOCKED: 'Your account has been blocked by the admin.', EXISTS: 'This email is already registered. Please log in.', BAD_EMAIL: 'Please enter a valid email address.', WEAK_PASSWORD: 'The password must be at least 6 characters.', BAD_NAME: 'Please enter your full name.', WRONG_OLD_PASSWORD: 'Current password is incorrect.', NOT_VERIFIED: 'Email verification expire ho gaya. Dobara OTP se verify karein.', BAD_OTP: 'OTP galat ya expire ho gaya.' })[c] || 'Something went wrong. Please try again.'; }
   function offline(e) {
     var host = ''; try { host = getSupaConfig().url.replace(/^https?:\/\//, ''); } catch (x) { }
     var why = (e && e.status) ? ('server ne HTTP ' + e.status + ' diya' + (e.status === 404 ? ' - nfl_student_login SQL function nahi mila' : '')) : 'Could not reach Supabase - the project may be paused or the URL is wrong';
@@ -13400,12 +13285,56 @@ try { (function nflV8() {
       var em = ($('regEmailInput').value || '').trim().toLowerCase(), pw = ($('regPassInput').value || '').trim();
       if (REGD[em] || !STATE._regEmailOtpVerified || STATE._regVerifiedEmail !== em || pw.length < 6) return;
       e.preventDefault(); e.stopImmediatePropagation();
-      rpc('nfl_student_register', { p_email: em, p_name: $('regNameInput').value, p_year: $('regYearSelect').value, p_target: $('regTargetInput').value, p_pass: pw }).then(function (r) { if (!r.ok) { toast(emsg(r.error), 'error'); return; } REGD[em] = true; TOKEN = r.token; try { localStorage.setItem('nfl_tok', TOKEN); } catch (e2) { console.warn('[NFL]', e2); } resubmit(f); }).catch(offline);
+      rpc('nfl_student_register_v2', { p_proof: STATE._regProof || null, p_email: em, p_name: $('regNameInput').value, p_year: $('regYearSelect').value, p_target: $('regTargetInput').value, p_pass: pw }).then(function (r) { if (!r.ok) { toast(emsg(r.error), 'error'); return; } REGD[em] = true; TOKEN = r.token; try { localStorage.setItem('nfl_tok', TOKEN); } catch (e2) { console.warn('[NFL]', e2); } resubmit(f); }).catch(offline);
     }
   }, true);
   document.addEventListener('click', function (e) {
     if (!sa() || window.__v9Re) return; var t = e.target.closest && e.target.closest('[data-action]'); if (!t) return; var a = t.getAttribute('data-action');
-    if (a === 'send-forgot-email-otp' || a === 'reset-forgot-password') { e.preventDefault(); e.stopImmediatePropagation(); window.nflForgotHelp(); }
+    if (a === 'send-reg-email-otp') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var oe = ($('regEmailInput').value || '').trim().toLowerCase();
+      if (!OTP_EMAIL_RE.test(oe)) { toast('Please enter a valid Email ID first.', 'error'); return; }
+      var oInfo = $('regEmailOtpInfo'), oBox = $('regEmailOtpBox'), oBadge = $('regEmailVerifiedBadge');
+      STATE._regEmailOtpVerified = false; STATE._regProof = ''; STATE._regVerifiedEmail = '';
+      if (oBadge) oBadge.classList.add('hidden');
+      if (oBox) oBox.classList.remove('hidden');
+      if (oInfo) oInfo.innerHTML = '✉️ Sending OTP to <b>' + esc(oe) + '</b>...';
+      otpCall(oe, 'register', $('regNameInput') && $('regNameInput').value).then(function (j) {
+        if (j && j.ok) { if (oInfo) oInfo.innerHTML = '✉️ OTP sent to <b>' + esc(oe) + '</b>! Inbox/spam check karke 6-digit OTP daalein.'; toast('OTP sent to ' + oe, 'success'); }
+        else { if (oInfo) oInfo.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
+      }).catch(offline);
+    } else if (a === 'verify-reg-email-otp') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var ve = ($('regEmailInput').value || '').trim().toLowerCase(), vc = ($('regEmailOtpInput').value || '').trim();
+      if (!OTP_EMAIL_RE.test(ve)) { toast('Please enter a valid Email ID first.', 'error'); return; }
+      if (!/^\d{6}$/.test(vc)) { toast('Enter the 6-digit OTP sent to your email.', 'error'); return; }
+      rpc('nfl_otp_verify', { p_email: ve, p_code: vc }).then(function (r) {
+        if (!r || !r.ok) { toast('OTP galat ya expire ho gaya. Dobara try karein ya naya OTP mangayein.', 'error'); return; }
+        STATE._regEmailOtpVerified = true; STATE._regVerifiedEmail = ve; STATE._regProof = r.proof;
+        var vb = $('regEmailVerifiedBadge'); if (vb) vb.classList.remove('hidden');
+        toast('✅ Email OTP verified successfully!', 'success');
+      }).catch(offline);
+    } else if (a === 'send-forgot-email-otp') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var fe = ($('fpEmailInput').value || '').trim().toLowerCase(), fst = $('fpOtpStatusMsg');
+      if (!OTP_EMAIL_RE.test(fe)) { toast('Enter a valid registered Email ID.', 'error'); return; }
+      if (fst) fst.innerHTML = '✉️ Sending reset OTP to <b>' + esc(fe) + '</b>...';
+      otpCall(fe, 'reset', '').then(function (j) {
+        if (j && j.ok) { if (fst) fst.innerHTML = '✉️ OTP sent to <b>' + esc(fe) + '</b>! Inbox/spam check karein.'; toast('OTP sent to ' + fe, 'success'); }
+        else if (j && j._status === 404) { window.nflForgotHelp(); }
+        else { if (fst) fst.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
+      }).catch(offline);
+    } else if (a === 'reset-forgot-password') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var re = ($('fpEmailInput').value || '').trim().toLowerCase(), rc = ($('fpOtpInput').value || '').trim(), rp = ($('fpNewPassInput').value || '').trim();
+      if (!OTP_EMAIL_RE.test(re)) { toast('Enter a valid registered Email ID.', 'error'); return; }
+      if (!/^\d{6}$/.test(rc)) { toast('Enter the 6-digit OTP sent to your email.', 'error'); return; }
+      if (rp.length < 6) { toast('New password must be at least 6 characters.', 'error'); return; }
+      rpc('nfl_student_reset_pass', { p_email: re, p_code: rc, p_new: rp }).then(function (r) {
+        if (!r || !r.ok) { toast(r && r.error === 'WEAK_PASSWORD' ? emsg('WEAK_PASSWORD') : (r && r.error === 'NO_ACCOUNT' ? 'Is email se koi account nahi mila.' : 'OTP galat ya expire ho gaya. Naya OTP mangayein.'), 'error'); return; }
+        closeModal(); toast('✅ Password reset ho gaya. Naye password se login karein.', 'success');
+      }).catch(offline);
+    }
     else if (a === 'save-stu-new-pass') {
       e.preventDefault(); e.stopImmediatePropagation(); if (!TOKEN) { toast('Please log in again to change your password.', 'error'); return; }
       rpc('nfl_student_change_pass', { p_token: TOKEN, p_old: $('stuOldPassModal').value.trim(), p_new: $('stuNewPassModal').value.trim() }).then(function (r) { if (!r.ok) { toast(emsg(r.error), 'error'); return; } window.__v9Re = true; t.click(); setTimeout(function () { window.__v9Re = false; }, 600); }).catch(offline);
