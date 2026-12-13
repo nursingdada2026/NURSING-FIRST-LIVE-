@@ -2267,7 +2267,13 @@
             <button type="button" data-action="drawer-change-password" class="btn btn-sm btn-soft">🔑 Change Password</button>
           </div>
 
-          <!-- Permanent Solved Tests & Instant Answer Keys -->
+          <!-- Wrong-Answer Notebook + Weak-Topic Report -->
+          <div class="nfl-menu" style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" data-action="open-wrong-notebook" class="nfl-menu-row" style="width:100%;"><span class="ic">📓</span>Wrong-Answer Notebook<span id="nbCountBadge" class="badge badge-soft-navy" style="margin-left:auto;margin-right:6px;">0</span><span class="ch">›</span></button>
+            <button type="button" data-action="open-weak-report" class="nfl-menu-row" style="width:100%;"><span class="ic">📊</span>Weak-Topic Report<span class="ch">›</span></button>
+          </div>
+
+<!-- Permanent Solved Tests & Instant Answer Keys -->
           <div class="card stack-sm">
             <div class="row-between">
               <strong style="font-size:14px;">✅ Solved Papers &amp; Permanent Answers</strong>
@@ -3480,6 +3486,12 @@
         var blocks = normalized.split(/\n(?=\d{1,3}[\.\)]\s+)/);
         for (var i = 0; i < blocks.length; i++) {
           var blk = blocks[i].trim();
+          var topicTag = '';
+          var imgTag = '';
+          var imT = blk.match(/\n\s*Image\s*[:\-]\s*(https?:\/\/\S+)/i);
+          if (imT) { imgTag = imT[1].trim(); blk = blk.replace(imT[0], ''); }
+          var tmT = blk.match(/\n\s*Topic\s*[:\-]\s*([^\n]+)/i);
+          if (tmT) { topicTag = tmT[1].replace(/\s+/g, ' ').trim(); blk = blk.replace(tmT[0], ''); }
           var m = blk.match(/^\d{1,3}[\.\)]\s*([\s\S]+?)\nA[\.\)]\s*([\s\S]+?)\nB[\.\)]\s*([\s\S]+?)\nC[\.\)]\s*([\s\S]+?)\nD[\.\)]\s*([\s\S]+?)(?:\nAns(?:wer)?\s*[:\-]\s*([A-Da-d0-3]))?(?:\nRationale\s*[:\-]\s*([\s\S]+))?$/i);
           if (m) {
             qs.push({
@@ -3491,7 +3503,9 @@
                 m[5].replace(/\s+/g, ' ').trim()
               ],
               ans: normalizeAnswerIndex(m[6] || 'A'),
-              rat: (m[7] || '').replace(/\s+/g, ' ').trim()
+              rat: (m[7] || '').replace(/\s+/g, ' ').trim(),
+              topic: topicTag,
+              img: imgTag
             });
           }
         }
@@ -3999,6 +4013,7 @@
 
       function vibrate(ms) {
         if (!STATE.vib) return;
+        if (navigator && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
         try { if (navigator && navigator.vibrate) navigator.vibrate(ms || 16); } catch (e) { console.warn('[NFL]', e); }
       }
 
@@ -4189,6 +4204,35 @@
             }
           }
         } catch (e) { console.warn('[NFL]', e); }
+
+        // 3. Automatic OneSignal Push Notification via Supabase Edge Function (send-nfl-push)
+        try {
+          var pushAllowedTags = {
+            'NEW TEST': 1,
+            'LIVE NOW': 1,
+            'RESULT ANNOUNCED': 1,
+            'NURSING NEWS': 1,
+            'BOOK STORE': 1,
+            'STUDY NOTES': 1,
+            'COMMUNITY': 1,
+            'APP UPDATE': 1
+          };
+          var upperTag = String(tag || 'APP UPDATE').toUpperCase();
+          if (pushAllowedTags[upperTag]) {
+            var supaCfg = getSupaConfig();
+            if (supaCfg && supaCfg.url && supaCfg.key) {
+              fetch(supaCfg.url + '/functions/v1/send-nfl-push', {
+                method: 'POST',
+                headers: buildSupaHeaders(supaCfg.key, { 'Content-Type': 'application/json' }),
+                body: JSON.stringify({
+                  title: String(title || 'Nursing First Live'),
+                  message: String(body || 'New update on Nursing First Live!'),
+                  url: 'https://nursing-first-live-nfl.vercel.app'
+                })
+              }).catch(function (err) { console.warn('[NFL Push]', err); });
+            }
+          }
+        } catch (e) { console.warn('[NFL Push]', e); }
       }
 
       function extractYouTubeEmbedUrl(rawUrl) {
@@ -4326,7 +4370,7 @@
         }
         box.innerHTML = STATE.ratings.map(function (r) {
           var starsStr = '';
-          for (var i = 0; i < (Number(r.stars) || 5); i++) starsStr += '⭐';
+          for (var i = 0; i < Math.min(5, Math.max(1, Math.floor(Number(r.stars)) || 5)); i++) starsStr += '⭐';
           return '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;">' +
             '<div class="row-between"><b>' + esc(r.studentName || 'Student') + '</b><span>' + starsStr + '</span></div>' +
             '<div style="font-size:11px;color:var(--muted);">' + esc(r.year || 'Nursing Aspirant') + '' + ' • ' + esc(r.date || '') + '</div>' +
@@ -5480,6 +5524,266 @@
         return 'sol_' + String(title || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
       }
 
+
+      /* ===== Leaderboard (needs server accounts + SQL part 3) ===== */
+      var LB_QUEUE_KEY = 'nfl_v9_lb_queue';
+      function lbKeyFor(title) {
+        var ts = STATE.tests || [];
+        for (var i = 0; i < ts.length; i++) {
+          var t = ts[i];
+          if (t && t.id && (t.title === title || t.baseTitle === title)) return String(t.id) + (Number(t.ver) > 1 ? '_v' + t.ver : '');
+        }
+        return getSolvedTestKey(title);
+      }
+      function lbPendingFor(title) {
+        var ts = STATE.tests || [];
+        for (var i = 0; i < ts.length; i++) {
+          var t = ts[i];
+          if (t && t.title === title && t.testMode === 'Live' && !t.resultAnnounced && t.resultAt && Date.now() < Number(t.resultAt)) return Number(t.resultAt);
+        }
+        return 0;
+      }
+      function lbQueueGet() { var q = safeJsonGet(LB_QUEUE_KEY, []); return Array.isArray(q) ? q : []; }
+      function lbMyEmail() { return String((STATE.curStu && STATE.curStu.email) || '').toLowerCase(); }
+      function lbFlush() {
+        var lb = window.nflLb;
+        if (!lb || !lb.ready()) return Promise.resolve();
+        var me = lbMyEmail(), all = lbQueueGet();
+        var mine = all.filter(function (x) { return x && x.email === me; });
+        if (!mine.length) return Promise.resolve();
+        safeJsonSet(LB_QUEUE_KEY, all.filter(function (x) { return !(x && x.email === me); }));
+        var failed = [];
+        return mine.reduce(function (p, item) {
+          return p.then(function () {
+            return lb.submit(item).then(function (r) {
+              if (r && r.ok === false && r.error === 'INVALID_SESSION') failed.push(item);
+            }).catch(function (e) { if (!(e && e.status === 404)) failed.push(item); });
+          });
+        }, Promise.resolve()).then(function () {
+          if (failed.length) safeJsonSet(LB_QUEUE_KEY, failed.concat(lbQueueGet()).slice(0, 30));
+        });
+      }
+      function lbSubmitAttempt(solvedObj) {
+        try {
+          var lb = window.nflLb;
+          if (!lb || !lb.ready() || !STATE.curStu) return;
+          var item = { email: lbMyEmail(), key: lbKeyFor(solvedObj.title), title: solvedObj.title, score: Number(solvedObj.score), max: Number(solvedObj.maxScore), right: solvedObj.right, wrong: solvedObj.wrong, skip: solvedObj.skip, duration: solvedObj.duration };
+          var pending = lbPendingFor(solvedObj.title);
+          lb.submit(item).then(function (r) {
+            if (r && r.ok && r.mine && !pending) toast('🏆 Aapki rank: ' + r.mine.rank + ' / ' + r.mine.total, 'success');
+          }).catch(function (e) {
+            if (e && e.status === 404) return;
+            var q = lbQueueGet(); q.push(item); safeJsonSet(LB_QUEUE_KEY, q.slice(-30));
+          });
+        } catch (e) { console.warn('[NFL]', e); }
+      }
+      function lbRenderBody(r) {
+        var mine = r && r.mine, top = (r && r.top) || [];
+        var html = '';
+        if (mine) {
+          var pct = mine.total >= 5 ? Math.round(mine.below * 100 / mine.total) : null;
+          html += '<div class="card stack-sm" style="text-align:center;">' +
+            '<div style="font-size:12px;color:var(--muted);">Aapki rank</div>' +
+            '<div style="font-size:34px;font-weight:800;line-height:1.1;">#' + mine.rank + ' <span style="font-size:15px;font-weight:600;color:var(--muted);">/ ' + mine.total + '</span></div>' +
+            '<div style="font-size:12.5px;">Score: <b>' + esc(mine.score) + ' / ' + esc(mine.max) + '</b> • ✅ ' + mine.right + ' • ❌ ' + mine.wrong + '</div>' +
+            (pct !== null ? '<div style="font-size:12.5px;">📈 Aap <b>' + pct + '%</b> students se aage hain</div>' : '<div style="font-size:11.5px;color:var(--muted);">Percentile ke liye kam se kam 5 students chahiye.</div>') +
+          '</div>';
+        } else {
+          html += '<div class="card" style="font-size:12.5px;color:var(--muted);">Aapka score is leaderboard mein abhi nahi hai. Agar test offline diya tha to net chalu karke dobara khologe to ye bhej diya jayega.</div>';
+        }
+        if (top.length) {
+          html += '<div class="card stack-sm"><b style="font-size:13px;">🏆 Top students</b>' +
+            top.map(function (t) {
+              var medal = t.rank === 1 ? '🥇' : (t.rank === 2 ? '🥈' : (t.rank === 3 ? '🥉' : '#' + t.rank));
+              return '<div class="row-between" style="padding:8px 10px;border-radius:10px;font-size:12.5px;border:1px solid ' + (t.me ? 'var(--gold,#f59e0b)' : 'var(--border)') + ';background:' + (t.me ? 'rgba(245,158,11,.12)' : 'var(--soft)') + ';">' +
+                '<span><b>' + medal + '</b>&nbsp; ' + esc(t.avatar || '') + ' ' + esc(t.name) + (t.me ? ' (aap)' : '') + '</span>' +
+                '<span><b>' + esc(t.score) + '</b> / ' + esc(t.max) + '</span></div>';
+            }).join('') + '</div>';
+        }
+        html += '<div style="font-size:11px;color:var(--muted);">Rank sirf pehle attempt ke score par hoti hai. Same score par same rank milti hai.</div>';
+        return html;
+      }
+      function openLeaderboard(recordKey) {
+        var rec = STATE.solvedTests[recordKey];
+        if (!rec) return;
+        var back = 'view-solved-scorecard';
+        function show(html) { openFullScreenZoomModal('🏆 Leaderboard', html, '', back, recordKey); }
+        function note(msg) { show('<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">' + msg + '</div>'); }
+        var pendingAt = (rec.pendingResult && Number(rec.resultAt) > Date.now()) ? Number(rec.resultAt) : lbPendingFor(rec.title);
+        if (pendingAt) { note('⏳ Ye Live test hai. Rank result announce hone ke baad dikhegi.'); return; }
+        var lb = window.nflLb;
+        if (!lb || !lb.ready()) { note('Leaderboard ke liye server account se login hona zaroori hai.'); return; }
+        toast('Rank load ho rahi hai...', 'info');
+        lbFlush().then(function () { return lb.rank(lbKeyFor(rec.title)); }).then(function (r) {
+          if (r && r.ok === false) { note(r.error === 'INVALID_SESSION' ? 'Session khatam ho gaya. Dobara login karein.' : 'Leaderboard abhi load nahi ho paaya.'); return; }
+          show(lbRenderBody(r));
+        }).catch(function (e) {
+          note(e && e.status === 404 ? 'Leaderboard abhi chalu nahi hai. Admin ko SQL ka PART 3 chalana hoga.' : 'Network problem. Thodi der baad dobara try karein.');
+        });
+      }
+
+      /* ===== Wrong-Answer Notebook + Weak-Topic Report ===== */
+      var NB_TITLE = '🧠 My Mistakes Practice';
+      var NB_MASTERED_KEY = 'nfl_v9_nb_mastered';
+      function nbQid(q) {
+        var t = String((q && q.q) || '').toLowerCase().replace(/\s+/g, ' ').trim(), h = 5381;
+        for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+        return 'q' + (h >>> 0).toString(36) + '_' + t.length;
+      }
+      /* mastered map: id -> +timestamp (answered right) or -timestamp (answered wrong); latest wins */
+      function nbMasteredGet() { var m = safeJsonGet(NB_MASTERED_KEY, {}); return (m && typeof m === 'object') ? m : {}; }
+      function nbMergeMastered(extra) {
+        try {
+          if (!extra || typeof extra !== 'object') return;
+          var m = nbMasteredGet(), changed = false;
+          Object.keys(extra).forEach(function (k) {
+            var v = Number(extra[k]) || 0;
+            if (!v) return;
+            if (!m[k] || Math.abs(v) > Math.abs(Number(m[k]))) { m[k] = v; changed = true; }
+          });
+          if (changed) safeJsonSet(NB_MASTERED_KEY, m);
+        } catch (e) { console.warn('[NFL]', e); }
+      }
+      function nbUpdateMastered(qs, ans) {
+        try {
+          var m = nbMasteredGet(), now = Date.now();
+          for (var i = 0; i < qs.length; i++) {
+            var pick = ans[i];
+            if (pick === null || pick === undefined) continue;
+            m[nbQid(qs[i])] = (pick === Number(qs[i].ans)) ? now : -now;
+          }
+          safeJsonSet(NB_MASTERED_KEY, m);
+          if (STATE.curStu) STATE.curStu.nbMastered = m;
+        } catch (e) { console.warn('[NFL]', e); }
+      }
+      /* practice result is kept in memory only (non-enumerable), so it never reaches counts, history, accuracy or storage */
+      function nbStashRec(key, rec) {
+        STATE.nbRec = { key: key, rec: rec };
+        try { Object.defineProperty(STATE.solvedTests, key, { value: rec, enumerable: false, configurable: true, writable: true }); } catch (e) { STATE.solvedTests[key] = rec; }
+      }
+      function nbRestoreRec() { if (STATE.nbRec && !STATE.solvedTests[STATE.nbRec.key]) nbStashRec(STATE.nbRec.key, STATE.nbRec.rec); }
+      function nbTestLabel(title) {
+        var ts = STATE.tests || [];
+        for (var i = 0; i < ts.length; i++) {
+          var t = ts[i];
+          if (t && (t.title === title || t.baseTitle === title)) return String(t.subjectName || t.category || '').trim();
+        }
+        return '';
+      }
+      function wkTopicOf(rec, q) {
+        var t = q && q.topic ? String(q.topic).trim() : '';
+        return t || String(rec.category || '').trim() || nbTestLabel(rec.title) || 'Mixed Tests';
+      }
+      function nbCollect() {
+        var out = [], seen = {}, m = nbMasteredGet();
+        var keys = Object.keys(STATE.solvedTests || {});
+        for (var k = 0; k < keys.length; k++) {
+          var r = STATE.solvedTests[keys[k]];
+          if (!r || !Array.isArray(r.qs) || !Array.isArray(r.ans)) continue;
+          for (var i = 0; i < r.qs.length; i++) {
+            var pick = r.ans[i], q = r.qs[i];
+            if (!q || pick === null || pick === undefined || pick === Number(q.ans)) continue;
+            var id = nbQid(q);
+            if (seen[id] || Number(m[id]) > 0) continue;
+            seen[id] = 1;
+            out.push({ q: q, pick: pick, title: r.title || '', date: r.date || '', topic: wkTopicOf(r, q) });
+          }
+        }
+        return out;
+      }
+      function nbUpdateBadge() {
+        var b = document.getElementById('nbCountBadge');
+        if (b) b.textContent = String(nbCollect().length);
+      }
+      function openWrongNotebook() {
+        var list = nbCollect();
+        var L = ['A', 'B', 'C', 'D', 'E'];
+        var body;
+        if (!list.length) {
+          body = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">🎉 Notebook khaali hai.<br>Jab aap kisi test mein galat jawab denge, wo yahan save ho jayega.</div>';
+        } else {
+          var shown = list.slice(0, 100);
+          body = '<div style="font-size:12px;color:var(--muted);">' + list.length + ' galat sawal. Jab aap inhe sahi karenge, ye list se hat jayenge.</div>' +
+            shown.map(function (e, n) {
+              var q = e.q, opts = Array.isArray(q.opts) ? q.opts : [];
+              var ca = Number(q.ans);
+              return '<div class="card stack-sm" style="font-size:12.5px;">' +
+                '<div style="font-size:10.5px;color:var(--muted);">' + esc(e.topic) + ' • ' + esc(e.title) + (e.date ? ' • ' + esc(e.date) : '') + '</div>' +
+                '<div><b>' + (n + 1) + '. ' + esc(q.q) + '</b></div>' +
+                '<div style="padding:7px 9px;border-radius:9px;background:rgba(220,38,38,.10);border:1px solid rgba(220,38,38,.35);">❌ Aapka jawab: ' + (L[e.pick] || '?') + '. ' + esc(opts[e.pick] || '') + '</div>' +
+                '<div style="padding:7px 9px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);">✅ Sahi jawab: ' + (L[ca] || '?') + '. ' + esc(opts[ca] || '') + '</div>' +
+                (q.rat ? '<div style="font-size:12px;color:var(--muted);">💡 ' + esc(q.rat) + '</div>' : '') +
+              '</div>';
+            }).join('') +
+            (list.length > shown.length ? '<div style="font-size:11.5px;color:var(--muted);text-align:center;">Pehle 100 dikhaye gaye. Practice test mein sabhi shamil hain.</div>' : '');
+        }
+        var footer = list.length
+          ? '<div class="grid-2" style="width:100%;gap:8px;"><button type="button" data-action="nb-practice" class="btn btn-gold">🎯 Galtiyon ka Test (' + Math.min(list.length, 50) + ')</button><button type="button" data-action="close-fullpage" class="btn btn-navy">Close</button></div>'
+          : '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>';
+        openFullScreenZoomModal('📓 Wrong-Answer Notebook', body, footer);
+      }
+      function startMistakePractice(topic) {
+        var list = nbCollect();
+        if (topic) list = list.filter(function (e) { return e.topic === topic; });
+        if (!list.length) { toast(topic ? 'Is topic mein koi galat sawal baaki nahi.' : 'Notebook khaali hai.', 'info'); return; }
+        for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = list[i]; list[i] = list[j]; list[j] = t; }
+        var qs = list.slice(0, 50).map(function (e) { return e.q; });
+        var mins = Math.max(5, Math.ceil(qs.length * 0.8));
+        closeFullPageScreen();
+        closeModal();
+        openTestInstructionsScreen(NB_TITLE, mins, qs, 'close-modal', 1, 0, null, 'none', 20);
+      }
+      function wkCollect() {
+        var map = {}, keys = Object.keys(STATE.solvedTests || {});
+        for (var k = 0; k < keys.length; k++) {
+          var r = STATE.solvedTests[keys[k]];
+          if (!r || !Array.isArray(r.qs) || !Array.isArray(r.ans)) continue;
+          for (var i = 0; i < r.qs.length; i++) {
+            var q = r.qs[i], pick = r.ans[i];
+            if (!q) continue;
+            var t = wkTopicOf(r, q);
+            var d = map[t] || (map[t] = { right: 0, wrong: 0, skip: 0 });
+            if (pick === null || pick === undefined) d.skip++;
+            else if (pick === Number(q.ans)) d.right++;
+            else d.wrong++;
+          }
+        }
+        return map;
+      }
+      function openWeakReport() {
+        var map = wkCollect(), wrongBy = {};
+        nbCollect().forEach(function (e) { wrongBy[e.topic] = (wrongBy[e.topic] || 0) + 1; });
+        var rows = Object.keys(map).map(function (t) {
+          var d = map[t], att = d.right + d.wrong;
+          return { topic: t, right: d.right, wrong: d.wrong, skip: d.skip, att: att, acc: att ? Math.round(d.right * 100 / att) : 0 };
+        }).filter(function (r) { return r.att > 0; });
+        rows.sort(function (a, b) { return (a.acc - b.acc) || (b.att - a.att); });
+        var ranked = rows.filter(function (r) { return r.att >= 5; });
+        var weak = ranked.filter(function (r) { return r.acc < 70; }).slice(0, 3);
+        var body;
+        if (!rows.length) {
+          body = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">Abhi koi test solve nahi hua. Kuch tests dene ke baad yahan topic-wise accuracy dikhegi.</div>';
+        } else {
+          var tip;
+          if (weak.length) tip = '🎯 Aapko <b>' + weak.map(function (r) { return esc(r.topic) + ' (' + r.acc + '%)'; }).join(', ') + '</b> pe kaam karna hai.';
+          else if (ranked.length) tip = '👏 Sabhi topics mein accuracy 70% se upar hai. Achha chal raha hai!';
+          else tip = 'Topic ka sahi andaza lagane ke liye kam se kam 5 sawal attempt hone chahiye.';
+          body = '<div class="card" style="font-size:13px;">' + tip + '</div>' +
+            rows.map(function (r) {
+              var col = r.acc < 50 ? '#dc2626' : (r.acc < 70 ? '#f59e0b' : '#10b981');
+              var n = wrongBy[r.topic] || 0;
+              return '<div class="card stack-sm" style="font-size:12.5px;">' +
+                '<div class="row-between"><b>' + esc(r.topic) + '</b><span style="font-weight:700;color:' + col + ';">' + r.acc + '%</span></div>' +
+                '<div style="height:8px;border-radius:6px;background:var(--soft);overflow:hidden;"><div style="height:100%;width:' + r.acc + '%;background:' + col + ';"></div></div>' +
+                '<div style="font-size:11px;color:var(--muted);">✅ ' + r.right + ' sahi • ❌ ' + r.wrong + ' galat' + (r.skip ? ' • ⏭ ' + r.skip + ' skip' : '') + (r.att < 5 ? ' • kam data' : '') + '</div>' +
+                (n ? '<button type="button" data-action="wk-practice" data-val="' + esc(r.topic) + '" class="btn btn-sm btn-gold">🎯 ' + n + ' galtiyon ka test</button>' : '') +
+              '</div>';
+            }).join('') +
+            '<div style="font-size:11px;color:var(--muted);">Topic admin ke sawal-tag se aata hai. Tag na ho to test ki category/subject use hoti hai.</div>';
+        }
+        openFullScreenZoomModal('📊 Weak-Topic Report', body, '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>');
+      }
+
       function openSingleQuestionFullScreen(recordKey, qIndex) {
         var rec = STATE.solvedTests[recordKey];
         if (!rec || !Array.isArray(rec.qs) || !rec.qs.length) return;
@@ -5514,7 +5818,7 @@
               statusBadge +
             '</div>' +
             '<div style="font-size:15.5px;font-weight:800;line-height:1.5;">' + esc(item.q) + '</div>' +
-            ((item.img || item.image) ? '<div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;"><img src="' + esc(item.img || item.image) + '" alt="Question image" style="max-width:100%;max-height:260px;" /></div>' : '') +
+            ((item.img || item.image) ? '<div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;"><img class="nfl-qimg" data-nfl-zoom="1" src="' + esc(item.img || item.image) + '" alt="Question image" style="max-width:100%;max-height:260px;cursor:zoom-in;" /></div>' : '') +
             '<div class="stack-sm" style="margin-top:4px;">' + optsHtml + '</div>' +
             '<div style="padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--emerald);font-size:13px;">' +
               '<b>✅ Correct Option:</b> ' + letters[correctIdx] + ') ' + esc(item.opts[correctIdx]) +
@@ -5569,10 +5873,12 @@
           '<div class="stack-sm">' + qListHtml + '</div>';
 
         var footerHtml =
+          '<div style="width:100%;">' +
+          (rec && rec.title !== NB_TITLE ? '<button type="button" data-action="open-leaderboard" data-val="' + esc(recordKey) + '" class="btn btn-emerald" style="width:100%;margin-bottom:8px;">🏆 Rank &amp; Leaderboard</button>' : '') +
           '<div class="grid-2" style="width:100%;gap:8px;">' +
             '<button type="button" data-action="reattempt-solved-test" data-val="' + esc(recordKey) + '" class="btn btn-gold">🔄 Reattempt Test</button>' +
             '<button type="button" data-action="close-modal" class="btn btn-navy">Close</button>' +
-          '</div>';
+          '</div></div>';
 
         openFullScreenZoomModal('📊 Result — ' + esc(rec.title), bodyHtml, footerHtml);
         setStudentTestProtection(isSectionScreenshotBlocked('results'));
@@ -5615,14 +5921,26 @@
           date: new Date().toLocaleDateString()
         };
 
-        STATE.solvedTests[recordKey] = solvedObj;
-        safeJsonSet(K.SOLVED, STATE.solvedTests);
+        solvedObj.category = nbTestLabel(c.title);
+        nbUpdateMastered(c.qs, c.ans);
+        var isNbPractice = (c.title === NB_TITLE);
+        if (isNbPractice) {
+          nbStashRec(recordKey, solvedObj);
+        } else {
+          STATE.solvedTests[recordKey] = solvedObj;
+          safeJsonSet(K.SOLVED, STATE.solvedTests);
+          lbSubmitAttempt(solvedObj);
+        }
 
         document.getElementById('cbtScreen').classList.remove('open');
         syncActiveSectionScreenshotPolicy();
         STATE.cbt = null;
 
-        if (STATE.curStu) {
+        if (isNbPractice && STATE.curStu) {
+          try { safeJsonSet(K.CUR_STU, STATE.curStu); } catch (eNb) { console.warn('[NFL]', eNb); }
+          pushCloudState(false);
+        }
+        if (STATE.curStu && !isNbPractice) {
           STATE.curStu.tests = Object.keys(STATE.solvedTests).length;
           if (!Array.isArray(STATE.curStu.history)) STATE.curStu.history = [];
           STATE.curStu.history = STATE.curStu.history.filter(function (h) { return h.key !== recordKey; });
@@ -6482,8 +6800,9 @@
         var drwAuthLbl = document.getElementById('drawerAuthActionLabel');
 
         if (s) {
+          if (s.nbMastered) nbMergeMastered(s.nbMastered);
           if (s.solvedTests && typeof s.solvedTests === 'object') {
-            STATE.solvedTests = Object.assign({}, STATE.solvedTests, s.solvedTests);
+            STATE.solvedTests = Object.assign({}, STATE.solvedTests, s.solvedTests); nbRestoreRec();
             safeJsonSet(K.SOLVED, STATE.solvedTests);
           }
           if (hdrPill) {
@@ -6536,6 +6855,7 @@
           if (accEl) accEl.textContent = avgAcc;
           if (bestEl) bestEl.textContent = bestStr;
           if (savEl) savEl.textContent = String(STATE.savedTestIds.length);
+          try { nbUpdateBadge(); } catch (eNb) { console.warn('[NFL]', eNb); }
 
           var histBox = document.getElementById('stuTestHistoryList');
           if (histBox) {
@@ -6582,7 +6902,7 @@
       function unlockAdminStudioPanel() {
         STATE.pendingOtp = '';
         STATE.adminUnlocked = true;
-        if (String(STATE.adminPass) === '2026') { setTimeout(function () { toast('⚠️ The default admin password is still active. Please change it now.', 'error'); }, 1500); }
+        if (String(STATE.adminPass) === '2026') { setTimeout(function () { toast('⚠️ Default admin password (2026) is still active. Change it NOW below.', 'error'); var ni = document.getElementById('adminNewPassInput'); if (ni) { try { ni.scrollIntoView({ behavior: 'smooth', block: 'center' }); ni.focus(); ni.style.outline = '2px solid #ef4444'; } catch (e) { console.warn('[NFL]', e); } } }, 1500); }
         document.getElementById('adminPreLoginCard').classList.add('hidden');
         document.getElementById('adminUnlockedCard').classList.remove('hidden');
         document.getElementById('drawerAdminBadge').textContent = 'UNLOCKED';
@@ -6607,7 +6927,7 @@
         if (ejsSvcEl) ejsSvcEl.value = (STATE.emailjsServiceId || EMAILJS_SERVICE_ID).trim();
         if (ejsTplEl) ejsTplEl.value = (STATE.emailjsTemplateId || EMAILJS_TEMPLATE_ID).trim();
         if (ejsKeyEl) ejsKeyEl.value = (STATE.emailjsPublicKey || EMAILJS_PUBLIC_KEY).trim();
-        if (ejsTstEl && !ejsTstEl.value) ejsTstEl.value = STATE.careEmail || 'rahulsongara367@gmail.com';
+        if (ejsTstEl && !ejsTstEl.value) ejsTstEl.value = STATE.careEmail || '';
         if (ejsStEl) ejsStEl.innerHTML = 'Active Service: <b>' + esc(STATE.emailjsServiceId || EMAILJS_SERVICE_ID) + '</b> • Template: <b>' + esc(STATE.emailjsTemplateId || EMAILJS_TEMPLATE_ID) + '</b>';
         vibrate(35);
         toast('Owner Admin Studio Unlocked!', 'success');
@@ -7435,6 +7755,26 @@
             openSingleQuestionFullScreen(sn[0], parseInt(sn[1], 10) || 0);
             break;
           }
+          case 'open-leaderboard': {
+            if (val) openLeaderboard(val);
+            break;
+          }
+          case 'open-wrong-notebook': {
+            openWrongNotebook();
+            break;
+          }
+          case 'nb-practice': {
+            startMistakePractice('');
+            break;
+          }
+          case 'open-weak-report': {
+            openWeakReport();
+            break;
+          }
+          case 'wk-practice': {
+            startMistakePractice(val || '');
+            break;
+          }
           case 'reattempt-solved-test': {
             var rRec = val && STATE.solvedTests[val];
             if (!rRec) break;
@@ -7634,7 +7974,7 @@
             openModal('🔑 Change Student Password',
               '<div class="stack-sm">' +
                 '<div><label class="label">CURRENT PASSWORD</label><input type="password" id="stuOldPassModal" class="input" placeholder="Enter current password" /></div>' +
-                '<div><label class="label">NEW PASSWORD (MIN 4 CHARS)</label><input type="password" id="stuNewPassModal" class="input" placeholder="Enter new password" /></div>' +
+                '<div><label class="label">NEW PASSWORD (MIN 6 CHARS)</label><input type="password" id="stuNewPassModal" class="input" placeholder="Enter new password" /></div>' +
               '</div>',
               '<button type="button" data-action="save-stu-new-pass" class="btn btn-emerald">Update Password</button>'
             );
@@ -7804,7 +8144,7 @@
               if (/\.pdf$/i.test(df.name) || /pdf/i.test(df.type)) {
                 openZoomablePdfFullScreen(df.name, dUrl);
               } else if (/^image\//i.test(df.type) || /\.(png|jpg|jpeg|webp)$/i.test(df.name)) {
-                openFullScreenZoomModal('🖼️ ' + esc(df.name), '<img src="' + dUrl + '" style="width:100%;height:auto;border-radius:10px;" />');
+                openFullScreenZoomModal('🖼️ ' + esc(df.name), '<img alt=""  src="' + dUrl + '" style="width:100%;height:auto;border-radius:10px;" />');
               } else {
                 openFullScreenZoomModal('📄 ' + esc(df.name), '<iframe src="' + dUrl + '" style="width:100%;min-height:70vh;border:none;background:#fff;"></iframe>');
               }
@@ -9449,7 +9789,7 @@
             STATE._draftBookCoverImg = cUrl;
             var prevB = document.getElementById('admBookCoverPreview');
             if (prevB) {
-              prevB.innerHTML = '<img src="' + cUrl + '" style="width:44px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" /><span style="font-size:11.5px;font-weight:700;color:var(--emerald-dark);">✅ Book Cover Image Ready!</span>';
+              prevB.innerHTML = '<img alt=""  src="' + cUrl + '" style="width:44px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" /><span style="font-size:11.5px;font-weight:700;color:var(--emerald-dark);">✅ Book Cover Image Ready!</span>';
               prevB.classList.remove('hidden');
             }
             toast('Book Cover Image ready!', 'success');
@@ -9489,7 +9829,7 @@
             if (!pUrl) return;
             STATE._editStuPhoto = pUrl;
             var prevP = document.getElementById('edStuAvatarPreview');
-            if (prevP) prevP.innerHTML = '<img src="' + pUrl + '" style="width:100%;height:100%;object-fit:cover;" />';
+            if (prevP) prevP.innerHTML = '<img alt=""  src="' + pUrl + '" style="width:100%;height:100%;object-fit:cover;" />';
             toast('Profile photo selected!', 'success');
           });
           return;
@@ -11145,7 +11485,7 @@
         openModal('✏️ Edit Book & Cover Image',
           '<div class="stack-sm">' +
             '<div class="row" style="gap:10px;padding:8px;border-radius:10px;background:var(--soft);border:1px solid var(--border);">' +
-              '<img id="edBookCoverPrevImg" src="' + curCover + '" style="width:54px;height:74px;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold-border);flex-shrink:0;" />' +
+              '<img alt=""  id="edBookCoverPrevImg" src="' + curCover + '" style="width:54px;height:74px;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold-border);flex-shrink:0;" />' +
               '<div class="stack-sm" style="flex:1;">' +
                 '<label class="btn btn-sm btn-navy" style="cursor:pointer;">🖼️ Upload Exact Book Image<input type="file" id="edBookCoverInp" accept="image/*" class="hidden" /></label>' +
                 '<label class="btn btn-sm btn-soft" style="cursor:pointer;">📕 Upload / Replace Book PDF<input type="file" id="edBookPdfInp" accept=".pdf,application/pdf" class="hidden" /></label>' +
@@ -11429,6 +11769,7 @@
                 '<option value="3"' + (Number(qObj.ans) === 3 ? ' selected' : '') + '>Correct: Option D</option>' +
               '</select>' +
               '<input type="text" data-ed-rat="' + qi + '" class="input" value="' + esc(qObj.rat || '') + '" placeholder="Clinical Rationale" />' +
+              '<input type="text" data-ed-topic="' + qi + '" class="input" value="' + esc(qObj.topic || '') + '" placeholder="Topic (e.g. Pharmacology)" />' +
             '</div>' +
           '</div>';
         }).join('');
@@ -11448,6 +11789,8 @@
           if (aEl) list[i].ans = parseInt(aEl.value, 10) || 0;
           var rEl = document.querySelector('[data-ed-rat="' + i + '"]');
           if (rEl) list[i].rat = rEl.value.trim();
+          var tpEl = document.querySelector('[data-ed-topic="' + i + '"]');
+          if (tpEl) { var tpv = tpEl.value.trim(); if (tpv) list[i].topic = tpv; else delete list[i].topic; }
         }
       }
 
@@ -11535,7 +11878,7 @@
             STATE._editStuPhoto = STATE.curStu.photo || '';
             STATE._editStuAvatar = STATE.curStu.avatar || '👩‍⚕️';
             var avPreviewHtml = STATE._editStuPhoto
-              ? '<img src="' + STATE._editStuPhoto + '" style="width:100%;height:100%;object-fit:cover;" />'
+              ? '<img alt=""  src="' + STATE._editStuPhoto + '" style="width:100%;height:100%;object-fit:cover;" />'
               : esc(STATE._editStuAvatar);
             var avatarChoices = ['👩‍⚕️', '👨‍⚕️', '🩺', '🎓', '💉', '🏥'].map(function (av) {
               return '<button type="button" data-action="pick-stu-avatar" data-val="' + av + '" class="btn btn-sm btn-soft" style="min-height:34px;padding:4px 8px;font-size:16px;">' + av + '</button>';
@@ -12311,9 +12654,9 @@ try { (function nflV5() {
   function admin() {
     var host = $('nflV4Adm') || $('crmStudentsContainer'), p = $('nflV5Adm'); if (!host) return;
     if (!p) { p = document.createElement('div'); p.id = 'nflV5Adm'; p.className = 'card'; p.style.cssText = 'padding:12px;margin-bottom:10px;border:1.5px solid var(--emerald);display:flex;flex-direction:column;gap:6px'; host.parentNode.insertBefore(p, host);
-      p.addEventListener('change', function (e) { if (e.target.id === 'v5f_file' && e.target.files[0]) shrink(e.target.files[0], function (d) { IMG = d; $('v5f_prev').innerHTML = '<img src="' + d + '" style="max-width:100%;border-radius:10px">'; }); });
+      p.addEventListener('change', function (e) { if (e.target.id === 'v5f_file' && e.target.files[0]) shrink(e.target.files[0], function (d) { IMG = d; $('v5f_prev').innerHTML = '<img alt=""  src="' + d + '" style="max-width:100%;border-radius:10px">'; }); });
       p.addEventListener('click', function (e) { var b = e.target.closest('[data-v5a]'); if (!b) return; var a = b.getAttribute('data-v5a'), i = Number(b.getAttribute('data-i')), L = raw().slice();
-        if (a === 'edit') { EDIT = i; var n = L[i]; NF.forEach(function (f) { $('v5f_' + f[0]).value = n[f[0]] || ''; }); $('v5f_cat').value = n.cat || 'General'; $('v5f_body').value = n.body || ''; $('v5f_pin').checked = !!n.pin; IMG = n.img || ''; $('v5f_prev').innerHTML = IMG ? '<img src="' + IMG + '" style="max-width:100%;border-radius:10px">' : ''; $('v5f_save').textContent = '💾 Update story'; }
+        if (a === 'edit') { EDIT = i; var n = L[i]; NF.forEach(function (f) { $('v5f_' + f[0]).value = n[f[0]] || ''; }); $('v5f_cat').value = n.cat || 'General'; $('v5f_body').value = n.body || ''; $('v5f_pin').checked = !!n.pin; IMG = n.img || ''; $('v5f_prev').innerHTML = IMG ? '<img alt=""  src="' + IMG + '" style="max-width:100%;border-radius:10px">' : ''; $('v5f_save').textContent = '💾 Update story'; }
         else if (a === 'del') { dlg.confirm('Delete this story?', function () { L.splice(i, 1); EDIT = -1; STATE.ctrl.news = L; persist(); }); }
         else if (a === 'rmimg') { IMG = ''; $('v5f_prev').innerHTML = ''; }
         else if (a === 'reset') { dlg.confirm('Restore the default news list? Your stories will be removed.', function () { delete STATE.ctrl.news; EDIT = -1; persist(); }); }
@@ -12628,6 +12971,64 @@ try { (function nflV8() {
     "  end if;",
     "  new.payload := pl; return new;",
     "end $$;",
+    "",
+    "-- PART 3: test attempts + leaderboard. Run AFTER part 2. Safe to run more than once.",
+    "create table if not exists public.nfl_attempts (email text not null references public.nfl_students(email) on delete cascade, test_key text not null, test_title text not null, score numeric not null, max_score numeric not null, right_cnt int not null, wrong_cnt int not null, skip_cnt int not null, duration_min int, attempted_at timestamptz not null default now(), primary key (email, test_key));",
+    "create index if not exists nfl_attempts_rank_idx on public.nfl_attempts (test_key, score desc);",
+    "alter table public.nfl_attempts enable row level security;",
+    "revoke all on public.nfl_attempts from anon, authenticated;",
+    "create or replace function public._nfl_rank_of(p_email text, p_key text) returns jsonb language plpgsql security definer set search_path = public as $$",
+    "declare m public.nfl_attempts; tot int; better int; below int;",
+    "begin",
+    "  select * into m from public.nfl_attempts where email = p_email and test_key = p_key;",
+    "  if not found then return null; end if;",
+    "  select count(*), count(*) filter (where a.score > m.score), count(*) filter (where a.score < m.score) into tot, better, below from public.nfl_attempts a join public.nfl_students s on s.email = a.email where a.test_key = p_key and not s.blocked;",
+    "  return jsonb_build_object('rank', better + 1, 'total', greatest(tot, 1), 'below', below, 'score', m.score, 'max', m.max_score, 'right', m.right_cnt, 'wrong', m.wrong_cnt, 'skip', m.skip_cnt);",
+    "end $$;",
+    "create or replace function public.nfl_submit_attempt(p_token uuid, p_test_key text, p_test_title text, p_score numeric, p_max numeric, p_right int, p_wrong int, p_skip int, p_duration int) returns jsonb language plpgsql security definer set search_path = public, extensions as $$",
+    "declare e text; tot int; k text;",
+    "begin",
+    "  begin e := public._nfl_sess(p_token); exception when others then return jsonb_build_object('ok', false, 'error', 'INVALID_SESSION'); end;",
+    "  if p_test_key is null or p_score is null or p_max is null or p_right is null or p_wrong is null or p_skip is null then return jsonb_build_object('ok', false, 'error', 'BAD_INPUT'); end if;",
+    "  tot := p_right + p_wrong + p_skip; k := left(p_test_key, 200);",
+    "  if length(k) < 1 or p_max <= 0 or p_max > 100000 or tot < 1 or tot > 1000 or p_right < 0 or p_wrong < 0 or p_skip < 0 then return jsonb_build_object('ok', false, 'error', 'BAD_INPUT'); end if;",
+    "  if p_score > p_max or p_score > p_right * (p_max / tot) + 0.01 then return jsonb_build_object('ok', false, 'error', 'BAD_SCORE'); end if;",
+    "  if exists (select 1 from public.nfl_students where email = e and blocked) then return jsonb_build_object('ok', false, 'error', 'BLOCKED'); end if;",
+    "  insert into public.nfl_attempts (email, test_key, test_title, score, max_score, right_cnt, wrong_cnt, skip_cnt, duration_min) values (e, k, left(coalesce(p_test_title, ''), 200), p_score, p_max, p_right, p_wrong, p_skip, p_duration) on conflict (email, test_key) do nothing;",
+    "  return jsonb_build_object('ok', true, 'mine', public._nfl_rank_of(e, k));",
+    "end $$;",
+    "create or replace function public.nfl_test_rank(p_token uuid, p_test_key text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$",
+    "declare e text; top jsonb; k text := left(coalesce(p_test_key, ''), 200);",
+    "begin",
+    "  begin e := public._nfl_sess(p_token); exception when others then return jsonb_build_object('ok', false, 'error', 'INVALID_SESSION'); end;",
+    "  select coalesce(jsonb_agg(jsonb_build_object('rank', q.rk, 'name', q.nm, 'avatar', q.av, 'score', q.score, 'max', q.max_score, 'me', q.em = e) order by q.rk, q.nm), '[]'::jsonb) into top",
+    "  from (select a.email as em, a.score, a.max_score, rank() over (order by a.score desc) as rk, split_part(trim(s.name), ' ', 1) || case when position(' ' in trim(s.name)) > 0 then ' ' || upper(left(split_part(trim(s.name), ' ', 2), 1)) || '.' else '' end as nm, left(coalesce(s.avatar, ''), 8) as av from public.nfl_attempts a join public.nfl_students s on s.email = a.email where a.test_key = k and not s.blocked) q",
+    "  where q.rk <= 10;",
+    "  return jsonb_build_object('ok', true, 'mine', public._nfl_rank_of(e, k), 'top', top);",
+    "end $$;",
+    "revoke all on function public._nfl_rank_of(text, text) from public, anon, authenticated;",
+    "revoke all on function public.nfl_submit_attempt(uuid, text, text, numeric, numeric, int, int, int, int), public.nfl_test_rank(uuid, text) from public;",
+    "grant execute on function public.nfl_submit_attempt(uuid, text, text, numeric, numeric, int, int, int, int), public.nfl_test_rank(uuid, text) to anon, authenticated;",
+    "",
+    "-- PART 4: owner analytics (needs part 3). Safe to run more than once.",
+    "create or replace function public.nfl_owner_analytics(p_pass text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$",
+    "begin",
+    "  if not public.nfl_owner_check(p_pass) then return null; end if;",
+    "  return jsonb_build_object(",
+    "    'students', (select count(*) from public.nfl_students where not blocked),",
+    "    'active1', (select count(*) from public.nfl_students s where not s.blocked and (s.last_login > now() - interval '1 days' or exists (select 1 from public.nfl_attempts a where a.email = s.email and a.attempted_at > now() - interval '1 days'))),",
+    "    'active7', (select count(*) from public.nfl_students s where not s.blocked and (s.last_login > now() - interval '7 days' or exists (select 1 from public.nfl_attempts a where a.email = s.email and a.attempted_at > now() - interval '7 days'))),",
+    "    'active30', (select count(*) from public.nfl_students s where not s.blocked and (s.last_login > now() - interval '30 days' or exists (select 1 from public.nfl_attempts a where a.email = s.email and a.attempted_at > now() - interval '30 days'))),",
+    "    'never_tested', (select count(*) from public.nfl_students s where not s.blocked and not exists (select 1 from public.nfl_attempts a where a.email = s.email)),",
+    "    'dropped', (select count(*) from public.nfl_students s where not s.blocked and exists (select 1 from public.nfl_attempts a where a.email = s.email) and not exists (select 1 from public.nfl_attempts a where a.email = s.email and a.attempted_at > now() - interval '14 days')),",
+    "    'attempts7', (select count(*) from public.nfl_attempts where attempted_at > now() - interval '7 days'),",
+    "    'tests', coalesce((select jsonb_agg(to_jsonb(t) order by t.attempts desc) from (select a.test_key as key, max(a.test_title) as title, count(*) as attempts, round(avg(a.score / nullif(a.max_score, 0)) * 100, 1) as avg_pct from public.nfl_attempts a join public.nfl_students s on s.email = a.email where not s.blocked group by a.test_key order by count(*) desc limit 200) t), '[]'::jsonb),",
+    "    'never_list', coalesce((select jsonb_agg(to_jsonb(x)) from (select s.name, s.email, s.created_at as since from public.nfl_students s where not s.blocked and not exists (select 1 from public.nfl_attempts a where a.email = s.email) order by s.created_at desc limit 10) x), '[]'::jsonb),",
+    "    'dropped_list', coalesce((select jsonb_agg(to_jsonb(x)) from (select s.name, s.email, (select max(a.attempted_at) from public.nfl_attempts a where a.email = s.email) as last_attempt from public.nfl_students s where not s.blocked and exists (select 1 from public.nfl_attempts a where a.email = s.email) and not exists (select 1 from public.nfl_attempts a where a.email = s.email and a.attempted_at > now() - interval '14 days') order by 3 desc limit 10) x), '[]'::jsonb)",
+    "  );",
+    "end $$;",
+    "revoke all on function public.nfl_owner_analytics(text) from public;",
+    "grant execute on function public.nfl_owner_analytics(text) to anon, authenticated;",
     "notify pgrst, 'reload schema';"
   ].join('\n');
   var SRV = false, OWNER = ''; try { SRV = localStorage.getItem('nfl_srv') === '1'; } catch (e) { console.warn('[NFL]', e); }
@@ -12635,6 +13036,283 @@ try { (function nflV8() {
   function rpc(n, b) { return fetch(getSupaConfig().url + '/rest/v1/rpc/' + n, { method: 'POST', headers: H({ 'Content-Type': 'application/json' }), body: JSON.stringify(b) }).then(function (r) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); }); }
   var DIAG = '';
   function detect() { return rpc('nfl_owner_check', { p_pass: '' }).then(function () { SRV = true; DIAG = 'ok'; }).catch(function (e) { if (e.status === 404 || e.status === 400) { SRV = false; DIAG = 'missing'; } else if (e.status) { DIAG = 'http' + e.status; } else { DIAG = 'offline'; } }).then(function () { try { if (DIAG !== 'offline') localStorage.setItem('nfl_srv', SRV ? '1' : '0'); } catch (e) { console.warn('[NFL]', e); } paint(); }); }
+  /* ===== NFL v16: Question images — tap-to-zoom viewer, image in live test, admin image manager ===== */
+ function nflSafeImg(u) {
+ u = String(u || '').trim();
+ return /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,|blob:)/i.test(u) ? u : '';
+ }
+ (function nflZoomCss() {
+ var s = document.createElement('style');
+ s.textContent = '#nflCbtAutoImgBox{position:relative}#nflCbtAutoImgBox img,.nfl-qimg{cursor:zoom-in;-webkit-user-drag:none}#nflCbtAutoImgBox::after{content:"🔍 Tap to zoom";position:absolute;right:10px;bottom:10px;background:rgba(11,37,69,.85);color:#fff;font:800 11px sans-serif;padding:4px 9px;border-radius:99px;pointer-events:none}';
+ document.head.appendChild(s);
+ })();
+ (function nflZoomViewer() {
+ var ov = null, im = null, S = 1, X = 0, Y = 0, pts = {}, d0 = 0, s0 = 1, lastTap = 0, lx = 0, ly = 0, moved = false, dt = null, closeT = 0;
+ function build() {
+ ov = document.createElement('div');
+ ov.id = 'nflImgZoom';
+ ov.setAttribute('role', 'dialog');
+ ov.setAttribute('aria-label', 'Zoomed image');
+ ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.98);display:none;touch-action:none;-webkit-user-select:none;user-select:none;';
+ var bs = 'width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;font-weight:800;cursor:pointer;';
+ ov.innerHTML = '<div id="nflZStage" style="position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;">' +
+ '<img id="nflZImg" alt="Zoomed question image" draggable="false" style="max-width:100vw;max-height:100dvh;transform-origin:center center;will-change:transform;-webkit-user-drag:none;"></div>' +
+ '<div style="position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;">' +
+ '<span style="color:#e2e8f0;font:700 12px sans-serif;background:rgba(0,0,0,.5);padding:6px 11px;border-radius:99px;">Pinch / double-tap to zoom</span>' +
+ '<button type="button" id="nflZClose" aria-label="Close" style="' + bs + 'pointer-events:auto;">✕</button></div>' +
+ '<div style="position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:12px;justify-content:center;">' +
+ '<button type="button" data-z="-" aria-label="Zoom out" style="' + bs + '">−</button>' +
+ '<button type="button" data-z="0" aria-label="Reset zoom" style="' + bs + '">⟲</button>' +
+ '<button type="button" data-z="+" aria-label="Zoom in" style="' + bs + '">+</button></div>';
+ document.body.appendChild(ov);
+ im = ov.querySelector('#nflZImg');
+ var st = ov.querySelector('#nflZStage');
+ st.addEventListener('pointerdown', function (e) {
+ dt = e.target;
+ try { st.setPointerCapture(e.pointerId); } catch (x) { }
+ pts[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = false; lx = e.clientX; ly = e.clientY;
+ var ks = Object.keys(pts);
+ if (ks.length === 2) { d0 = dist(); s0 = S; }
+ });
+ st.addEventListener('pointermove', function (e) {
+ var p = pts[e.pointerId]; if (!p) return;
+ var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+ if (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) > 8) moved = true;
+ var ks = Object.keys(pts);
+ if (ks.length >= 2) { var m = mid(); zoomTo(s0 * dist() / (d0 || 1), m.x, m.y); }
+ else if (S > 1) { X += dx; Y += dy; clamp(); apply(); }
+ });
+ function up(e) {
+ var had = pts[e.pointerId]; delete pts[e.pointerId];
+ if (!had || Object.keys(pts).length) return;
+ if (!moved) {
+ var now = Date.now();
+ if (now - lastTap < 320) { lastTap = 0; clearTimeout(closeT); if (S > 1.05) reset(); else zoomTo(2.6, e.clientX, e.clientY); }
+ else { lastTap = now; if (S <= 1.05 && dt && dt.id === 'nflZStage') { clearTimeout(closeT); closeT = setTimeout(close, 300); } }
+ }
+ }
+ st.addEventListener('pointerup', up);
+ st.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; });
+ st.addEventListener('wheel', function (e) { e.preventDefault(); zoomTo(S * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+ ov.addEventListener('click', function (e) {
+ var b = e.target.closest && e.target.closest('button');
+ if (!b) return;
+ if (b.id === 'nflZClose') close();
+ else if (b.getAttribute('data-z') === '+') zoomTo(S * 1.4, innerWidth / 2, innerHeight / 2);
+ else if (b.getAttribute('data-z') === '-') zoomTo(S / 1.4, innerWidth / 2, innerHeight / 2);
+ else if (b.getAttribute('data-z') === '0') reset();
+ });
+ }
+ function dist() { var k = Object.keys(pts); if (k.length < 2) return 1; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+ function mid() { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+ function apply() { im.style.transform = 'translate(' + X + 'px,' + Y + 'px) scale(' + S + ')'; }
+ function clamp() {
+ if (S <= 1) { X = 0; Y = 0; return; }
+ var mx = Math.max(0, (im.offsetWidth * S - innerWidth) / 2), my = Math.max(0, (im.offsetHeight * S - innerHeight) / 2);
+ X = Math.max(-mx, Math.min(mx, X)); Y = Math.max(-my, Math.min(my, Y));
+ }
+ function zoomTo(ns, cx, cy) {
+ ns = Math.max(1, Math.min(6, ns));
+ var px = cx - innerWidth / 2, py = cy - innerHeight / 2;
+ X = px - (px - X) * ns / S; Y = py - (py - Y) * ns / S; S = ns;
+ clamp(); apply();
+ }
+ function reset() { S = 1; X = 0; Y = 0; if (im) { im.style.transition = 'transform .2s'; apply(); setTimeout(function () { if (im) im.style.transition = ''; }, 230); } }
+ function close() { if (!ov) return; ov.style.display = 'none'; pts = {}; S = 1; X = 0; Y = 0; if (im) { im.removeAttribute('src'); apply(); } document.documentElement.style.overflow = ''; }
+ function open(src) {
+ src = nflSafeImg(src); if (!src) return;
+ if (!ov) build();
+ S = 1; X = 0; Y = 0; pts = {}; im.onload = function () { clamp(); apply(); };
+ im.src = src; apply(); ov.style.display = 'block';
+ document.documentElement.style.overflow = 'hidden';
+ try { history.pushState({ nflz: 1 }, '', location.href); } catch (e) { }
+ }
+ window.nflOpenImageZoom = open;
+ document.addEventListener('click', function (e) {
+ var t = e.target.closest && e.target.closest('img[data-nfl-zoom], #nflCbtAutoImgBox img, #cbtScreen .nfl-qimg');
+ if (!t) return;
+ e.preventDefault(); e.stopPropagation();
+ open(t.getAttribute('src'));
+ }, true);
+ document.addEventListener('keydown', function (e) {
+ if (!ov || ov.style.display === 'none') return;
+ if (e.key === 'Escape') close();
+ else if (e.key === '+' || e.key === '=') zoomTo(S * 1.3, innerWidth / 2, innerHeight / 2);
+ else if (e.key === '-') zoomTo(S / 1.3, innerWidth / 2, innerHeight / 2);
+ });
+ // Android/browser Back closes the zoom first (instead of triggering "exit test")
+ window.addEventListener('popstate', function (e) {
+ if (ov && ov.style.display !== 'none') { e.stopImmediatePropagation(); close(); try { history.pushState({ nfl: 1 }, '', location.href); } catch (x) { } }
+ }, true);
+ })();
+
+ /* ---- Admin: attach / change / remove an image on any question of a published test ---- */
+ var QI = { tid: null, idx: -1 };
+ function nflQiTests() { return (STATE.tests || []).filter(function (t) { return t && Array.isArray(t.qs) && t.qs.length && !t.isPdfPaper; }); }
+ function nflQiFind(id) { var a = nflQiTests(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+ function nflQiHtml() {
+ var t = QI.tid ? nflQiFind(QI.tid) : null;
+ if (!t) {
+ var L = nflQiTests();
+ if (!L.length) return '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">Abhi koi MCQ test publish nahi hua. Pehle test upload karo, phir yahan se questions mein image lagao.</div>';
+ return '<div class="card" style="font-size:12.5px;color:var(--muted);">Test chuno, phir har question ke saath image jodo. Student test dete waqt image par tap karke zoom kar sakega.</div>' +
+ L.map(function (x) {
+ var n = x.qs.filter(function (q) { return q && (q.img || q.image); }).length;
+ return '<button type="button" data-qi="test:' + esc(x.id) + '" class="card" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;"><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:13.5px;">' + esc(x.title) + '</div><div style="font-size:11.5px;color:var(--muted);">' + x.qs.length + ' questions • 🖼️ ' + n + ' images</div></div><span style="font-size:18px;color:var(--muted);">›</span></button>';
+ }).join('');
+ }
+ return '<button type="button" data-qi="back" class="btn btn-sm btn-soft" style="align-self:flex-start;">← Tests list</button>' +
+ '<div class="card" style="font-size:12.5px;"><b>' + esc(t.title) + '</b><div style="color:var(--muted);margin-top:2px;">Photo/diagram chuno (auto-compress hoti hai) ya image ka link paste karo.</div></div>' +
+ t.qs.map(function (q, i) {
+ var src = nflSafeImg(q.img || q.image);
+ return '<div class="card" style="display:flex;gap:10px;align-items:flex-start;">' +
+ '<div style="width:64px;height:64px;flex-shrink:0;border-radius:10px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px;">' + (src ? '<img src="' + esc(src) + '" alt="Q' + (i + 1) + ' image" data-nfl-zoom="1" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in;">' : '🖼️') + '</div>' +
+ '<div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:700;line-height:1.35;">Q' + (i + 1) + '. ' + esc(String(q.q || '').slice(0, 110)) + '</div>' +
+ '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">' +
+ '<button type="button" class="btn btn-sm btn-emerald" data-qi="pick:' + i + '">📷 ' + (src ? 'Change' : 'Add image') + '</button>' +
+ '<button type="button" class="btn btn-sm btn-soft" data-qi="url:' + i + '">🔗 Link</button>' +
+ (src ? '<button type="button" class="btn btn-sm btn-soft" data-qi="del:' + i + '" style="color:#e11d48;">🗑️</button>' : '') +
+ '</div></div></div>';
+ }).join('');
+ }
+ function nflQiPaint() { var b = document.getElementById('fullPageBody'); if (b) { var y = b.scrollTop; b.innerHTML = '<div class="stack-sm" style="width:100%;">' + nflQiHtml() + '</div>'; b.scrollTop = y; } }
+ function nflQiOpen() { QI.tid = null; openFullScreenZoomModal('🖼️ Question Images', nflQiHtml(), ''); }
+ function nflQiSave(t, idx, url, note) {
+ var q = t.qs[idx]; if (!q) return;
+ if (url) { q.img = url; delete q.image; } else { delete q.img; delete q.image; }
+ safeJsonSet(K.TESTS, STATE.tests);
+ try { pushCloudState(false); } catch (e) { console.warn('[NFL]', e); }
+ nflQiPaint();
+ toast(note || (url ? '✅ Image save ho gayi' : '🗑️ Image hata di'), 'success');
+ }
+ function nflQiCompress(file, cb) {
+ var fr = new FileReader();
+ fr.onerror = function () { cb(null); };
+ fr.onload = function () {
+ var im = new Image();
+ im.onerror = function () { cb(null); };
+ im.onload = function () {
+ var sc = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+ c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc));
+ var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+ var q = 0.82;
+ (function pass() {
+ c.toBlob(function (b) {
+ if (!b) { cb(null); return; }
+ if (b.size > 160000 && q > 0.4) { q -= 0.12; pass(); return; }
+ cb(b, c.toDataURL('image/jpeg', q));
+ }, 'image/jpeg', q);
+ })();
+ };
+ im.src = fr.result;
+ };
+ fr.readAsDataURL(file);
+ }
+ function nflQiUpload(blob, name, cb) {
+ try {
+ var cfg = getSupaConfig(), path = 'qimg/' + name;
+ fetch(cfg.url + '/storage/v1/object/nfl-pdfs/' + path, { method: 'POST', headers: buildSupaHeaders(cfg.key, { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }), body: blob })
+ .then(function (r) { cb(r && r.ok ? cfg.url + '/storage/v1/object/public/nfl-pdfs/' + path : ''); })
+ .catch(function () { cb(''); });
+ } catch (e) { cb(''); }
+ }
+ (function nflQiWire() {
+ var inp = document.createElement('input');
+ inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'nflQiFile'; inp.style.display = 'none';
+ document.body.appendChild(inp);
+ inp.addEventListener('change', function () {
+ var f = inp.files && inp.files[0], t = QI.tid ? nflQiFind(QI.tid) : null, idx = QI.idx;
+ inp.value = '';
+ if (!f || !t || idx < 0) return;
+ if (!/^image\//.test(f.type)) { toast('Sirf image file chuno.', 'error'); return; }
+ toast('⏳ Image process ho rahi hai...', 'info');
+ nflQiCompress(f, function (blob, dataUrl) {
+ if (!blob) { toast('Image padhi nahi ja saki.', 'error'); return; }
+ var nm = String(t.id || 'test').replace(/[^a-zA-Z0-9_-]/g, '_') + '_q' + (idx + 1) + '_' + Date.now() + '.jpg';
+ nflQiUpload(blob, nm, function (url) {
+ if (url) nflQiSave(t, idx, url, '✅ Image cloud par upload ho gayi (' + Math.round(blob.size / 1024) + ' KB)');
+ else nflQiSave(t, idx, dataUrl, '✅ Image test ke andar save hui (' + Math.round(dataUrl.length * 0.75 / 1024) + ' KB). Zyada images ho to cloud storage bucket ready rakho.');
+ });
+ });
+ });
+ document.addEventListener('click', function (e) {
+ var b = e.target.closest && e.target.closest('[data-qi]'); if (!b) return;
+ var v = b.getAttribute('data-qi'), p = v.split(':'), cmd = p[0], arg = p.slice(1).join(':');
+ if (cmd === 'test') { QI.tid = arg; nflQiPaint(); }
+ else if (cmd === 'back') { QI.tid = null; nflQiPaint(); }
+ else if (cmd === 'pick') { QI.idx = parseInt(arg, 10); inp.click(); }
+ else if (cmd === 'url') {
+ var t = nflQiFind(QI.tid), i = parseInt(arg, 10), cur = t && t.qs[i] ? (t.qs[i].img || t.qs[i].image || '') : '';
+ var u = window.prompt('Image ka link (https://...) paste karo:', cur);
+ if (u === null) return;
+ u = nflSafeImg(u);
+ if (!u) { toast('Valid https:// image link do.', 'error'); return; }
+ nflQiSave(t, i, u);
+ } else if (cmd === 'del') {
+ var t2 = nflQiFind(QI.tid); if (t2) nflQiSave(t2, parseInt(arg, 10), '');
+ }
+ }, true);
+ })();
+ function nflQiMountCard() {
+ var ac = document.getElementById('adminUnlockedCard');
+ if (!ac || document.getElementById('nflQiCard')) return;
+ var d = document.createElement('div');
+ d.id = 'nflQiCard'; d.className = 'card';
+ d.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><div style="font-size:24px;">🖼️</div><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:14px;">Question Images</div><div style="font-size:11.5px;color:var(--muted);">Test ke questions mein image / diagram jodo (student tap karke zoom karega)</div></div><button type="button" class="btn btn-sm btn-emerald" id="nflQiBtn">Open</button></div>';
+ ac.insertBefore(d, ac.firstChild);
+ document.getElementById('nflQiBtn').addEventListener('click', nflQiOpen);
+ }
+ nflQiMountCard();
+ setTimeout(nflQiMountCard, 1500);
+
+ /* ===== Student analytics card (owner) ===== */
+  function anDays(iso) { var t = Date.parse(iso || ''); return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000); }
+  function anAgo(iso) { var d = anDays(iso); return d === null ? '-' : (d <= 0 ? 'aaj' : d + ' din pehle'); }
+  function anBox(n, l) { return '<div style="flex:1 1 30%;min-width:84px;padding:8px;border-radius:10px;background:var(--soft);border:1px solid var(--border);text-align:center"><div style="font-size:18px;font-weight:800;color:var(--text)">' + (Number(n) || 0) + '</div><div style="font-size:10.5px;color:var(--muted)">' + l + '</div></div>'; }
+  function anTestRow(t, max) {
+    var w = max ? Math.max(4, Math.round(t.attempts * 100 / max)) : 4;
+    return '<div style="font-size:12px;color:var(--text)"><div style="display:flex;justify-content:space-between;gap:8px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.title || t.key) + '</span><b>' + t.attempts + ' attempt' + (t.avg_pct !== null && t.avg_pct !== undefined ? ' • avg ' + t.avg_pct + '%' : '') + '</b></div><div style="height:6px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:3px"><div style="height:100%;width:' + w + '%;background:#10b981"></div></div></div>';
+  }
+  function anList(title, rows, field) {
+    if (!rows || !rows.length) return '';
+    return '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">' + title + '</div>' + rows.map(function (r) {
+      return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text);padding:6px 8px;border-radius:8px;background:var(--soft)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.name || r.email) + ' <span style="color:var(--muted)">' + esc(r.email || '') + '</span></span><span style="color:var(--muted);white-space:nowrap">' + anAgo(r[field]) + '</span></div>';
+    }).join('');
+  }
+  function anRender(d) {
+    var h = '<div style="display:flex;flex-wrap:wrap;gap:6px">' + anBox(d.students, 'Students') + anBox(d.active1, 'Aaj active') + anBox(d.active7, '7 din active') + anBox(d.active30, '30 din active') + anBox(d.never_tested, 'Test nahi diya') + anBox(d.dropped, '14 din se gayab') + '</div>';
+    h += '<div style="font-size:11px;color:var(--muted)">Pichhle 7 din mein ' + (Number(d.attempts7) || 0) + ' test attempt hue. Active = login kiya ya test diya.</div>';
+    var tests = d.tests || [], max = tests.length ? tests[0].attempts : 0;
+    if (tests.length) {
+      h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">🔥 Sabse zyada solve hue</div>' + tests.slice(0, 8).map(function (t) { return anTestRow(t, max); }).join('');
+      if (tests.length > 8) h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">🧊 Sabse kam solve hue</div>' + tests.slice(-4).reverse().map(function (t) { return anTestRow(t, max); }).join('');
+    } else h += '<div style="font-size:12px;color:var(--muted)">Abhi koi test attempt server par nahi aaya.</div>';
+    var seen = {}; tests.forEach(function (t) { seen[t.key] = 1; });
+    var untouched = (STATE.tests || []).filter(function (t) { return t && t.id && !seen[String(t.id) + (Number(t.ver) > 1 ? '_v' + t.ver : '')]; });
+    if (untouched.length) h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">👀 Kisi ne nahi diya (' + untouched.length + ')</div><div style="font-size:12px;color:var(--muted)">' + untouched.slice(0, 8).map(function (t) { return esc(t.title); }).join(' • ') + (untouched.length > 8 ? ' ...' : '') + '</div>';
+    h += anList('🚪 Test chhod gaye (14 din se kuch nahi)', d.dropped_list, 'last_attempt');
+    h += anList('🆕 Judhe par abhi tak test nahi diya', d.never_list, 'since');
+    return h;
+  }
+  function anLoad() {
+    var out = $('nflAnOut'); if (!out) return;
+    if (!SRV || !STATE.adminUnlocked || !OWNER) { toast('Pehle owner password se admin login karein.', 'error'); return; }
+    out.innerHTML = '<div style="font-size:12px;color:var(--muted)">Load ho raha hai...</div>';
+    rpc('nfl_owner_analytics', { p_pass: OWNER }).then(function (d) {
+      out.innerHTML = d ? anRender(d) : '<div style="font-size:12px;color:var(--muted)">Owner password galat ya bahut zyada koshish. 10 minute baad try karein.</div>';
+    }).catch(function (e) {
+      out.innerHTML = '<div style="font-size:12px;color:var(--muted)">' + (e && e.status === 404 ? 'SQL PART 4 abhi nahi chala. analytics_part4.sql ko Supabase SQL Editor mein chalayein.' : 'Load nahi ho paaya. Net check karke dobara try karein.') + '</div>';
+    });
+  }
+  function anMount() {
+    if (!STATE.adminUnlocked || $('nflAn')) return;
+    var host = $('nflV8') || $('nflV5Adm') || $('nflV4Adm') || $('crmStudentsContainer'); if (!host || !host.parentNode) return;
+    var c = document.createElement('div'); c.id = 'nflAn'; c.className = 'card'; c.style.cssText = 'padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px';
+    c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>📊 Student Analytics</strong><button type="button" id="nflAnBtn" class="btn btn-sm btn-navy">🔄 Load</button></div><div id="nflAnOut" style="font-size:12px;color:var(--muted)">Load dabao: kitne students active hain, kaun sa test kitna solve hua aur kaun test chhod raha hai.</div>';
+    host.parentNode.insertBefore(c, host);
+    $('nflAnBtn').addEventListener('click', anLoad);
+  }
+  setInterval(anMount, 2500);
   window.__nflSrvSave = function (payload) {
     if (SRV) { if (!OWNER) return Promise.resolve(); return rpc('nfl_owner_save', { p_pass: OWNER, p_id: 'ctrl', p_payload: payload }).then(function (ok) { if (!ok) toast('The server rejected the owner password. Settings were not saved.', 'error'); }); }
     return fetch(getSupaConfig().url + '/rest/v1/nfl_app_state?on_conflict=id', { method: 'POST', headers: H({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify({ id: 'ctrl', payload: payload, updated_at: new Date().toISOString() }) });
@@ -12733,6 +13411,11 @@ try { (function nflV8() {
       rpc('nfl_student_change_pass', { p_token: TOKEN, p_old: $('stuOldPassModal').value.trim(), p_new: $('stuNewPassModal').value.trim() }).then(function (r) { if (!r.ok) { toast(emsg(r.error), 'error'); return; } window.__v9Re = true; t.click(); setTimeout(function () { window.__v9Re = false; }, 600); }).catch(offline);
     }
   }, true);
+  window.nflLb = {
+    ready: function () { return !!(sa() && TOKEN && STATE.curStu); },
+    submit: function (p) { return rpc('nfl_submit_attempt', { p_token: TOKEN, p_test_key: p.key, p_test_title: p.title, p_score: p.score, p_max: p.max, p_right: p.right, p_wrong: p.wrong, p_skip: p.skip, p_duration: p.duration }); },
+    rank: function (key) { return rpc('nfl_test_rank', { p_token: TOKEN, p_test_key: key }); }
+  };
   var prT, _p9 = pushCloudState;
   pushCloudState = function () {
     var r = _p9.apply(this, arguments);
