@@ -3905,7 +3905,7 @@
         tgChat: (safeGet(K.TG_CHAT, DEFAULT_TG_CHAT) || DEFAULT_TG_CHAT).trim(),
         emailjsServiceId: (safeGet('nfl_v9_emailjs_service', 'service_n4fk1yc') || 'service_n4fk1yc').trim(),
         emailjsTemplateId: (safeGet('nfl_v9_emailjs_template', 'template_2v7ejfj') || 'template_2v7ejfj').trim(),
-        emailjsPublicKey: (safeGet('nfl_v9_emailjs_pubkey', 'Kl15mhKbcw-W-iGlo') || 'Kl15mhKbcw-W-iGlo').trim(),
+        emailjsPublicKey: (safeGet('nfl_v9_emailjs_pubkey', 'fmNi8RP9pVYpNAiSX') || 'fmNi8RP9pVYpNAiSX').trim(),
         pendingOtp: '',
         slides: safeJsonGet(K.SLIDES, DEFAULT_SLIDES),
         slideIdx: 0,
@@ -6941,7 +6941,7 @@
 
       var EMAILJS_SERVICE_ID = 'service_n4fk1yc';
       var EMAILJS_TEMPLATE_ID = 'template_2v7ejfj';
-      var EMAILJS_PUBLIC_KEY = 'Kl15mhKbcw-W-iGlo';
+      var EMAILJS_PUBLIC_KEY = 'fmNi8RP9pVYpNAiSX';
 
       function sendRealEmailOtpViaEmailJS(toEmail, toName, otpCode, onComplete, overrideCfg) {
         var activeServiceId = ((overrideCfg && overrideCfg.serviceId) || STATE.emailjsServiceId || EMAILJS_SERVICE_ID || '').trim();
