@@ -475,6 +475,20 @@
       cursor: pointer;
     }
     .slider-dot.active { width: 18px; background: var(--gold); }
+    .slider-slide img { width: 100%; height: auto; aspect-ratio: 19 / 6; object-fit: cover; display: block; }
+    .slider-graphic.nfl-sg { aspect-ratio: 19 / 6; min-height: 0; padding: 0; overflow: hidden; position: relative; justify-content: center; }
+    .nfl-sg::before { content: ''; position: absolute; width: 190px; height: 190px; right: -40px; top: -70px; border-radius: 50%; background: rgba(255,255,255,.14); }
+    .nfl-sg::after { content: ''; position: absolute; top: 0; bottom: 0; width: 60px; left: -80px; background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-18deg); animation: nflShine 5.5s ease-in-out infinite; }
+    @keyframes nflShine { 0%, 55% { left: -80px; } 100% { left: 120%; } }
+    .nfl-sg-in { position: relative; z-index: 2; padding: 10px 92px 10px 40px; }
+    .nfl-sg-badge { display: inline-block; font-size: 9.5px; font-weight: 900; letter-spacing: .5px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35); color: #fff; }
+    .nfl-sg-title { font-size: 15px; font-weight: 900; line-height: 1.2; margin-top: 5px; text-shadow: 0 1px 6px rgba(0,0,0,.25); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .nfl-sg-sub { font-size: 10.8px; color: rgba(255,255,255,.9); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nfl-sg-emoji { position: absolute; right: 40px; top: 50%; transform: translateY(-62%); font-size: 38px; z-index: 2; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); animation: nflFloat 3.2s ease-in-out infinite; }
+    @keyframes nflFloat { 0%, 100% { transform: translateY(-62%); } 50% { transform: translateY(-78%); } }
+    .nfl-sg-cta { position: absolute; right: 38px; bottom: 8px; z-index: 3; font-size: 10.5px; font-weight: 900; padding: 4px 10px; border-radius: 999px; background: #fff; color: #0b2545; box-shadow: 0 3px 10px rgba(0,0,0,.25); cursor: pointer; }
+    .slider-dots { bottom: 6px; right: auto; left: 40px; }
+
 
     .portal-card, .exam-portal-card {
       background: var(--card);
@@ -2093,9 +2107,9 @@
     <section id="view-qbank" class="app-view">
       <div class="stack">
         <div class="card" style="background:var(--navy);color:#ffffff;">
-          <span class="badge" style="background:rgba(245,158,11,0.22);color:#fde68a;">BOOK PDF • NOTES PDF • SHORT NOTES</span>
+          <span class="badge" style="background:rgba(245,158,11,0.22);color:#fde68a;">NOTES PDF • SHORT NOTES</span>
           <h2 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;">Nursing Study Bank</h2>
-          <p style="margin:0;font-size:12px;color:#e0f2fe;">Tap any subject to open <b>Book PDFs</b>, <b>Notes PDFs</b>, and high-yield <b>Short Notes</b>.</p>
+          <p style="margin:0;font-size:12px;color:#e0f2fe;">Tap any subject to open <b>Notes PDFs</b>, and high-yield <b>Short Notes</b>.</p>
         </div>
 
         <div id="qbank-dir" class="grid-2 grid-subjects"></div>
@@ -2200,7 +2214,7 @@
             <button type="button" data-action="open-drive-vault" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#ffffff;min-height:28px;padding:3px 9px;font-size:11px;">📁 My Files</button>
           </div>
           <h2 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;">Nursing Exam Books &amp; Study PDFs</h2>
-          <p style="margin:0;font-size:12px;color:#e0f2fe;">Read Book PDFs inside the app, or order print editions via Buy Link.</p>
+          <p style="margin:0;font-size:12px;color:#e0f2fe;">Book PDF official Telegram / Drive link se lo, ya Buy Link se print edition order karo.</p>
         </div>
         <div id="booksListContainer" class="stack-sm"></div>
       </div>
@@ -2728,7 +2742,6 @@
                 <label class="label">2. NOTE CATEGORY *</label>
                 <select id="admQbankNoteType" class="select">
                   <option value="None">🚫 None (Don't Add)</option>
-                  <option value="Book PDF">📕 Book PDF</option>
                   <option value="Notes PDF">📄 Notes PDF</option>
                   <option value="Short Notes">📝 Short Notes</option>
                 </select>
@@ -2780,8 +2793,9 @@
                 <button type="button" data-action="reset-default-slides" class="btn btn-sm btn-soft">↻ Restore 4 Default Slides</button>
               </div>
               <input type="text" id="admSlideCaption" class="input" placeholder="Banner Caption (optional)" />
+              <div style="font-size:11.5px;color:var(--muted);line-height:1.5;">📐 Best size <b>19:6</b> (jaise <b>1900 x 600 px</b>). Alag size ki image apne aap 19:6 me fit ho jayegi (side me blur background ke saath).</div>
               <label class="btn btn-navy" style="cursor:pointer;">
-                📸 Upload Custom Banner Image
+                📸 Upload Banner Image (19:6)
                 <input type="file" id="admSlideFileInput" accept="image/*" class="hidden" />
               </label>
               <div id="admSlidesList" class="stack-sm"></div>
@@ -2834,6 +2848,7 @@
               </div>
               <div id="admBookCoverPreview" class="hidden" style="display:flex;align-items:center;gap:8px;"></div>
               <div id="admBookPdfStatus" style="font-size:11px;font-weight:700;color:var(--emerald-dark);">Upload Book Cover Image &amp; .PDF file directly (or paste Buy / PDF links below).</div>
+              <input type="url" id="admBookOfficialUrl" class="input" autocomplete="off" data-lpignore="true" placeholder="⭐ Official Link: Telegram channel / Drive / Website jahan book PDF mile (students seedha click karenge)" />
               <input type="url" id="admBookUrl" class="input" autocomplete="off" data-lpignore="true" placeholder="Flipkart / Amazon Buy or Affiliate URL (optional)" />
               <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;font-weight:700;margin-top:6px;cursor:pointer;"><input type="checkbox" id="admBookAff" checked style="margin-top:2px;" /><span>🤝 Ye mera <b>Affiliate / Promotion link</b> hai (students ko disclosure dikhega)</span></label>
               <div style="font-size:11px;color:var(--muted);">Tip: Amazon Associates / Flipkart Affiliate me join karke apna affiliate link yaha paste karo. Student us link se kharide to aapko commission milta hai.</div>
@@ -3236,7 +3251,7 @@
             <span id="cbtQNum" style="font-size:14.5px;font-weight:900;color:var(--text);">Question 1/20</span>
             <button type="button" data-action="cbt-mark" id="cbtFlagIconBtn" aria-label="Flag Question" style="border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px;">🚩</button>
           </div>
-          <div id="cbtQText" style="font-size:15px;font-weight:700;line-height:1.5;margin-top:2px;">Question</div>
+          <div id="cbtQText" style="font-size:15px;font-weight:700;line-height:1.5;white-space:pre-line;margin-top:2px;">Question</div>
           <div id="cbtOptsBox" class="stack-sm" style="margin-top:8px;"></div>
 
           <div class="row-between" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
@@ -3572,7 +3587,7 @@
       };
 
       // 4 Pre-Populated Nursing Updates & News Banner Slides
-      var DEFAULT_SLIDES = [
+      var DEFAULT_SLIDES_OLD_UNUSED = [
         {
           builtin: true,
           bg: 'linear-gradient(135deg, #0b2545 0%, #163e73 65%, #059669 100%)',
@@ -3806,7 +3821,7 @@
         }
       ];
 
-      var DEFAULT_ALERTS = [
+      var DEFAULT_ALERTS_OLD_UNUSED = [
         {
           tag: 'WHO & UNICEF • CLINICAL UPDATE',
           title: 'WHO 5 Moments of Hand Hygiene & Maternal-Child Immunization Protocol',
@@ -3907,11 +3922,11 @@
         emailjsTemplateId: (safeGet('nfl_v9_emailjs_template', 'template_2v7ejfj') || 'template_2v7ejfj').trim(),
         emailjsPublicKey: (safeGet('nfl_v9_emailjs_pubkey', 'fmNi8RP9pVYpNAiSX') || 'fmNi8RP9pVYpNAiSX').trim(),
         pendingOtp: '',
-        slides: safeJsonGet(K.SLIDES, DEFAULT_SLIDES),
+        slides: safeJsonGet(K.SLIDES, []),
         slideIdx: 0,
         slideTimer: null,
         homeExamFilter: 'All',
-        alerts: safeJsonGet(K.ALERTS, DEFAULT_ALERTS),
+        alerts: safeJsonGet(K.ALERTS, []),
         subjects: safeJsonGet(K.QBANK, DEFAULT_SUBJECTS),
         tests: safeJsonGet(K.TESTS, []),
         testMode: 'Live',
@@ -4452,19 +4467,59 @@
         if (STATE.vib) vibrate(24);
       }
 
-      // GPU Auto-Moving 4-Slide Banner Slider
+      var NFL_BUILTIN_SLIDES = [
+        { builtin: true, until: '2026-12-15', bg: 'linear-gradient(120deg,#7f1d1d 0%,#dc2626 55%,#f59e0b 130%)', emoji: '⏰', badge: 'LAST DATE AAJ', title: 'BHU Nursing Officer: 381 Posts', sub: 'Aaj shaam 5 baje tak apply karein', cta: 'Details', nav: 'home' },
+        { builtin: true, bg: 'linear-gradient(120deg,#0b2545 0%,#1d4ed8 60%,#06b6d4 130%)', emoji: '🎯', badge: 'AIIMS NORCET 12 • 2027', title: 'NORCET 12 ki tayari abhi se', sub: 'Stage-I 10 Apr 2027 (tentative) • Free mock tests', cta: 'Test do', nav: 'tests' },
+        { builtin: true, bg: 'linear-gradient(120deg,#064e3b 0%,#059669 60%,#a3e635 140%)', emoji: '📝', badge: 'NEW • STATEMENT TESTS', title: 'Statement-wise MCQ Practice', sub: '20 questions • instant result & rationale', cta: 'Start', nav: 'tests' },
+        { builtin: true, until: '2027-01-15', bg: 'linear-gradient(120deg,#312e81 0%,#6d28d9 60%,#ec4899 140%)', emoji: '🚆', badge: 'RRB NURSING SUPERINTENDENT', title: 'CBT ho chuka • Answer Key awaited', sub: 'CEN 05/2026 • 23 & 25 Nov 2026 exam', cta: 'Practice', nav: 'tests' }
+      ];
+      function nflHomeSlides() {
+        var t = nflTodayStr();
+        var fresh = NFL_BUILTIN_SLIDES.filter(function (s) { return !s.until || s.until >= t; });
+        var mine = (STATE.slides || []).filter(function (s) { return s && !s.builtin && s.img; });
+        return mine.concat(fresh);
+      }
+      function nflSlideCompose(file, cb) {
+        try {
+          var r = new FileReader();
+          r.onload = function (e) {
+            var im = new Image();
+            im.onload = function () {
+              var W = 1140, H = 360, c = document.createElement('canvas'); c.width = W; c.height = H;
+              var x = c.getContext('2d'), ir = im.width / im.height, tr = 19 / 6;
+              if (Math.abs(ir / tr - 1) < 0.12) { x.drawImage(im, 0, 0, W, H); }
+              else {
+                var s = Math.max(W / im.width, H / im.height);
+                try { x.filter = 'blur(16px)'; } catch (e1) { }
+                x.drawImage(im, (W - im.width * s) / 2, (H - im.height * s) / 2, im.width * s, im.height * s);
+                try { x.filter = 'none'; } catch (e2) { }
+                x.fillStyle = 'rgba(0,0,0,0.28)'; x.fillRect(0, 0, W, H);
+                var k = Math.min(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+                x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+              }
+              cb(c.toDataURL('image/jpeg', 0.86));
+            };
+            im.onerror = function () { cb(''); };
+            im.src = e.target.result;
+          };
+          r.onerror = function () { cb(''); };
+          r.readAsDataURL(file);
+        } catch (e) { cb(''); }
+      }
+
+      // GPU Auto-Moving Banner Slider (19:6)
       function renderHomeSlider() {
         var shell = document.getElementById('homeBannerSlider');
         if (!shell) return;
         if (STATE.slideTimer) { clearInterval(STATE.slideTimer); STATE.slideTimer = null; }
 
-        if (!STATE.slides.length) {
-          STATE.slides = DEFAULT_SLIDES.slice();
-        }
-        if (STATE.slideIdx >= STATE.slides.length) STATE.slideIdx = 0;
+        if (STATE.slideIdx >= nflHomeSlides().length) STATE.slideIdx = 0;
 
-        var slidesHtml = STATE.slides.map(function (s) {
+        var slidesHtml = nflHomeSlides().map(function (s) {
           if (s.builtin) {
+            return '<div class="slider-slide"><div class="slider-graphic nfl-sg" style="background:' + esc(s.bg) + ';"><div class="nfl-sg-in"><span class="nfl-sg-badge">' + esc(s.badge) + '</span><div class="nfl-sg-title">' + esc(s.title) + '</div><div class="nfl-sg-sub">' + esc(s.sub) + '</div></div><div class="nfl-sg-emoji">' + (s.emoji || '🩺') + '</div>' + (s.cta ? '<span class="nfl-sg-cta" data-nav="' + esc(s.nav || 'tests') + '">' + esc(s.cta) + ' →</span>' : '') + '</div></div>';
+          }
+          if (false) {
             return '<div class="slider-slide">' +
               '<div class="slider-graphic" style="background:' + esc(s.bg) + ';justify-content:center;">' +
                 '<div>' +
@@ -4481,10 +4536,10 @@
           '</div>';
         }).join('');
 
-        var controlsHtml = STATE.slides.length > 1
+        var controlsHtml = nflHomeSlides().length > 1
           ? '<button type="button" class="slider-arrow slider-arrow-prev" data-action="slide-prev" aria-label="Previous Slide">‹</button>' +
             '<button type="button" class="slider-arrow slider-arrow-next" data-action="slide-next" aria-label="Next Slide">›</button>' +
-            '<div class="slider-dots">' + STATE.slides.map(function (_, i) {
+            '<div class="slider-dots">' + nflHomeSlides().map(function (_, i) {
               return '<button type="button" class="slider-dot' + (i === STATE.slideIdx ? ' active' : '') + '" data-action="slide-dot" data-val="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
             }).join('') + '</div>'
           : '';
@@ -4502,7 +4557,7 @@
           if (Math.abs(dx) > 40) goToSlide(STATE.slideIdx + (dx < 0 ? 1 : -1));
         };
 
-        if (STATE.slides.length > 1) {
+        if (nflHomeSlides().length > 1) {
           STATE.slideTimer = setInterval(function () {
             if (STATE.view === 'home') goToSlide(STATE.slideIdx + 1);
           }, 3500);
@@ -4510,8 +4565,8 @@
       }
 
       function goToSlide(idx) {
-        if (!STATE.slides.length) return;
-        STATE.slideIdx = (idx + STATE.slides.length) % STATE.slides.length;
+        if (!nflHomeSlides().length) return;
+        STATE.slideIdx = (idx + nflHomeSlides().length) % nflHomeSlides().length;
         var track = document.getElementById('sliderTrack');
         if (track) track.style.transform = 'translate3d(-' + (STATE.slideIdx * 100) + '%,0,0)';
         var dots = document.querySelectorAll('.slider-dot');
@@ -4533,10 +4588,55 @@
         }).join('');
       }
 
+
+      var NFL_APP_URL = 'https://nursing-first-live-nfl.vercel.app/';
+      var NFL_BUILTIN_ALERTS = [
+        { builtin: true, until: '2026-12-15', tag: 'BHU • LAST DATE AAJ', time: '15 Dec 2026', title: 'BHU Nursing Officer (Advt. 06/2026-27): 381 Posts - Aaj Last Date',
+          body: 'Online application ki last date 15 Dec 2026, shaam 5:00 baje. Form abhi submit karein.',
+          detail: 'Post: Nursing Officer (Group B)\nVacancy: 381\nLast date: 15 December 2026, 5:00 PM\nSelection: CBT + skill test (exam date abhi announce nahi)\n\nNote: Details third-party sources se li gayi hain. Apply karne se pehle official notice zaroor check karein.', link: 'https://bhu.ac.in' },
+        { builtin: true, until: '2026-12-15', tag: 'JHARKHAND CHO • LAST DATE AAJ', time: '15 Dec 2026', title: 'JRHMS Jharkhand CHO: 1,038 Posts - Last Date 15 Dec',
+          body: 'Community Health Officer ki 1,038 posts ke liye last date 15 Dec 2026 (pehle 22 Nov thi, extend hui).',
+          detail: 'Post: Community Health Officer (CHO)\nVacancy: 1,038\nLast date: 15 December 2026 (extended)\n\nNote: Official website par confirm karein.' },
+        { builtin: true, until: '2026-12-31', tag: 'OSSSC ODISHA • UPDATE', time: 'Dec 2026', title: 'OSSSC Nursing Officer (5,989 Posts): Result Out, Document Verification 8 Dec se',
+          body: 'Odisha Nursing Officer result aa chuka hai. Selected candidates ka document verification 8 Dec 2026 se shuru.',
+          detail: 'Posts: 5,989\nResult: Out\nDocument verification: 8 December 2026 se\n\nNote: Official OSSSC website par schedule check karein.' },
+        { builtin: true, until: '2027-01-15', tag: 'RRB • ANSWER KEY AWAITED', time: 'Nov-Dec 2026', title: 'RRB Nursing Superintendent (CEN 05/2026): CBT ho chuka, Answer Key ka intezar',
+          body: '365 posts. CBT 23 aur 25 Nov 2026 ko hua. Official answer key / response sheet abhi aani baaki hai.',
+          detail: 'Exam: CEN 05/2026 Nursing Superintendent\nPosts: 365\nCBT dates: 23 & 25 November 2026\nAnswer key: awaited\n\nNote: Official RRB website par notice check karte rahein.' },
+        { builtin: true, until: '2027-01-24', tag: 'MAHARASHTRA • MPSC', time: '24 Jan 2027', title: 'MPSC Staff Nurse (3,911 Posts): Prelims 24 Jan 2027',
+          body: 'Applications 29 Nov 2026 ko band hui. Prelims exam ki nayi date 24 Jan 2027 (corrigendum ke baad).',
+          detail: 'Posts: 3,911\nApplication closed: 29 November 2026\nPrelims: 24 January 2027 (corrigendum 6 Nov 2026)\n\nNote: Official MPSC notice se confirm karein.' },
+        { builtin: true, until: '2027-01-17', tag: 'HARYANA • HSSC', time: '17 Jan 2027 (tentative)', title: 'HSSC Staff Nurse & Sister Tutor: Exam tentatively 17 Jan 2027',
+          body: 'Haryana staff nurse exam ki tentative date 17 Jan 2027. Official admit card notice ka intezar karein.' },
+        { builtin: true, until: '2027-04-30', tag: 'AIIMS • NORCET 12', time: 'Feb-Apr 2027', title: 'AIIMS NORCET 12: Notification Feb 2027 tak expected, Stage-I 10 Apr 2027 (tentative)',
+          body: 'NORCET 11 complete ho chuka hai. NORCET 12 ka notification Feb 2027 ke aas-paas expected hai. Abhi se tayari shuru karein.',
+          detail: 'NORCET 12 (tentative):\nNotification: ~20-24 Feb 2027\nStage-I: 10 April 2027\nStage-II: 30 April 2027\n\nYe dates tentative hain. Official aiimsexams.ac.in par check karein.', link: 'https://www.aiimsexams.ac.in' }
+      ];
+      var NFL_LEGACY_ALERT_TITLES = ['WHO 5 Moments of Hand Hygiene & Maternal-Child Immunization Protocol', 'Indian Nursing Council (INC) Competency Guidelines & State CHO Protocols'];
+      function nflTodayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+      function nflHomeAlerts() {
+        var t = nflTodayStr();
+        var mine = (STATE.alerts || []).filter(function (a) { return a && !a.builtin && !(a.until && a.until < t) && NFL_LEGACY_ALERT_TITLES.indexOf(a.title) === -1; });
+        var fresh = NFL_BUILTIN_ALERTS.filter(function (a) { return !a.until || a.until >= t; });
+        return mine.concat(fresh);
+      }
+      function nflAlertShareText(a) {
+        return '📢 ' + (a.tag || 'Nursing Update') + '\n' + (a.title || '') + '\n\n' + (a.body || '') + '\n\n👉 Nursing First Live app: ' + NFL_APP_URL;
+      }
+      function nflShareAlert(idx, tg) {
+        var a = nflHomeAlerts()[idx]; if (!a) return;
+        var txt = nflAlertShareText(a);
+        if (tg || !navigator.share) {
+          window.open('https://t.me/share/url?url=' + encodeURIComponent(NFL_APP_URL) + '&text=' + encodeURIComponent((a.tag ? '📢 ' + a.tag + '\n' : '') + a.title + '\n\n' + (a.body || '')), '_blank');
+        } else {
+          navigator.share({ title: a.title, text: txt }).catch(function () { });
+        }
+      }
+
       function renderHomeAlerts() {
         var box = document.getElementById('homeAlertsFeed');
         if (!box) return;
-        box.innerHTML = STATE.alerts.map(function (a, idx) {
+        box.innerHTML = nflHomeAlerts().map(function (a, idx) {
           var imgs = (a.images && a.images.length)
             ? '<div class="dual-img-grid">' + a.images.map(function (u) { return '<img src="' + u + '" alt="Alert" />'; }).join('') + '</div>'
             : '';
@@ -4548,13 +4648,17 @@
             '<div style="font-weight:900;font-size:14.5px;color:var(--text);">' + esc(a.title) + '</div>' +
             '<div style="font-size:12.5px;color:var(--muted);">' + esc(a.body) + '</div>' +
             imgs +
-            '<div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-top:2px;">📖 Read Full News &amp; Complete Details →</div>' +
+            '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:2px;">' +
+              '<span style="font-size:11.5px;font-weight:800;color:var(--navy);flex:1;">📖 Read Full News →</span>' +
+              '<button type="button" data-action="share-alert-tg" data-val="' + idx + '" class="btn btn-sm btn-soft" style="min-height:30px;padding:3px 9px;">✈️ Telegram</button>' +
+              '<button type="button" data-action="share-alert" data-val="' + idx + '" class="btn btn-sm btn-soft" style="min-height:30px;padding:3px 9px;">📤 Share</button>' +
+            '</div>' +
           '</div>';
         }).join('');
       }
 
       function openNewsFullScreen(idx) {
-        var a = STATE.alerts[idx];
+        var a = nflHomeAlerts()[idx];
         if (!a) return;
         vibrate(14);
         openFullPageScreen('📰 Nursing News & Update',
@@ -4597,6 +4701,10 @@
               '<div style="font-size:14px;line-height:1.65;color:var(--text);white-space:pre-line;margin-top:4px;">' + esc(a.body) + '</div>' +
               detailBlockHtml +
               linkCardHtml +
+              '<div class="row" style="gap:8px;margin-top:6px;">' +
+                '<button type="button" data-action="share-alert-tg" data-val="' + idx + '" class="btn btn-navy" style="flex:1;">✈️ Telegram par share</button>' +
+                '<button type="button" data-action="share-alert" data-val="' + idx + '" class="btn btn-emerald" style="flex:1;">📤 Share</button>' +
+              '</div>' +
               '<div style="padding:10px;border-radius:10px;background:var(--soft);font-size:12px;color:var(--muted);margin-top:4px;">' +
                 '✅ Verified by <b>Nursing First Live (NFL)</b>' +
               '</div>' +
@@ -4683,7 +4791,7 @@
           return '<div class="card stack-sm" style="justify-content:space-between;">' +
             '<div>' +
               '<div style="font-weight:900;font-size:13.5px;line-height:1.3;">' + esc(s.name) + '</div>' +
-              '<div style="font-size:11px;color:var(--muted);margin-top:3px;">📕 ' + bookCnt + ' Book • 📄 ' + pdfCnt + ' PDF • 📝 ' + shortCnt + ' Short</div>' +
+              '<div style="font-size:11px;color:var(--muted);margin-top:3px;">📄 ' + pdfCnt + ' PDF • 📝 ' + shortCnt + ' Short</div>' +
             '</div>' +
             '<button type="button" data-action="qbank-notes" data-val="' + i + '" class="btn btn-sm btn-navy" style="width:100%;">📚 Open Notes & PDFs →</button>' +
           '</div>';
@@ -5070,7 +5178,7 @@
         var badge = document.getElementById('qbankSubjectCountBadge');
         if (badge) badge.textContent = items.length + ' TOPICS';
 
-        var cats = ['All', 'Book PDF', 'Notes PDF', 'Short Notes'];
+        var cats = ['All', 'Notes PDF', 'Short Notes'];
         var fBar = document.getElementById('qbankNotesFilterBar');
         if (fBar) {
           fBar.innerHTML = cats.map(function (c) {
@@ -5080,7 +5188,7 @@
         }
 
         var filtered = items.filter(function (it) {
-          return STATE._curQbankFilter === 'All' || it.category === STATE._curQbankFilter;
+          return it.category !== 'Book PDF' && (STATE._curQbankFilter === 'All' || it.category === STATE._curQbankFilter);
         });
 
         var contentEl = document.getElementById('qbankNotesContent');
@@ -5819,7 +5927,7 @@
               '<span class="badge badge-navy">Question ' + (idx + 1) + ' of ' + rec.qs.length + '</span>' +
               statusBadge +
             '</div>' +
-            '<div style="font-size:15.5px;font-weight:800;line-height:1.5;">' + esc(item.q) + '</div>' +
+            '<div style="font-size:15.5px;font-weight:800;line-height:1.5;white-space:pre-line;">' + esc(item.q) + '</div>' +
             ((item.img || item.image) ? '<div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;"><img src="' + esc(item.img || item.image) + '" alt="Question image" style="max-width:100%;max-height:260px;" /></div>' : '') +
             '<div class="stack-sm" style="margin-top:4px;">' + optsHtml + '</div>' +
             '<div style="padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--emerald);font-size:13px;">' +
@@ -6197,7 +6305,7 @@
         var timerBannerHtml = '';
         if (st === 'Upcoming' && t.liveStartAt && Number(t.liveStartAt) > nowMs) {
           timerBannerHtml = '<div style="margin-top:5px;"><span class="live-countdown-pill">⏳ Starts in <span data-countdown-target="' + Number(t.liveStartAt) + '">' + formatCountdownMs(Number(t.liveStartAt) - nowMs) + '</span></span></div>';
-        } else if (t.testMode === 'Live' && !isResultReady && t.resultAt && Number(t.resultAt) > nowMs) {
+        } else if (t.testMode === 'Live' && !isResultReady && t.resultAt && Number(t.resultAt) > nowMs && STATE.solvedTests[getSolvedTestKey(t.title)]) {
           timerBannerHtml = '<div style="margin-top:5px;"><span class="live-countdown-pill">🏆 Result in <span data-countdown-target="' + Number(t.resultAt) + '">' + formatCountdownMs(Number(t.resultAt) - nowMs) + '</span></span></div>';
         }
 
@@ -6252,6 +6360,7 @@
               '<span style="font-size:11.5px;color:var(--muted);font-weight:700;">' + countText + '</span>' +
             '</div>' +
             '<div class="row" style="gap:6px;">' +
+              '<button type="button" data-action="share-test" data-val="' + esc(uid) + '" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 8px;" title="Share test">📤</button>' +
               '<button type="button" data-action="toggle-save-test" data-val="' + esc(uid) + '" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 8px;" title="Bookmark">' + (isSaved ? '🔖' : '☆') + '</button>' +
               actionBtnHtml +
             '</div>' +
@@ -6744,7 +6853,9 @@
             var coverSrc = b.coverImg || makeSvgBookCover(b.title, b.tag || 'Nursing Guide', cols[0], cols[1]);
             var hasPdf = !!(b.pdfId || b.pdfDataUrl || b.pdfUrl);
 
-            var readPdfBtn = '<button type="button" data-action="book-pdf-seen" data-val="' + i + '" class="btn btn-sm btn-navy" style="flex:1;">📖 Read PDF</button>';
+            var readPdfBtn = b.officialUrl
+              ? '<a href="' + esc(b.officialUrl) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.officialUrl) + '" class="btn btn-sm btn-navy" style="flex:1;">📲 Book PDF - Official Link ↗</a>'
+              : '<span class="btn btn-sm btn-soft" style="flex:1;opacity:.65;cursor:default;">🔗 Official link jald aayega</span>';
             var downloadPdfBtn = '<button type="button" data-action="book-pdf-download" data-val="' + i + '" class="btn btn-sm btn-emerald" style="flex:1;">⬇️ Download PDF</button>';
             var buyBtnHtml = b.url
               ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.url) + '" class="btn btn-sm btn-gold" style="flex:1;">🛒 Buy Book ↗</a>'
@@ -6780,7 +6891,7 @@
         admBox.innerHTML = STATE.books.map(function (b, i) {
           var hasPdf = !!(b.pdfId || b.pdfDataUrl || b.pdfUrl);
           return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-            '<div style="min-width:0;flex:1;"><b>📘 ' + esc(b.title) + '</b><div style="font-size:10.5px;color:var(--muted);">' + (hasPdf ? '📕 PDF Attached • ' : '') + esc(b.price || '') + '</div></div>' +
+            '<div style="min-width:0;flex:1;"><b>📘 ' + esc(b.title) + '</b><div style="font-size:10.5px;color:var(--muted);">' + (b.officialUrl ? '✅ Official link set • ' : '⚠️ Official link nahi • ') + esc(b.price || '') + '</div></div>' +
             '<div class="row" style="gap:4px;flex-shrink:0;">' +
               '<button type="button" data-action="edit-book" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Book">✏️ Edit</button>' +
               '<button type="button" data-action="delete-book" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete Book">🗑️</button>' +
@@ -8181,6 +8292,8 @@
             break;
           }
           case 'open-news-fullscreen': openNewsFullScreen(parseInt(val, 10) || 0); break;
+          case 'share-alert': nflShareAlert(parseInt(val, 10) || 0, false); break;
+          case 'share-alert-tg': nflShareAlert(parseInt(val, 10) || 0, true); break;
           case 'android-perm-choice': {
             closeAndroidNotifPermDialog();
             safeSet('nfl_v9_notif_prompted', '1');
@@ -8438,6 +8551,22 @@
             renderTestsView();
             pushCloudState(false);
             toast('All 24 Nursing Exams restored!', 'success');
+            break;
+          }
+          case 'share-test': {
+            var shT = null;
+            for (var shI = 0; shI < STATE.tests.length; shI++) { if (getTestUniqueId(STATE.tests[shI], shI) === val) { shT = STATE.tests[shI]; break; } }
+            if (!shT) break;
+            var shUrl = 'https://nursing-first-live-nfl.vercel.app/?t=' + encodeURIComponent(val);
+            var shQ = shT.isPdfPaper ? (shT.qCount || 100) : (shT.qs ? shT.qs.length : (shT.qCount || 20));
+            var shTxt = '📝 *' + shT.title + '*\n' + shQ + ' Questions • ' + shT.duration + ' Mins\nNursing First Live par ye test abhi attempt karo 👇';
+            if (navigator.share) {
+              navigator.share({ title: shT.title, text: shTxt, url: shUrl }).catch(function () { });
+            } else {
+              try { if (navigator.clipboard) navigator.clipboard.writeText(shUrl); } catch (eSh) { }
+              toast('Test link copied. WhatsApp khul raha hai...', 'success');
+              window.open('https://wa.me/?text=' + encodeURIComponent(shTxt + '\n' + shUrl), '_blank');
+            }
             break;
           }
           case 'open-published-test': {
@@ -9217,7 +9346,7 @@
 
           case 'add-subject-note': {
             var rawSIdx = parseInt(document.getElementById('admQbankSubjectSelect').value, 10);
-            var noteType = document.getElementById('admQbankNoteType').value || 'Book PDF';
+            var noteType = document.getElementById('admQbankNoteType').value || 'Notes PDF';
             if (isNaN(rawSIdx) || rawSIdx < 0 || noteType === 'None') {
               toast('Selected "None": QBank note not added.', 'info');
               break;
@@ -9299,7 +9428,7 @@
             break;
           }
           case 'reset-default-slides':
-            STATE.slides = DEFAULT_SLIDES.slice();
+            STATE.slides = [];
             STATE.slideIdx = 0;
             safeJsonSet(K.SLIDES, STATE.slides);
             pushCloudState();
@@ -9353,8 +9482,9 @@
             var bPdfUrl = (document.getElementById('admBookPdfUrl').value || '').trim();
             var bDraftPdf = STATE._draftBookPdfDataUrl || '';
             var bDraftCover = STATE._draftBookCoverImg || '';
-            if (!bt || (!bu && !bPdfUrl && !bDraftPdf)) {
-              toast('Enter Book Title and at least a Buy Link or Book PDF.', 'error');
+            var bOfficial = ((document.getElementById('admBookOfficialUrl') || {}).value || '').trim();
+            if (!bt || (!bu && !bPdfUrl && !bDraftPdf && !bOfficial)) {
+              toast('Enter Book Title and at least a Buy Link, Official Link or Book PDF.', 'error');
               return;
             }
             function saveBookItem(savedPdfId, uploadedCloudPdfUrl) {
@@ -9369,6 +9499,7 @@
                 coverImg: bDraftCover || '',
                 coverColors: ['#0f766e', '#0d9488'],
                 url: bu,
+                officialUrl: bOfficial,
                 affiliate: !!bu && !!((document.getElementById('admBookAff') || {}).checked),
                 pdfUrl: finalPdfUrl,
                 pdfId: savedPdfId || '',
@@ -9380,7 +9511,7 @@
               renderBooksStore();
               STATE._draftBookPdfDataUrl = '';
               STATE._draftBookCoverImg = '';
-              ['admBookTitle', 'admBookAuthor', 'admBookPrice', 'admBookUrl', 'admBookPdfUrl'].forEach(function (id) {
+              ['admBookTitle', 'admBookAuthor', 'admBookPrice', 'admBookUrl', 'admBookPdfUrl', 'admBookOfficialUrl'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) el.value = '';
               });
@@ -9997,8 +10128,8 @@
           var f = e.target.files && e.target.files[0];
           if (!f) return;
           var cap = (document.getElementById('admSlideCaption').value || '').trim();
-          compressImage(f, function (url) {
-            if (!url) return;
+          nflSlideCompose(f, function (url) {
+            if (!url) { toast('Image load nahi hui. Dusri image try karein.', 'error'); return; }
             STATE.slides.unshift({ builtin: false, img: url, caption: cap });
             safeJsonSet(K.SLIDES, STATE.slides);
             document.getElementById('admSlideCaption').value = '';
@@ -11543,6 +11674,7 @@
               '<div><label class="label">PRICE</label><input type="text" id="edBookPrice" class="input" value="' + esc(b.price || '') + '" /></div>' +
             '</div>' +
             '<div><label class="label">TAG BADGE</label><input type="text" id="edBookTag" class="input" value="' + esc(b.tag || '') + '" /></div>' +
+            '<div><label class="label">⭐ OFFICIAL LINK (Telegram / Drive / Website)</label><input type="url" id="edBookOfficial" class="input" placeholder="https://t.me/..." value="' + esc(b.officialUrl || '') + '" /></div>' +
             '<div><label class="label">FLIPKART / BUY URL</label><input type="url" id="edBookUrl" class="input" value="' + esc(b.url || '') + '" /></div>' +
             '<div><label class="label">EXTERNAL PDF / DRIVE LINK</label><input type="url" id="edBookPdfUrl" class="input" value="' + esc(b.pdfUrl || '') + '" /></div>' +
           '</div>',
@@ -12013,6 +12145,7 @@
             bk.price = (document.getElementById('edBookPrice').value || '').trim();
             bk.tag = (document.getElementById('edBookTag').value || '').trim();
             bk.url = (document.getElementById('edBookUrl').value || '').trim();
+            bk.officialUrl = ((document.getElementById('edBookOfficial') || {}).value || '').trim();
             bk.pdfUrl = (document.getElementById('edBookPdfUrl').value || '').trim();
             if (STATE._editBookCoverImg) bk.coverImg = STATE._editBookCoverImg;
             if (STATE._editBookPdfDataUrl) {
@@ -12575,11 +12708,27 @@ try { (function nflV4() {
     { id: 'cho', name: 'CHO (Community Health Officer) - NHM state exams', org: 'State NHM / Health Depts', post: 'Community Health Officer', tba: true, vac: '20,000+ posts (expected, state-wise)', elig: 'B.Sc. Nursing / CHO bridge programme (varies by state)', note: 'Dates will be announced with each state notification. Keep checking the official website of your state.' },
     { id: 'rajnhm', name: 'Rajasthan NHM / State Staff Nurse', org: 'State Health Dept', post: 'Staff Nurse / Nursing Officer', tba: true, vac: '2000+ expected', note: 'Recruitment expected - awaiting the official notification.' }
   ];
-  function exams() { return Array.isArray(STATE.ctrl.exams) ? STATE.ctrl.exams : SEED; }
+
+  var NFL_EX_PATCH = {
+    pgi2026: { dates: [['Notification', '9 Sep 2026'], ['Apply', '10 Sep - 3 Oct 2026'], ['CBT', '18 Nov 2026 (postponed from 21 Oct)'], ['Result', 'Declared 1 Dec 2026 - 1,183 shortlisted'], ['Scorecard', '3 Dec 2026 (download till 31 Jan 2027)'], ['Next stage', 'Document scrutiny']], vac: '243 posts' },
+    rrb0526: { dates: [['Notification', '14 Sep 2026'], ['Apply', '15 Sep - 14 Oct 2026'], ['CBT', '23 & 25 Nov 2026 (done)'], ['Answer Key', 'Released 8 Dec 2026'], ['Objections', 'Closed 14 Dec 2026'], ['Result', 'Awaited (no official date)']] },
+    ssc2026: { dates: [['Notification', '13 Apr 2026'], ['CBT', '16 - 26 Sep 2026 (done)'], ['Answer Key', '9 Oct 2026 (objections till 12 Oct)'], ['Result', 'Awaited - check ssc.gov.in']] },
+    norcet11: { dates: [['Apply', '24 Jul - 13 Aug 2026'], ['Stage I', '12 Sep 2026 (done)'], ['Stage II', '30 Sep 2026 (done)'], ['Stage II Result', '10 Oct 2026'], ['Choice filling', '30 Oct - 6 Nov 2026 (single round)'], ['Next', 'Joining as per allotted AIIMS notice']] }
+  };
+  var NFL_EX_NEW = [
+    { id: 'bhu2026', name: 'BHU Nursing Officer (Advt. 06/2026-27)', org: 'BHU Varanasi', post: 'Nursing Officer (Group B)', regStart: '2026-11-16', regEnd: '2026-12-15', dates: [['Advertisement', '16 Nov 2026'], ['Last date', '15 Dec 2026, 5:00 PM'], ['Exam', 'CBT + skill test (date awaited)']], vac: '381 posts', link: 'https://bhu.ac.in' }
+  ];
+  function exams() {
+    var base = Array.isArray(STATE.ctrl.exams) ? STATE.ctrl.exams : SEED, ids = {};
+    base.forEach(function (e) { if (e && e.id) ids[e.id] = 1; });
+    var out = base.map(function (e) { return (e && NFL_EX_PATCH[e.id]) ? Object.assign({}, e, NFL_EX_PATCH[e.id]) : e; });
+    NFL_EX_NEW.forEach(function (e) { if (!ids[e.id]) out.push(e); });
+    return out;
+  }
   window.__nflExams = exams;
   function stat(e) { var n = Date.now(), ex = e.exam ? Date.parse(e.exam + 'T00:00:00') : 0, ee = e.examEnd ? Date.parse(e.examEnd + 'T23:59:59') : (ex ? ex + DAY - 1 : 0), rs = e.regStart ? Date.parse(e.regStart + 'T00:00:00') : 0, re = e.regEnd ? Date.parse(e.regEnd + 'T23:59:59') : 0; if (e.tba || (!ex && !rs)) return 'tba'; if (ee && n > ee) return 'past'; if (rs && re && n >= rs && n <= re) return 'open'; return 'up'; }
   var CH = { open: ['🟢 Registration Open', '#0f9d73'], up: ['🔵 Upcoming', '#2563eb'], past: ['⚪ Past', '#64748b'], tba: ['🟡 Dates TBA', '#d97706'] }, ORD = { open: 0, up: 1, tba: 2, past: 3 };
-  function when(e, s) { var n = Date.now(); if (s === 'past') return Math.max(0, Math.floor((n - Date.parse((e.examEnd || e.exam) + 'T00:00:00')) / DAY)) + ' days ago'; if (s === 'open') return 'Apply by: ' + Math.max(0, Math.ceil((Date.parse(e.regEnd + 'T23:59:59') - n) / DAY)) + ' days left'; var d = Math.ceil((Date.parse(e.exam + 'T00:00:00') - n) / DAY); return d > 0 ? d + (d === 1 ? ' day left' : ' days left') : 'Starting soon'; }
+  function when(e, s) { var n = Date.now(); if (s === 'up' && !e.exam) return 'Exam date awaited'; if (s === 'past') return Math.max(0, Math.floor((n - Date.parse((e.examEnd || e.exam) + 'T00:00:00')) / DAY)) + ' days ago'; if (s === 'open') return 'Apply by: ' + Math.max(0, Math.ceil((Date.parse(e.regEnd + 'T23:59:59') - n) / DAY)) + ' days left'; var d = Math.ceil((Date.parse(e.exam + 'T00:00:00') - n) / DAY); return d > 0 ? d + (d === 1 ? ' day left' : ' days left') : 'Starting soon'; }
   function card(e) {
     var s = stat(e), c = CH[s];
     return '<details class="v4c" style="--ac:' + c[1] + '"><summary><div class="v4h"><b>' + esc(e.name) + '</b><span class="v4s" style="background:' + c[1] + '">' + c[0] + '</span></div><div class="v4m">' + esc(e.org || '') + (s !== 'tba' ? ' • ⏳ ' + when(e, s) : '') + '</div></summary><div class="v4b">' +
@@ -12627,17 +12776,23 @@ try { (function nflV4() {
 try { (function nflV5() {
   function $(i) { return document.getElementById(i); }
   var NS = [
-    { id: 'n1', cat: 'Result', date: '2026-11-20', title: 'OSSSC Nursing Officer Result 2026 declared', summary: 'The Odisha Sub-ordinate Staff Selection Commission has released the Nursing Officer result. Document verification begins on 8 December.', body: 'The Odisha Sub-ordinate Staff Selection Commission (OSSSC) declared the Nursing Officer 2026 result on 20 November 2026 at osssc.gov.in.\nThe computer-based recruitment examination was held on 22 and 23 September 2026. The provisional answer key and response sheets were released on 29 September 2026, followed by a revised answer key on 9 November 2026.\nNext steps: document verification (DV) intimation letters can be downloaded from 1 December 2026, and document verification begins on 8 December 2026.\nThe reported number of vacancies differs between sources, so please check the official advertisement before relying on any figure.', link: 'https://osssc.gov.in' },
-    { id: 'n2', cat: 'Exam Update', date: '2026-10-19', title: 'PGIMER Nursing Officer exam rescheduled to 18 November', summary: 'The CBT originally planned for 21 October was moved to 18 November (afternoon shift) for 243 posts.', body: 'PGIMER Chandigarh issued a revised notice on 19 October 2026 announcing that the Nursing Officer (Group B) computer-based test would be held on 18 November 2026 in the afternoon shift, instead of the earlier date of 21 October 2026.\nThe recruitment covers 243 posts. Applications ran from 10 September to 3 October 2026, and admit cards were released on 5 November 2026.\nExam pattern: 100 multiple-choice questions, 100 marks, 100 minutes.\nThe result has not been announced yet. Follow pgimer.edu.in for updates.', link: 'https://pgimer.edu.in' },
-    { id: 'n3', cat: 'Exam Notice', date: '2026-10-18', title: 'RRB Paramedical CEN 05/2026: CBT on 23 and 25 November', summary: 'Railway Recruitment Boards published the tentative CBT schedule for paramedical categories, including Nursing Superintendent.', body: 'On 18 October 2026 the Railway Recruitment Boards released the tentative computer-based test schedule for the Paramedical categories under CEN 05/2026. The CBT was scheduled for 23 and 25 November 2026.\nThe notification was released on 14 September 2026 and applications were accepted from 15 September to 14 October 2026. Sources report roughly 560 vacancies across nine categories, with Nursing Superintendent as the largest category.\nKeep checking your regional RRB website for the answer key and result.', link: 'https://www.rrbcdg.gov.in' },
-    { id: 'n4', cat: 'Answer Key', date: '2026-10-09', title: 'SSC Nursing Officer answer key released; result awaited', summary: 'Objections were open from 9 to 12 October. The commission has not announced a result date.', body: 'The Staff Selection Commission released the provisional answer key and response sheets for the Nursing Officer post (Selection Post Phase-XIV/2026) on 9 October 2026. The examination was held from 16 to 26 September 2026.\nThe objection window ran from 9 October to 12 October 2026, with a fee of Rs 50 per question.\nThe final result date has not been announced. Check ssc.gov.in for updates.', link: 'https://ssc.gov.in' },
-    { id: 'n5', cat: 'Answer Key', date: '2026-11-16', title: 'KEA releases Nursing Officer GK answer key', summary: 'The provisional key for the General Knowledge papers is out; objections were accepted until 18 November.', body: 'The Karnataka Examinations Authority (KEA) released the provisional answer key for the General Knowledge paper of the Nursing Officer, Pharmacy Officer and Electrician recruitment on 16 November 2026. The paper was held on 14 November 2026, with keys for versions A1, B1, C1 and D1.\nObjections could be submitted online from 16 to 18 November 2026 (until 10:30 AM on the last day).\nSeparately, KEA published revised key answers for the Nursing and Pharmacy Officer exam in a notice dated 13 November 2026. No result date was mentioned in that notice.', link: 'https://cetonline.karnataka.gov.in/kea' },
-    { id: 'n6', cat: 'Upcoming', date: '2026-12-02', title: 'AIIMS NORCET 12 tentatively scheduled for April 2027', summary: 'The AIIMS 2027 exam calendar lists Stage I on 10 April and Stage II on 30 April 2027.', body: 'According to the AIIMS 2027 exam calendar, NORCET 12 Stage I is planned for 10 April 2027 and Stage II for 30 April 2027. The notification is expected around February 2027.\nExpected result dates: Stage I on 21 April 2027 and Stage II on 11 May 2027.\nThese dates are tentative and can change when the official notification is released. Eligibility and the number of vacancies will be announced in the notification at aiimsexams.ac.in.', link: 'https://aiimsexams.ac.in' },
-    { id: 'n7', cat: 'Past Exam', date: '2026-09-30', title: 'NORCET 11 completed: Stage I on 12 Sep, Stage II on 30 Sep', summary: 'Applications ran from 24 July to 13 August 2026. Both stages were computer-based.', body: 'AIIMS released the NORCET 11 notification on 24 July 2026 and accepted applications until 13 August 2026. The admit card was issued on 9 September, Stage I (90 minutes) took place on 12 September, and Stage II (180 minutes) on 30 September 2026.\nOne source listed the Stage I result date as 18 September 2026. For the final merit list and joining details, visit aiimsexams.ac.in.', link: 'https://aiimsexams.ac.in' },
-    { id: 'n8', cat: 'Past Exam', date: '2026-03-13', title: 'RRB Paramedical CEN 03/2025 CBT held 11-13 March', summary: '434 vacancies across seven categories, including 272 Nursing Superintendent posts.', body: 'The CBT for RRB Paramedical Staff under CEN 03/2025 was conducted from 11 to 13 March 2026. The recruitment covered 434 vacancies in seven categories, of which 272 were for Nursing Superintendent.', link: 'https://www.rrbcdg.gov.in' }
+    { id: 'u1', cat: 'Notification', date: '2026-12-15', title: 'BHU Nursing Officer (Advt. 06/2026-27): 381 posts - aaj last date', summary: 'Online application ki last date 15 Dec 2026, shaam 5:00 baje. Exam date abhi announce nahi hui.', body: 'Banaras Hindu University ne Nursing Officer (Group B) ke 381 posts ke liye advertisement 16 November 2026 ko jaari kiya tha.\nLast date: 15 December 2026, 5:00 PM.\nSelection: CBT + qualifying skill test. Exam date abhi announce nahi hui.\n\nNote: Details third-party sources se li gayi hain, apply karne se pehle bhu.ac.in par official notice check karein.', link: 'https://bhu.ac.in' },
+    { id: 'u2', cat: 'Notification', date: '2026-12-15', title: 'JRHMS Jharkhand CHO: 1,038 posts - last date 15 Dec', summary: 'Community Health Officer ki last date 22 Nov se badhakar 15 Dec 2026 ki gayi thi.', body: 'Jharkhand Rural Health Mission Society ne Community Health Officer (CHO) ke 1,038 posts ke liye last date extend karke 15 December 2026 ki.\n\nNote: Official website par confirm karein.' },
+    { id: 'u3', cat: 'Answer Key', date: '2026-12-14', title: 'RRB Nursing Superintendent (CEN 05/2026): Answer Key aa gayi, objection window band', summary: 'Answer key 8 Dec ko aayi, objection 14 Dec 23:59 par band. Result abhi announce nahi hua.', body: 'RRB Paramedical CEN 05/2026 (Nursing Superintendent) ka CBT 23 aur 25 November 2026 ko hua.\nAnswer key / response sheet: 8 December 2026.\nObjection window: 14 December 2026, 23:59 baje band ho chuki hai (Rs 50 per question).\nResult: official date announce nahi hui. Pichhle cycle ke gap ke hisaab se Feb 2027 ke aas-paas ka andaza hai (ye official nahi hai).', link: 'https://www.rrbcdg.gov.in' },
+    { id: 'u4', cat: 'Result', date: '2026-12-03', title: 'PGIMER Nursing Officer 2026: Result declared, 1,183 candidates shortlisted', summary: 'CBT 18 Nov ko hua. Result 1 Dec ko aaya, scorecard 3 Dec se, download 31 Jan 2027 tak.', body: 'PGIMER Chandigarh ke Nursing Officer (Group B) ke 243 posts ka CBT 18 November 2026 ko hua.\nResult (merit list): 1 December 2026 - 1,183 candidates shortlisted.\nScorecard: 3 December 2026 se, download last date 31 January 2027.\nAgla stage: shortlisted candidates ke application aur documents ki scrutiny. Shortlist hona final selection ki guarantee nahi hai.\n\nNote: pgimer.edu.in par confirm karein.', link: 'https://pgimer.edu.in' },
+    { id: 'u5', cat: 'Result', date: '2026-12-08', title: 'OSSSC Nursing Officer (Odisha): Result out, Document Verification 8 Dec se', summary: 'Result 20 Nov ko declare hua. Document verification 8 December 2026 se chal raha hai.', body: 'Odisha Sub-ordinate Staff Selection Commission ne Nursing Officer ka result 20 November 2026 ko declare kiya.\nDocument verification: 8 December 2026 se.\n\nNote: schedule osssc.gov.in par check karein.', link: 'https://osssc.gov.in' },
+    { id: 'u6', cat: 'Upcoming', date: '2026-12-02', title: 'AIIMS NORCET 12 tentatively April 2027 me', summary: 'AIIMS 2027 calendar ke hisaab se Stage I 10 April aur Stage II 30 April 2027. Notification Feb 2027 ke aas-paas expected.', body: 'AIIMS 2027 exam calendar ke mutabik NORCET 12 Stage I 10 April 2027 aur Stage II 30 April 2027 ko planned hai. Notification lagbhag February 2027 me expected hai.\nYe dates tentative hain, official aiimsexams.ac.in par check karein.', link: 'https://www.aiimsexams.ac.in' },
+    { id: 'u7', cat: 'Past Exam', date: '2026-11-06', title: 'NORCET 11 complete: Stage II result 10 Oct, seat allotment (single round)', summary: 'Choice filling 30 Oct se 6 Nov 2026 tak thi. Ek hi round hai, waiting list nahi.', body: 'NORCET 11 ke Stage I 12 Sep aur Stage II 30 Sep 2026 ko hue. Stage II result 10 October 2026 ko aaya.\nSeat allotment: ek hi round (Notice 167/2026), choice filling 30 Oct se 6 Nov 2026. Waiting list nahi hai.\nReporting / joining ki tarikh apne allotted AIIMS ke notice se dekhein.\n\nNote: aiimsexams.ac.in par confirm karein.', link: 'https://www.aiimsexams.ac.in' },
+    { id: 'u8', cat: 'Answer Key', date: '2026-10-09', title: 'SSC Nursing Officer (Phase-XIV): Answer key aayi, result ka status check karein', summary: 'Answer key 9 Oct ko aayi, objection 12 Oct tak thi. Last confirmed update me result awaited tha.', body: 'SSC Selection Post Phase-XIV/2026 (Nursing Officer) ka exam 16-26 September 2026 ko hua.\nAnswer key: 9 October 2026, objection window 12 October tak.\nResult: last confirmed update tak awaited. Latest status ssc.gov.in ke Results section me dekhein.', link: 'https://ssc.gov.in' }
   ];
   var CC = { Result: ['#0f9d73', '🏆'], 'Exam Update': ['#d97706', '🔔'], 'Exam Notice': ['#2563eb', '📢'], 'Answer Key': ['#7c3aed', '🔑'], Upcoming: ['#0891b2', '🗓️'], 'Past Exam': ['#64748b', '📜'], Notification: ['#dc2626', '🆕'], 'Admit Card': ['#ea580c', '🎫'], 'Study Tip': ['#16a34a', '💡'], General: ['#475569', '📰'] }, ALL = false, EDIT = -1, IMG = '';
-  function raw() { return Array.isArray(STATE.ctrl.news) ? STATE.ctrl.news : NS; }
+  window.__nflFixNews = function (arr) {
+    if (!Array.isArray(arr)) return NS;
+    var old = /^n[1-8]$/, hasOld = arr.some(function (x) { return x && old.test(String(x.id || '')); });
+    if (!hasOld) return arr;
+    return arr.filter(function (x) { return x && !old.test(String(x.id || '')); }).concat(NS);
+  };
+  function raw() { return window.__nflFixNews(STATE.ctrl.news); }
   function alertsAsNews() { return (STATE.alerts || []).map(function (a, i) { var t = Date.parse(a.time), d = isNaN(t) ? new Date() : new Date(t); return { id: 'al' + i, cat: a.tag || 'General', title: a.title, summary: a.body, body: a.detail || a.body, img: (a.images && a.images[0]) || '', link: /^https:\/\//.test(a.link || '') ? a.link : '', date: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) }; }); }
   function news() { return raw().concat(alertsAsNews()).slice().sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || Date.parse(b.date) - Date.parse(a.date); }); }
   function ago(d) { var n = Math.floor((Date.now() - Date.parse(d + 'T00:00:00')) / 864e5); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 30 ? n + ' days ago' : new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
@@ -12688,7 +12843,7 @@ try { (function nflV5() {
     STATE.subjects.forEach(function (s, i) { if (QS && String(s.name).toLowerCase().indexOf(QS) < 0) return; var g = '📚 Other Subjects'; for (var k = 0; k < QG.length; k++) if (QG[k][1].test(s.name)) { g = QG[k][0]; break; } var it = getSubjectNoteItems(s); G[g].push({ s: s, i: i, it: it, w: it.length }); });
     dir.innerHTML = order.filter(function (o) { return G[o].length; }).map(function (o) {
       var arr = G[o].sort(function (a, b) { return QO === 'most' ? b.w - a.w : String(a.s.name).localeCompare(b.s.name); });
-      return '<details class="v5qg" open><summary><b>' + o + '</b><span class="v5qn">' + arr.length + '</span></summary><div class="v5qgrid">' + arr.map(function (x) { var c = function (t) { return x.it.filter(function (y) { return y.category === t; }).length; }; return '<div class="card stack-sm" style="justify-content:space-between"><div><div style="font-weight:900;font-size:13.5px;line-height:1.3">' + esc(x.s.name) + '</div><div style="font-size:11px;color:var(--muted);margin-top:3px">📕 ' + c('Book PDF') + ' Books • 📄 ' + c('Notes PDF') + ' PDFs • 📝 ' + c('Short Notes') + ' Short Notes</div></div><button type="button" data-action="qbank-notes" data-val="' + x.i + '" class="btn btn-sm btn-navy" style="width:100%">📚 Open Notes &amp; PDFs</button></div>'; }).join('') + '</div></details>';
+      return '<details class="v5qg" open><summary><b>' + o + '</b><span class="v5qn">' + arr.length + '</span></summary><div class="v5qgrid">' + arr.map(function (x) { var c = function (t) { return x.it.filter(function (y) { return y.category === t; }).length; }; return '<div class="card stack-sm" style="justify-content:space-between"><div><div style="font-weight:900;font-size:13.5px;line-height:1.3">' + esc(x.s.name) + '</div><div style="font-size:11px;color:var(--muted);margin-top:3px">📄 ' + c('Notes PDF') + ' PDFs • 📝 ' + c('Short Notes') + ' Short Notes</div></div><button type="button" data-action="qbank-notes" data-val="' + x.i + '" class="btn btn-sm btn-navy" style="width:100%">📚 Open Notes &amp; PDFs</button></div>'; }).join('') + '</div></details>';
     }).join('') || '<div class="v5m">No subjects match your search.</div>';
   }
   var _rq = renderQbankDirectory; renderQbankDirectory = function () { _rq.apply(this, arguments); try { qb(); } catch (e) { console.warn('[NFL]', e); } };
@@ -13654,13 +13809,56 @@ try { (function nflV15() {
     return { key: day + ':' + (ln.t || '') + ':' + (m.upd || 0), text: String(ln.t || ''), img: img };
   }
   window.__nflMvToday = function () { var m = nflMvData(); return m ? nflMvToday(m) : null; };
+
+  var NFL_MV_CACHE = {};
+  function nflMvGen(tdy) {
+    var key = tdy.key; if (NFL_MV_CACHE[key]) return NFL_MV_CACHE[key];
+    try {
+      var day = parseInt(String(key).split(':')[0], 10) || 0;
+      var T = [['#0b2545', '#1d4ed8', '#fde68a'], ['#064e3b', '#059669', '#fef3c7'], ['#4c1d95', '#7c3aed', '#fde68a'], ['#7c2d12', '#ea580c', '#ffedd5'], ['#0f172a', '#0f766e', '#fde68a'], ['#831843', '#db2777', '#fce7f3'], ['#1e3a8a', '#0ea5e9', '#e0f2fe']][((day % 7) + 7) % 7];
+      var W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+      var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, T[0]); g.addColorStop(1, T[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.arc(W - 120, 90, 300, 0, 7); x.fill();
+      x.beginPath(); x.arc(110, H - 40, 230, 0, 7); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.05)'; x.beginPath(); x.arc(W / 2, H + 120, 360, 0, 7); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(90, 82, 40, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.fillRect(86, 62, 8, 40); x.fillRect(70, 78, 40, 8);
+      x.fillStyle = T[2]; x.font = '900 26px "Segoe UI",Roboto,Arial,sans-serif'; x.textBaseline = 'alphabetic'; x.fillText('NURSING FIRST LIVE', 148, 90);
+      x.globalAlpha = .28; x.font = '900 220px Georgia,serif'; x.fillStyle = T[2]; x.fillText('“', 70, 330); x.globalAlpha = 1;
+      var text = String(tdy.text || ''), size = 68, lines = [], maxW = 1040;
+      while (size >= 30) {
+        x.font = '800 ' + size + 'px "Segoe UI",Roboto,Arial,sans-serif'; lines = []; var cur = '';
+        text.split(/\s+/).forEach(function (w) { var t2 = cur ? cur + ' ' + w : w; if (x.measureText(t2).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t2; });
+        if (cur) lines.push(cur);
+        if (lines.length * size * 1.28 <= 420) break; size -= 4;
+      }
+      var lh = size * 1.28, y0 = 360 - (lines.length * lh) / 2 + size * 0.9;
+      x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 10; x.textAlign = 'center';
+      lines.forEach(function (ln, i) { x.fillText(ln, W / 2, y0 + i * lh); });
+      x.shadowBlur = 0; x.fillStyle = T[2]; x.fillRect(W / 2 - 60, 612, 120, 5);
+      x.font = '700 24px "Segoe UI",Roboto,Arial,sans-serif'; x.fillStyle = 'rgba(255,255,255,.85)'; x.textAlign = 'center';
+      x.fillText(new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + '  •  Daily Motivation', W / 2, 668);
+      var url = c.toDataURL('image/jpeg', 0.88); NFL_MV_CACHE[key] = url; return url;
+    } catch (e) { return ''; }
+  }
+  function nflMvShareImg(src, text) {
+    try {
+      var p = String(src).split(','), mime = (p[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg', bin = atob(p[1]), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var f = new File([u8], 'nfl-motivation.jpg', { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: text + '\n\nNursing First Live' }).catch(function () { }); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'nfl-motivation.jpg'; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+    } catch (e) { console.warn('[NFL motivation share]', e); }
+  }
   function nflMvBuild(tdy, big) {
     var wrap = document.createElement('div');
-    if (tdy.img) { var fr = document.createElement('div'); fr.style.cssText = 'position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:#0b2545'; var im = document.createElement('img'); im.alt = ''; im.src = tdy.img; im.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block'; fr.appendChild(im); wrap.appendChild(fr); }
+    var srcImg = tdy.img || nflMvGen(tdy); if (srcImg) { var fr = document.createElement('div'); fr.style.cssText = 'position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:#0b2545'; var im = document.createElement('img'); im.alt = ''; im.src = srcImg; im.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block'; fr.appendChild(im); wrap.appendChild(fr); }
     var body = document.createElement('div'); body.style.cssText = 'padding:12px 14px';
     var tag = document.createElement('div'); tag.style.cssText = 'font-size:11px;font-weight:900;color:#b45309;letter-spacing:.3px'; tag.textContent = '💡 TODAY\'S MOTIVATION';
     var tx = document.createElement('div'); tx.style.cssText = 'font-size:' + (big ? '17px' : '15px') + ';font-weight:800;line-height:1.5;margin-top:5px;word-break:break-word'; tx.textContent = tdy.text;
-    body.appendChild(tag); body.appendChild(tx); wrap.appendChild(body);
+    body.appendChild(tag); body.appendChild(tx);
+    if (srcImg) { var sh = document.createElement('button'); sh.type = 'button'; sh.className = 'btn btn-sm btn-soft'; sh.style.cssText = 'margin-top:8px'; sh.textContent = '📤 Image share karo'; sh.addEventListener('click', function (ev) { ev.stopPropagation(); nflMvShareImg(srcImg, tdy.text); }); body.appendChild(sh); }
+    wrap.appendChild(body);
     return wrap;
   }
   function nflMvTick() {
@@ -13968,5 +14166,32 @@ try { (function nflColorfulSync() {
       }).observe(document.documentElement, { childList: true, subtree: true });
     })();
   </script>
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(window.location.search || ''), tid = q.get('t');
+    if (!tid) return;
+    var tries = 0, tm = setInterval(function () {
+      tries++;
+      try {
+        if (typeof STATE === 'undefined' || !STATE.tests || !STATE.tests.length) { if (tries > 40) clearInterval(tm); return; }
+        for (var i = 0; i < STATE.tests.length; i++) {
+          if (getTestUniqueId(STATE.tests[i], i) === tid) {
+            clearInterval(tm);
+            try { switchView('tests'); } catch (e1) { }
+            setTimeout(function () {
+              var b = document.createElement('button'); b.setAttribute('data-action', 'open-published-test'); b.setAttribute('data-val', String(i)); b.style.display = 'none';
+              document.body.appendChild(b); b.click(); if (b.parentNode) b.parentNode.removeChild(b);
+              try { history.replaceState(null, '', window.location.pathname); } catch (e2) { }
+            }, 400);
+            return;
+          }
+        }
+        if (tries > 40) clearInterval(tm);
+      } catch (e) { if (tries > 40) clearInterval(tm); }
+    }, 500);
+  } catch (e) { }
+})();
+</script>
 </body>
 </html>
