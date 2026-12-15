@@ -5655,7 +5655,7 @@
         var pastCards = [];
 
         // If inside a specific Subject Test view, also include the built-in QBank practice test card
-        if (STATE.testMode === 'Subject' && STATE.testSubjectFilter && !STATE.testSavedOnly) {
+        if (false && STATE.testMode === 'Subject' && STATE.testSubjectFilter && !STATE.testSavedOnly) { // disabled: auto QBank 'Core Practice Set' card
           for (var si = 0; si < STATE.subjects.length; si++) {
             if (STATE.subjects[si].name === STATE.testSubjectFilter) {
               var subObj = STATE.subjects[si];
@@ -7729,6 +7729,19 @@
             var tIdx = parseInt(val, 10) || 0;
             var t = STATE.tests[tIdx];
             if (!t) break;
+            var nflNow = Date.now();
+            var nflAnn = (t.testMode === 'Live' || t.testMode === 'Mock') && t.status !== 'None' && (t.status === 'Past' || !!t.resultAnnounced || (t.resultAt && nflNow >= Number(t.resultAt)) || (t.liveEndAt && nflNow >= Number(t.liveEndAt)));
+            if (nflAnn && !STATE.solvedTests[getSolvedTestKey(t.title)]) {
+              openConfirmModal({
+                title: '📊 Result Out - aapne ye test attempt nahi kiya',
+                body: '<p style="margin:0;font-size:13px;color:var(--muted);">Is test ka result sirf unhe milta hai jinhone live window me attempt kiya. Aap ise practice ke liye abhi attempt kar sakte hain (rank me count nahi hoga).</p>',
+                cancelText: 'Cancel',
+                okText: 'Practice Attempt',
+                okClass: 'btn-emerald',
+                onConfirm: function () { requireRegisteredStudentForTest(function () { if (t.isPdfPaper) openTestInstructionsScreen(t.title, t.duration, [], 'close-modal', t.posMark, t.negMark, t, t.sectionMode || 'none', t.customSecSize || 20); else openTestInstructionsScreen(t.title, t.duration, t.qs, 'close-modal', t.posMark, t.negMark, null, t.sectionMode || 'none', t.customSecSize || 20); }); }
+              });
+              break;
+            }
             requireRegisteredStudentForTest(function () {
               if (t.isPdfPaper) openTestInstructionsScreen(t.title, t.duration, [], 'close-modal', t.posMark, t.negMark, t, t.sectionMode || 'none', t.customSecSize || 20);
               else openTestInstructionsScreen(t.title, t.duration, t.qs, 'close-modal', t.posMark, t.negMark, null, t.sectionMode || 'none', t.customSecSize || 20);
@@ -8296,7 +8309,7 @@
               safeJsonSet(K.TESTS, STATE.tests);
 
               // If Subject Test with MCQs, also sync those MCQs into that Subject's QBank
-              if (finalObj.testMode === 'Subject' && finalObj.subjectName && Array.isArray(finalObj.qs) && finalObj.qs.length) {
+              if (false && finalObj.testMode === 'Subject' && finalObj.subjectName && Array.isArray(finalObj.qs) && finalObj.qs.length) { // disabled: no auto-copy into QBank
                 for (var si = 0; si < STATE.subjects.length; si++) {
                   if (STATE.subjects[si].name === finalObj.subjectName) {
                     STATE.subjects[si].mcqs = STATE.subjects[si].mcqs.concat(finalObj.qs);

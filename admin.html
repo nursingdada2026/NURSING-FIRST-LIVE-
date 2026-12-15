@@ -4225,7 +4225,13 @@
                   message: String(body || 'New update on Nursing First Live!'),
                   url: 'https://nursing-first-live-nfl.vercel.app'
                 })
-              }).catch(function (err) { console.warn('[NFL Push]', err); });
+              }).then(function (r) {
+                if (r.ok) { toast('📲 Push notification students ko bhej diya gaya.', 'success'); return; }
+                return r.text().then(function (tx) {
+                  var why = r.status === 404 ? 'Supabase function "send-nfl-push" deploy nahi hai.' : (r.status === 401 || r.status === 403) ? 'Function ka "Verify JWT" OFF karein.' : String(tx || '').slice(0, 140);
+                  toast('❌ Push nahi gaya (' + r.status + '): ' + why, 'error');
+                });
+              }).catch(function (err) { console.warn('[NFL Push]', err); toast('❌ Push nahi gaya: network/Supabase se connect nahi hua.', 'error'); });
             }
           }
         } catch (e) { console.warn('[NFL Push]', e); }
@@ -6344,7 +6350,7 @@
         var pastCards = [];
 
         // If inside a specific Subject Test view, also include the built-in QBank practice test card
-        if (STATE.testMode === 'Subject' && STATE.testSubjectFilter && !STATE.testSavedOnly) {
+        if (false && STATE.testMode === 'Subject' && STATE.testSubjectFilter && !STATE.testSavedOnly) { // disabled: auto QBank 'Core Practice Set' card
           for (var si = 0; si < STATE.subjects.length; si++) {
             if (STATE.subjects[si].name === STATE.testSubjectFilter) {
               var subObj = STATE.subjects[si];
@@ -8438,6 +8444,19 @@
             var tIdx = parseInt(val, 10) || 0;
             var t = STATE.tests[tIdx];
             if (!t) break;
+            var nflNow = Date.now();
+            var nflAnn = (t.testMode === 'Live' || t.testMode === 'Mock') && t.status !== 'None' && (t.status === 'Past' || !!t.resultAnnounced || (t.resultAt && nflNow >= Number(t.resultAt)) || (t.liveEndAt && nflNow >= Number(t.liveEndAt)));
+            if (nflAnn && !STATE.solvedTests[getSolvedTestKey(t.title)]) {
+              openConfirmModal({
+                title: '📊 Result Out - aapne ye test attempt nahi kiya',
+                body: '<p style="margin:0;font-size:13px;color:var(--muted);">Is test ka result sirf unhe milta hai jinhone live window me attempt kiya. Aap ise practice ke liye abhi attempt kar sakte hain (rank me count nahi hoga).</p>',
+                cancelText: 'Cancel',
+                okText: 'Practice Attempt',
+                okClass: 'btn-emerald',
+                onConfirm: function () { requireRegisteredStudentForTest(function () { if (t.isPdfPaper) openTestInstructionsScreen(t.title, t.duration, [], 'close-modal', t.posMark, t.negMark, t, t.sectionMode || 'none', t.customSecSize || 20); else openTestInstructionsScreen(t.title, t.duration, t.qs, 'close-modal', t.posMark, t.negMark, null, t.sectionMode || 'none', t.customSecSize || 20); }); }
+              });
+              break;
+            }
             requireRegisteredStudentForTest(function () {
               if (t.isPdfPaper) openTestInstructionsScreen(t.title, t.duration, [], 'close-modal', t.posMark, t.negMark, t, t.sectionMode || 'none', t.customSecSize || 20);
               else openTestInstructionsScreen(t.title, t.duration, t.qs, 'close-modal', t.posMark, t.negMark, null, t.sectionMode || 'none', t.customSecSize || 20);
@@ -9005,7 +9024,7 @@
               safeJsonSet(K.TESTS, STATE.tests);
 
               // If Subject Test with MCQs, also sync those MCQs into that Subject's QBank
-              if (finalObj.testMode === 'Subject' && finalObj.subjectName && Array.isArray(finalObj.qs) && finalObj.qs.length) {
+              if (false && finalObj.testMode === 'Subject' && finalObj.subjectName && Array.isArray(finalObj.qs) && finalObj.qs.length) { // disabled: no auto-copy into QBank
                 for (var si = 0; si < STATE.subjects.length; si++) {
                   if (STATE.subjects[si].name === finalObj.subjectName) {
                     STATE.subjects[si].mcqs = STATE.subjects[si].mcqs.concat(finalObj.qs);
@@ -13222,7 +13241,8 @@ try { (function nflV8() {
   window.__nflJoin = function (rows) { rows = rows || []; var m = rows.filter(function (r) { return r.id === 'main'; })[0], c = rows.filter(function (r) { return r.id === 'content'; })[0]; if (c && c.payload && !CONTENT_OK) { CONTENT_OK = true; paint2(); } if (!m) return []; return [{ payload: Object.assign({}, m.payload, c && c.payload ? c.payload : {}) }]; };
   window.__nflSplit = function (p) {
     if (!SRV) return p; var admin = STATE.adminUnlocked && OWNER;
-    if (!CONTENT_OK) { if (admin && MIGRATE) { saveContent(p, true); } return p; }
+    if (!admin && !window.__nflWarnOwner) { window.__nflWarnOwner = 1; setTimeout(function () { window.__nflWarnOwner = 0; }, 20000); toast('Owner Lock ON: tests/content cloud me save nahi honge. Admin se logout karke owner password se dobara login karein, phir publish karein.', 'error'); }
+    if (!CONTENT_OK) { if (admin) { MIGRATE = true; saveContent(p, true); } return p; }
     var c = {}, m = {}; Object.keys(p).forEach(function (k) { (CK.indexOf(k) >= 0 ? c : m)[k] = p[k]; });
     if (sa()) delete m.students; if (admin) saveContent(c, false); return m;
   };
