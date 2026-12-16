@@ -2214,7 +2214,7 @@
             <button type="button" data-action="open-drive-vault" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#ffffff;min-height:28px;padding:3px 9px;font-size:11px;">📁 My Files</button>
           </div>
           <h2 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;">Nursing Exam Books &amp; Study PDFs</h2>
-          <p style="margin:0;font-size:12px;color:#e0f2fe;">Book PDF official Telegram / Drive link se lo, ya Buy Link se print edition order karo.</p>
+          <p style="margin:0;font-size:12px;color:#e0f2fe;">Get the Book PDF from the official Telegram / Drive link, or order the print edition via the Buy Link.</p>
         </div>
         <div id="booksListContainer" class="stack-sm"></div>
       </div>
@@ -2793,7 +2793,7 @@
                 <button type="button" data-action="reset-default-slides" class="btn btn-sm btn-soft">↻ Restore 4 Default Slides</button>
               </div>
               <input type="text" id="admSlideCaption" class="input" placeholder="Banner Caption (optional)" />
-              <div style="font-size:11.5px;color:var(--muted);line-height:1.5;">📐 Best size <b>19:6</b> (jaise <b>1900 x 600 px</b>). Alag size ki image apne aap 19:6 me fit ho jayegi (side me blur background ke saath).</div>
+              <div style="font-size:11.5px;color:var(--muted);line-height:1.5;">📐 Best size <b>19:6</b> (e.g. <b>1900 x 600 px</b>). Other image sizes are fitted to 19:6 automatically (with a blurred background on the sides).</div>
               <label class="btn btn-navy" style="cursor:pointer;">
                 📸 Upload Banner Image (19:6)
                 <input type="file" id="admSlideFileInput" accept="image/*" class="hidden" />
@@ -14098,6 +14098,223 @@ try {
   } catch (e) { console.warn('[NFL]', e); }
 })();
 } catch (x) { console.warn('[NFL add]', x); }
+try {
+/* ===== NFL ADMIN HUB: folders, tabs, confirmations, hidden security ===== */
+(function () {
+  'use strict';
+  try { if (typeof APP_ROLE !== 'undefined' && APP_ROLE !== 'admin') return; } catch (e) { }
+  var $ = function (id) { return document.getElementById(id); };
+  var TABS = [['tests', '📝', 'Tests & Exams'], ['published', '📋', 'Published Tests'], ['students', '👩‍🎓', 'Students'], ['content', '📚', 'Notes, News & Books'], ['settings', '⚙️', 'App Settings'], ['security', '🔒', 'Security']];
+  var DESC = { tests: 'Publish tests, exams, subjects', published: 'All uploaded tests: search & filter', students: 'Registered students, community, ratings', content: 'Notes, banners, news, books', settings: 'App tabs, channels, support', security: 'Keys, passwords, cloud sync' };
+  var body = {}, tabBtn = {}, cur = 'tests', secOpen = false, hub = null, lastFold = null, seen = [];
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.nflHub{display:flex;flex-direction:column;gap:10px}' +
+    '.nflTabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:30;background:var(--bg,#f4f7fb);padding:6px 0;-webkit-overflow-scrolling:touch}' +
+    '.nflTab{flex:0 0 auto;border:1px solid var(--border);background:var(--card,#fff);color:var(--text);border-radius:999px;padding:8px 13px;font-weight:800;font-size:12.5px;white-space:nowrap}' +
+    '.nflTab.active{background:var(--navy);color:#fff;border-color:var(--navy)}' +
+    '.nflDesc{font-size:11.5px;color:var(--muted);margin:-2px 0 2px}' +
+    'details.nflFold{border:1px solid var(--border);border-radius:14px;background:var(--card,#fff);overflow:hidden}' +
+    'details.nflFold>summary{padding:13px 14px;font-weight:800;font-size:13.5px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+    'details.nflFold>summary::-webkit-details-marker{display:none}' +
+    'details.nflFold>summary::after{content:"▾";font-size:14px;color:var(--muted);transition:transform .15s}' +
+    'details.nflFold[open]>summary::after{transform:rotate(180deg)}' +
+    'details.nflFold[open]>summary{border-bottom:1px solid var(--border)}' +
+    '.nflBody{padding:10px;display:flex;flex-direction:column;gap:10px}' +
+    '.nflBody>.card{border:none!important;box-shadow:none!important;padding:0!important;background:transparent!important}' +
+    '.nflFind{display:flex;flex-direction:column;gap:6px}' +
+    '.nflRes{display:flex;flex-wrap:wrap;gap:6px}' +
+    '.nflTb{display:flex;flex-direction:column;gap:7px;margin:6px 0}' +
+    '.nflChips{display:flex;gap:6px;flex-wrap:wrap}' +
+    '.nflChip{border:1px solid var(--border);background:var(--soft);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;color:var(--text)}' +
+    '.nflChip.on{background:var(--navy);color:#fff;border-color:var(--navy)}' +
+    '.nflGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+    '.nflTile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--border);background:var(--card,#fff);color:var(--text);border-radius:16px;padding:14px;min-height:112px}' +
+    '.nflTi{font-size:26px;line-height:1}.nflTn{font-weight:900;font-size:14px;margin-top:4px}.nflTd{font-size:11px;color:var(--muted)}.nflTc{font-size:11px;font-weight:800;color:var(--navy);margin-top:auto}' +
+    '.nflBack{display:flex;align-items:center;gap:10px;padding:2px 0}' +
+    '.nflGate{text-align:center;padding:22px 14px;border:1px dashed var(--border);border-radius:14px;display:flex;flex-direction:column;gap:10px;align-items:center}';
+  document.head.appendChild(css);
+
+  function headOf(el) {
+    var h = el.matches && el.matches('strong,h2,h3,h4') ? el : el.querySelector('strong,h2,h3,h4');
+    if (!h) return '';
+    var t = (h.textContent || '').replace(/\s+/g, ' ').trim();
+    var full = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t.length < 4 || full.indexOf(t) > 45) return '';
+    return t.length > 80 ? t.slice(0, 78) + '…' : t;
+  }
+  function cls(el, t) {
+    if (el.querySelector('#adminPublishedTestsList')) return 'published';
+    if (el.querySelector('#admCommInboxList,#admRatingsList')) return 'students';
+    if (el.querySelector('#admScreenshotRulesList,#tgChatIdInput,#supaStatusBadge,#admStudioOldPass,#adminOldPassInput')) return 'security';
+    t = (t || '').toLowerCase();
+    if (/emailjs|supabase|cloud|owner lock|password|otp|backup|api key|security|screenshot/.test(t)) return 'security';
+    if (/how to use|channels|customer care/.test(t)) return 'settings';
+    if (/content \(live\)|qbank|notes|banner|slider|news|alert|book|motivation|terms|privacy|live class/.test(t)) return 'content';
+    if (/student|crm|registered|community|rating|feedback|analytics|leaderboard/.test(t)) return 'students';
+    if (/publisher|option b|test|pyq|exam|subject|instruction|mcq/.test(t)) return 'tests';
+    return 'settings';
+  }
+  function mkFold(title, openIt) {
+    var d = document.createElement('details'); d.className = 'nflFold'; if (openIt) d.open = true;
+    var s = document.createElement('summary'); s.textContent = title; d.appendChild(s);
+    var b = document.createElement('div'); b.className = 'nflBody'; d.appendChild(b);
+    d.addEventListener('toggle', function () { if (d.open && d.parentNode) { [].forEach.call(d.parentNode.children, function (o) { if (o !== d && o.tagName === 'DETAILS' && o.open) o.open = false; }); } if (d.open) refreshFor(cur); });
+    return { d: d, b: b };
+  }
+  function place(el) {
+    if (el.__nflDone || el.id === 'nflHub' || (el.classList && el.classList.contains('nflHub'))) return;
+    el.__nflDone = true;
+    var h = (el.classList && el.classList.contains('hidden')) || el.tagName !== 'DIV' ? '' : headOf(el);
+    if (h) {
+      var c = cls(el, h), f = mkFold(h, c === 'published');
+      f.b.appendChild(el); body[c].appendChild(f.d);
+      lastFold = { tab: c, body: f.b };
+      if (c === 'published') setupPublished(el);
+    } else if (lastFold) { lastFold.body.appendChild(el); }
+    else { var m = mkFold('More', false); m.b.appendChild(el); body.settings.appendChild(m.d); lastFold = { tab: 'settings', body: m.b }; }
+  }
+  function sweep() {
+    ['admPane1', 'admPane2', 'admPane2Extra', 'admPane4', 'admPane5'].forEach(function (id) {
+      var p = $(id); if (!p) return; lastFold = null;
+      [].slice.call(p.children).forEach(place);
+    });
+  }
+  function setupPublished(card) {
+    var list = $('adminPublishedTestsList'); if (!list || list.__tb) return; list.__tb = 1;
+    var f = 'All', n = 10, MAP = { Live: 'live test', PYQ: 'pyq', Subject: 'subject test', Mock: 'mock' };
+    var tb = document.createElement('div'); tb.className = 'nflTb';
+    tb.innerHTML = '<input class="input" id="nflPubQ" placeholder="🔎 Search tests by name..."><div class="nflChips">' +
+      ['All', 'Live', 'PYQ', 'Subject', 'Mock'].map(function (x) { return '<button type="button" class="nflChip' + (x === 'All' ? ' on' : '') + '" data-nflchip="' + x + '">' + x + '</button>'; }).join('') +
+      '</div><div id="nflPubInfo" style="font-size:11.5px;color:var(--muted)"></div>';
+    list.parentNode.insertBefore(tb, list);
+    var more = document.createElement('button'); more.type = 'button'; more.className = 'btn btn-soft'; more.textContent = 'Show more';
+    list.parentNode.insertBefore(more, list.nextSibling);
+    function apply() {
+      var q = ($('nflPubQ').value || '').toLowerCase().trim(), rows = [].slice.call(list.children), vis = 0, tot = 0;
+      rows.forEach(function (r) {
+        var t = (r.textContent || '').toLowerCase();
+        var ok = (!q || t.indexOf(q) >= 0) && (f === 'All' || t.indexOf(MAP[f]) >= 0);
+        r.style.display = 'none';
+        if (ok) { tot++; if (vis < n) { vis++; r.style.display = ''; } }
+      });
+      $('nflPubInfo').textContent = 'Showing ' + vis + ' of ' + tot + ' tests';
+      more.style.display = tot > vis ? '' : 'none';
+    }
+    tb.addEventListener('input', function () { n = 10; apply(); });
+    tb.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-nflchip]'); if (!c) return;
+      f = c.getAttribute('data-nflchip'); n = 10;
+      [].forEach.call(tb.querySelectorAll('.nflChip'), function (x) { x.classList.toggle('on', x === c); });
+      apply();
+    });
+    more.addEventListener('click', function () { n += 10; apply(); });
+    new MutationObserver(apply).observe(list, { childList: true });
+    apply();
+  }
+  function refreshFor(t) {
+    try { if (t === 'settings' || t === 'security') renderAppBuilderAdmin(); } catch (e) { }
+    try { if (t === 'content') { renderAdminSlidesList(); renderQbankDirectory(); } } catch (e) { }
+  }
+  var show = function () { };
+  function setSec(on) {
+    secOpen = on; var g = $('nflSecGate'), b = $('nflSecBody'); if (!g || !b) return; if (on) refreshFor('security');
+    g.style.display = on ? 'none' : ''; b.style.display = on ? '' : 'none';
+  }
+  function build() {
+    var card = $('adminUnlockedCard'), tabs = card && card.querySelector('.pill-tabs');
+    if (!card || !tabs || $('nflHub')) return;
+    hub = document.createElement('div'); hub.id = 'nflHub'; hub.className = 'nflHub';
+    var find = document.createElement('div'); find.className = 'nflFind';
+    find.innerHTML = '<input class="input" id="nflFindQ" placeholder="🔎 Find a section (e.g. books, news, subjects)..."><div id="nflFindRes" class="nflRes"></div>';
+    var grid = document.createElement('div'); grid.className = 'nflGrid';
+    hub.appendChild(find); hub.appendChild(grid);
+    TABS.forEach(function (x) {
+      var tile = document.createElement('button'); tile.type = 'button'; tile.className = 'nflTile';
+      tile.innerHTML = '<span class="nflTi">' + x[1] + '</span><span class="nflTn">' + x[2] + '</span><span class="nflTd">' + DESC[x[0]] + '</span><span class="nflTc" id="nflCnt_' + x[0] + '"></span>';
+      tile.addEventListener('click', function () { show(x[0]); window.scrollTo({ top: Math.max(0, hub.getBoundingClientRect().top + window.pageYOffset - 70), behavior: 'smooth' }); });
+      grid.appendChild(tile); tabBtn[x[0]] = tile;
+      var w = document.createElement('div'); w.className = 'stack'; w.style.display = 'none';
+      var bk = document.createElement('div'); bk.className = 'nflBack';
+      var bb = document.createElement('button'); bb.type = 'button'; bb.className = 'btn btn-sm btn-soft'; bb.textContent = '← All folders';
+      bb.addEventListener('click', function () { show(null); window.scrollTo({ top: Math.max(0, hub.getBoundingClientRect().top + window.pageYOffset - 70), behavior: 'smooth' }); });
+      var bt = document.createElement('strong'); bt.textContent = x[1] + ' ' + x[2];
+      bk.appendChild(bb); bk.appendChild(bt); w.appendChild(bk);
+      if (x[0] === 'security') {
+        var gate = document.createElement('div'); gate.id = 'nflSecGate'; gate.className = 'nflGate';
+        gate.innerHTML = '<div style="font-size:30px">🔒</div><div style="font-weight:800">Sensitive settings are hidden</div><div style="font-size:12px;color:var(--muted)">Cloud keys, email setup, passwords and screenshot rules.</div>';
+        var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn btn-navy'; rb.textContent = '👁 Show sensitive settings'; rb.addEventListener('click', function () { setSec(true); });
+        gate.appendChild(rb); w.appendChild(gate);
+        var sb = document.createElement('div'); sb.id = 'nflSecBody'; sb.className = 'stack'; sb.style.display = 'none';
+        var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'btn btn-sm btn-soft'; hb.textContent = '🙈 Hide sensitive settings'; hb.addEventListener('click', function () { setSec(false); });
+        sb.appendChild(hb); w.appendChild(sb); body.security = sb;
+      } else body[x[0]] = w;
+      body[x[0] + '_wrap'] = w; hub.appendChild(w);
+    });
+    tabs.style.display = 'none'; tabs.parentNode.insertBefore(hub, tabs.nextSibling);
+    function counts() {
+      TABS.forEach(function (x) {
+        var n = body[x[0] + '_wrap'].querySelectorAll('details.nflFold').length, c = $('nflCnt_' + x[0]);
+        if (c) c.textContent = x[0] === 'security' ? 'Tap to unlock' : (n + (n === 1 ? ' section' : ' sections'));
+      });
+    }
+    show = function (t) {
+      cur = t; var home = !t;
+      grid.style.display = home ? '' : 'none'; find.style.display = home ? '' : 'none';
+      TABS.forEach(function (x) { body[x[0] + '_wrap'].style.display = x[0] === t ? '' : 'none'; });
+      refreshFor(t);
+      if (home) counts();
+    };
+    $('nflFindQ').addEventListener('input', function () {
+      var q = this.value.toLowerCase().trim(), res = $('nflFindRes'); res.innerHTML = ''; if (!q) return;
+      [].forEach.call(hub.querySelectorAll('details.nflFold'), function (d) {
+        var t = d.firstChild.textContent, tab = TABS.filter(function (x) { return body[x[0] + '_wrap'].contains(d); })[0];
+        if (!tab || (tab[0] === 'security' && !secOpen) || t.toLowerCase().indexOf(q) < 0) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'nflChip'; b.textContent = tab[1] + ' ' + t;
+        b.addEventListener('click', function () { show(tab[0]); d.open = true; setTimeout(function () { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); });
+        res.appendChild(b);
+      });
+      if (!res.children.length) res.textContent = 'No section found.';
+    });
+    sweep(); show(null);
+    new MutationObserver(function () { sweep(); if (!cur) counts(); }).observe(card, { childList: true, subtree: false });
+    ['admPane1', 'admPane2', 'admPane2Extra', 'admPane4', 'admPane5'].forEach(function (id) { var p = $(id); if (p) { p.style.display = 'none'; new MutationObserver(function () { sweep(); p.style.display = 'none'; if (!cur) counts(); }).observe(p, { childList: true }); } });
+    new MutationObserver(function () { if (card.classList.contains('hidden')) { setSec(false); show(null); } }).observe(card, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // route old tab switching + Supabase shortcut to the new hub
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-action]'); if (!b || !hub) return;
+    var a = b.getAttribute('data-action');
+    if (a === 'admin-sub-tab' && !window.__nflPass) { e.stopImmediatePropagation(); e.preventDefault(); show({ '1': 'tests', '2': 'content', '4': 'students', '5': 'settings' }[b.getAttribute('data-val')] || 'tests'); return; }
+    if (a === 'jump-supabase-panel') {
+      e.stopImmediatePropagation(); e.preventDefault(); show('security'); setSec(true);
+      var sb = $('supaStatusBadge'), det = sb && sb.closest('details'); if (det) det.open = true;
+      if (sb) setTimeout(function () { sb.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
+    }
+  }, true);
+
+  // confirmation before any delete / add / publish in admin
+  var DEL = /delete|remove|(^|-)del(-|$)|^reset-/, ADD = /^(add-(custom-exam|custom-subject|custom-tab|flipkart-book|live-note|subject-note)|post-news-update|publish-test-now|announce-live-result-now)$/, V2 = /^(publish|bulk|newver|restore)$/;
+  document.addEventListener('click', function (e) {
+    if (window.__nflConfirmPass) return;
+    var b = e.target.closest && e.target.closest('[data-action],[data-v2]'); var card = $('adminUnlockedCard');
+    if (!b || !card || !card.contains(b)) return;
+    var a = b.getAttribute('data-action') || '', v = b.getAttribute('data-v2') || '', del = DEL.test(a) || DEL.test(v), add = ADD.test(a) || V2.test(v);
+    if (!del && !add) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    var go = function () { window.__nflConfirmPass = true; try { b.click(); } finally { window.__nflConfirmPass = false; } };
+    var o = del ? { title: 'Delete?', body: 'This will be removed permanently. This cannot be undone.', okText: 'Yes, delete', okClass: 'btn-danger', cancelText: 'Cancel', onConfirm: go }
+      : { title: 'Confirm', body: 'Do you want to add / publish this now?', okText: 'Yes, continue', okClass: 'btn-emerald', cancelText: 'Cancel', onConfirm: go };
+    try { openConfirmModal(o); } catch (x) { if (window.confirm(o.title + ' ' + o.body)) go(); }
+  }, true);
+
+  function init() { build(); if (!$('nflHub')) setTimeout(init, 500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+} catch (xh) { console.warn('[NFL hub]', xh); }
 try { (function nflV15() {
   function $(i) { return document.getElementById(i); }
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

@@ -1883,6 +1883,18 @@
       });
     };
   </script>
+<style id="nflStuStyle">
+.nflHomeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nflHT{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff);color:var(--text);font-size:11.5px;font-weight:800}
+.nflHT span{font-size:22px;line-height:1}
+.nflMore{width:100%}
+details.nfl-set{border:1px solid var(--border);border-radius:14px;background:var(--card,#fff);overflow:hidden}
+details.nfl-set>summary{padding:13px 14px;font-weight:800;font-size:13.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.nfl-set>summary::-webkit-details-marker{display:none}
+details.nfl-set>summary::after{content:"▾";color:var(--muted)}
+details.nfl-set[open]>summary{border-bottom:1px solid var(--border)}
+details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px}
+</style>
 </head>
 <body class="is-home-view">
   <!-- Reusable Emerald & Gold NFL Medical Shield Symbol -->
@@ -2128,7 +2140,13 @@
         <div id="homeBannerSlider" class="slider-shell"></div>
 
         <!-- 1B. Admin Custom Quick Options Bar -->
-        <div id="homeCustomQuickBar" class="hidden" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;"></div>
+        <div class="nflHomeGrid">
+<button type="button" data-nav="tests" class="nflHT"><span>📝</span>Tests</button>
+<button type="button" data-nav="qbank" class="nflHT"><span>📚</span>Notes</button>
+<button type="button" data-nav="buy" class="nflHT"><span>🛒</span>Books</button>
+<button type="button" data-nav="community" class="nflHT"><span>💬</span>Community</button>
+</div>
+<div id="homeCustomQuickBar" class="hidden" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;"></div>
 
         <!-- 2. Live Study Notes & PDFs Section -->
         <div id="homeLiveNotesSection" class="stack-sm">
@@ -2262,7 +2280,7 @@
             <button type="button" data-action="open-drive-vault" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#ffffff;min-height:28px;padding:3px 9px;font-size:11px;">📁 My Files</button>
           </div>
           <h2 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;">Nursing Exam Books &amp; Study PDFs</h2>
-          <p style="margin:0;font-size:12px;color:#e0f2fe;">Book PDF official Telegram / Drive link se lo, ya Buy Link se print edition order karo.</p>
+          <p style="margin:0;font-size:12px;color:#e0f2fe;">Get the Book PDF from the official Telegram / Drive link, or order the print edition via the Buy Link.</p>
         </div>
         <div id="booksListContainer" class="stack-sm"></div>
       </div>
@@ -2316,6 +2334,13 @@
             <button type="button" data-action="open-weak-report" class="nfl-menu-row" style="width:100%;"><span class="ic">📊</span>Weak-Topic Report<span class="ch">›</span></button>
           </div>
 
+<details class="nfl-set"><summary>⚙️ Settings &amp; Help</summary><div class="nfl-menu">
+<button type="button" data-action="drawer-how-to-use" class="nfl-menu-row"><span class="ic">🎬</span>How to Use App<span class="ch">›</span></button>
+<button type="button" data-action="drawer-important-links" class="nfl-menu-row"><span class="ic">🔗</span>Important Links<span class="ch">›</span></button>
+<button type="button" data-action="drawer-customer-care" class="nfl-menu-row"><span class="ic">📧</span>Customer Care<span class="ch">›</span></button>
+<button type="button" data-action="drawer-rate-app" class="nfl-menu-row"><span class="ic">⭐</span>Rate App<span class="ch">›</span></button>
+<button type="button" data-action="drawer-terms-privacy" class="nfl-menu-row"><span class="ic">📄</span>Terms &amp; Privacy<span class="ch">›</span></button>
+</div></details>
 <!-- Permanent Solved Tests & Instant Answer Keys -->
           <div class="card stack-sm">
             <div class="row-between">
@@ -14419,4 +14444,30 @@ try { (function nflV15() {
     })();
   </script>
 
+<script>
+/* NFL student: short lists with "Show more" */
+(function () {
+  function limit(id, n, step, label) {
+    var el = document.getElementById(id); if (!el || el.__lim) return; el.__lim = 1;
+    var shown = n, busy = false, more = document.createElement('button');
+    more.type = 'button'; more.className = 'btn btn-soft nflMore'; el.parentNode.insertBefore(more, el.nextSibling);
+    function apply() {
+      busy = true; var kids = [].slice.call(el.children);
+      kids.forEach(function (c, i) { c.style.display = i < shown ? '' : 'none'; });
+      var hid = Math.max(0, kids.length - shown);
+      more.style.display = hid > 0 ? '' : 'none'; more.textContent = label + ' (' + hid + ' more)';
+      busy = false;
+    }
+    more.addEventListener('click', function () { shown += step; apply(); });
+    new MutationObserver(function () { if (!busy) apply(); }).observe(el, { childList: true });
+    apply();
+  }
+  function init() {
+    limit('homeLiveNotesList', 4, 6, 'Show more notes');
+    limit('homeAlertsFeed', 4, 6, 'Show more news');
+    limit('testsFeedWrapper', 8, 8, 'Show more tests');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body>
