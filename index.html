@@ -14521,4 +14521,106 @@ function init(){paint();new MutationObserver(queue).observe(document.body,{child
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script>
+/* ===== NFL ADD: browser gate for test links + paste-link card in app ===== */
+(function () {
+  'use strict';
+  if (typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin') return;
+
+  var ua = navigator.userAgent || '';
+  var inApp = /NFLAndroidApp|; wv\)/i.test(ua) || !!window.Android || !!window.AndroidApp || !!window.NFLApp ||
+    !!window.navigator.standalone || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    /^android-app:/i.test(document.referrer || '');
+
+  function testIdFrom(raw) {
+    var s = String(raw || '').trim();
+    var m = s.match(/[?&]t=([^&#\s]+)/i);
+    if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return ''; } }
+    return /^tst_\S+$/i.test(s) ? s : '';
+  }
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function copy(text) {
+    function manual() {
+      var ta = el('textarea', 'position:fixed;opacity:0');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) { }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(manual);
+    else manual();
+  }
+
+  var tid = new URLSearchParams(window.location.search || '').get('t');
+
+  if (tid && !inApp && /Android/i.test(ua)) {
+    var gate = el('div', 'position:fixed;inset:0;z-index:100010;background:rgba(7,19,36,.96);display:flex;align-items:center;justify-content:center;padding:16px');
+    var box = el('div', 'width:100%;max-width:400px;background:#fff;color:#0f172a;border-radius:18px;padding:20px 16px;text-align:center;display:flex;flex-direction:column;gap:10px');
+    box.appendChild(el('strong', 'font-size:18px;color:#0b2545', 'Open this test in the NFL App'));
+    box.appendChild(el('div', 'font-size:13px;color:#475569', 'Download the app, log in, then paste this test link on the Home screen.'));
+    var status = el('div', 'font-size:12px;font-weight:800;color:#059669');
+    var btnCss = 'display:block;padding:12px;border-radius:12px;border:0;font-weight:800;font-size:14px;text-decoration:none;color:#fff;cursor:pointer;background:';
+
+    var dl = el('button', btnCss + '#059669', '⬇️ Download NFL App');
+    dl.type = 'button';
+    dl.onclick = function () {
+      copy(window.location.href);
+      var apk = '';
+      try { apk = (localStorage.getItem('nfl_v9_apk_url') || '').trim(); } catch (e) { }
+      if (/^https?:\/\//i.test(apk) && !/uptodown\.com/i.test(apk)) {
+        status.textContent = 'Test link copied. Starting download…';
+        window.location.href = apk;
+      } else {
+        status.textContent = 'Test link copied. The download link is still loading, please tap again in a few seconds.';
+      }
+    };
+
+    var open = el('a', btnCss + '#0b2545', '🚀 Already installed? Open in App');
+    open.href = 'intent://' + window.location.host + window.location.pathname + '?t=' + encodeURIComponent(tid) +
+      '#Intent;scheme=https;package=nursing.firstlive;S.browser_fallback_url=' + encodeURIComponent(window.location.href) + ';end';
+
+    var cp = el('button', btnCss + '#475569', '📋 Copy Test Link');
+    cp.type = 'button';
+    cp.onclick = function () { copy(window.location.href); status.textContent = 'Test link copied.'; };
+
+    [dl, open, cp, status].forEach(function (n) { box.appendChild(n); });
+    gate.appendChild(box);
+    document.body.appendChild(gate);
+    return;
+  }
+
+  if (!inApp) return;
+
+  function addCard() {
+    var home = document.querySelector('#view-home .stack');
+    if (!home || document.getElementById('nflPasteTestCard')) return;
+    var card = el('div', 'border:1.5px solid #f59e0b;padding:10px 12px;display:flex;flex-direction:column;gap:7px');
+    card.id = 'nflPasteTestCard';
+    card.className = 'card';
+    card.appendChild(el('strong', 'font-size:13px;color:var(--navy)', '🎯 Have a test link?'));
+    var row = el('div', 'display:flex;gap:8px');
+    var inp = el('input', 'flex:1;min-width:0');
+    inp.className = 'input';
+    inp.placeholder = 'Paste test link here';
+    var go = el('button', 'white-space:nowrap', 'Open Test');
+    go.type = 'button';
+    go.className = 'btn btn-sm btn-emerald';
+    go.onclick = function () {
+      var id = testIdFrom(inp.value);
+      if (!id) { toast('Please paste a valid test link.', 'error'); return; }
+      window.location.href = window.location.pathname + '?t=' + encodeURIComponent(id);
+    };
+    row.appendChild(inp); row.appendChild(go); card.appendChild(row);
+    home.insertBefore(card, home.firstChild);
+  }
+  addCard();
+  setTimeout(addCard, 1500);
+})();
+</script>
 </body>
