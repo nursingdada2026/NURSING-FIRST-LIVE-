@@ -2242,7 +2242,7 @@
         <!-- Sub-Header when browsing a specific Exam PYQ or Subject -->
         <div id="testsSubFilterHeader" class="hidden row-between" style="padding:2px 2px;">
           <button type="button" data-action="clear-test-subfilter" class="btn btn-sm btn-soft">← Back</button>
-          <span id="testsSubFilterTitle" class="badge badge-navy" style="max-width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">EXAM PORTAL</span>
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;max-width:75%;"><button type="button" data-action="share-section" class="btn btn-sm btn-soft" title="Share this section"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg> Share</button><span id="testsSubFilterTitle" class="badge badge-navy" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">EXAM PORTAL</span></span>
         </div>
 
         <!-- Directory Grid (Used when PYQ Test or Subject Test top-level is open) -->
@@ -2306,7 +2306,7 @@
             <button type="button" data-nav="tests" class="nfl-menu-row"><span class="ic">📝</span>Attempt Tests<span class="ch">›</span></button>
             <button type="button" data-nav="qbank" class="nfl-menu-row"><span class="ic">📚</span>Study Notes &amp; PDFs<span class="ch">›</span></button>
             <button type="button" data-action="open-drive-vault" class="nfl-menu-row"><span class="ic">📁</span>My Saved Files<span class="ch">›</span></button>
-            <button type="button" data-action="share-app-link" class="nfl-menu-row"><span class="ic">📤</span>Share App Link<span class="ch">›</span></button>
+            <button type="button" data-action="share-app-link" class="nfl-menu-row"><span class="ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></span>Share App Link<span class="ch">›</span></button>
             <button type="button" data-action="drawer-change-password" class="nfl-menu-row"><span class="ic">🔑</span>Change Password<span class="ch">›</span></button>
           </div>
 
@@ -3763,8 +3763,8 @@
       }
 
       var NFL_BUILTIN_SLIDES = [
-        { builtin: true, until: '2026-12-15', bg: 'linear-gradient(120deg,#7f1d1d 0%,#dc2626 55%,#f59e0b 130%)', emoji: '⏰', badge: 'LAST DATE AAJ', title: 'BHU Nursing Officer: 381 Posts', sub: 'Aaj shaam 5 baje tak apply karein', cta: 'Details', nav: 'home' },
-        { builtin: true, bg: 'linear-gradient(120deg,#0b2545 0%,#1d4ed8 60%,#06b6d4 130%)', emoji: '🎯', badge: 'AIIMS NORCET 12 • 2027', title: 'NORCET 12 ki tayari abhi se', sub: 'Stage-I 10 Apr 2027 (tentative) • Free mock tests', cta: 'Test do', nav: 'tests' },
+        { builtin: true, until: '2026-12-15', bg: 'linear-gradient(120deg,#7f1d1d 0%,#dc2626 55%,#f59e0b 130%)', emoji: '⏰', badge: 'LAST DATE AAJ', title: 'BHU Nursing Officer: 381 Posts', sub: 'Apply by 5 PM today', cta: 'Details', nav: 'home' },
+        { builtin: true, bg: 'linear-gradient(120deg,#0b2545 0%,#1d4ed8 60%,#06b6d4 130%)', emoji: '🎯', badge: 'AIIMS NORCET 12 • 2027', title: 'Start NORCET 12 preparation now', sub: 'Stage-I 10 Apr 2027 (tentative) • Free mock tests', cta: 'Test do', nav: 'tests' },
         { builtin: true, bg: 'linear-gradient(120deg,#064e3b 0%,#059669 60%,#a3e635 140%)', emoji: '📝', badge: 'NEW • STATEMENT TESTS', title: 'Statement-wise MCQ Practice', sub: '20 questions • instant result & rationale', cta: 'Start', nav: 'tests' },
         { builtin: true, until: '2027-01-15', bg: 'linear-gradient(120deg,#312e81 0%,#6d28d9 60%,#ec4899 140%)', emoji: '🚆', badge: 'RRB NURSING SUPERINTENDENT', title: 'CBT ho chuka • Answer Key awaited', sub: 'CEN 05/2026 • 23 & 25 Nov 2026 exam', cta: 'Practice', nav: 'tests' }
       ];
@@ -3887,25 +3887,25 @@
       var NFL_APP_URL = 'https://nursing-first-live-nfl.vercel.app/';
       var NFL_BUILTIN_ALERTS = [
         { builtin: true, until: '2026-12-15', tag: 'BHU • LAST DATE AAJ', time: '15 Dec 2026', title: 'BHU Nursing Officer (Advt. 06/2026-27): 381 Posts - Aaj Last Date',
-          body: 'Online application ki last date 15 Dec 2026, shaam 5:00 baje. Form abhi submit karein.',
-          detail: 'Post: Nursing Officer (Group B)\nVacancy: 381\nLast date: 15 December 2026, 5:00 PM\nSelection: CBT + skill test (exam date abhi announce nahi)\n\nNote: Details third-party sources se li gayi hain. Apply karne se pehle official notice zaroor check karein.', link: 'https://bhu.ac.in' },
+          body: 'Online application last date is 15 Dec 2026, 5:00 PM. Submit your form now.',
+          detail: 'Post: Nursing Officer (Group B)\nVacancy: 381\nLast date: 15 December 2026, 5:00 PM\nSelection: CBT + skill test (exam date not announced yet)\n\nNote: Details are taken from third-party sources. Please check the official notice before applying.', link: 'https://bhu.ac.in' },
         { builtin: true, until: '2026-12-15', tag: 'JHARKHAND CHO • LAST DATE AAJ', time: '15 Dec 2026', title: 'JRHMS Jharkhand CHO: 1,038 Posts - Last Date 15 Dec',
-          body: 'Community Health Officer ki 1,038 posts ke liye last date 15 Dec 2026 (pehle 22 Nov thi, extend hui).',
-          detail: 'Post: Community Health Officer (CHO)\nVacancy: 1,038\nLast date: 15 December 2026 (extended)\n\nNote: Official website par confirm karein.' },
+          body: 'Last date for 1,038 Community Health Officer posts is now 15 Dec 2026 (earlier 22 Nov, extended).',
+          detail: 'Post: Community Health Officer (CHO)\nVacancy: 1,038\nLast date: 15 December 2026 (extended)\n\nNote: Please confirm on the official website.' },
         { builtin: true, until: '2026-12-31', tag: 'OSSSC ODISHA • UPDATE', time: 'Dec 2026', title: 'OSSSC Nursing Officer (5,989 Posts): Result Out, Document Verification 8 Dec se',
-          body: 'Odisha Nursing Officer result aa chuka hai. Selected candidates ka document verification 8 Dec 2026 se shuru.',
-          detail: 'Posts: 5,989\nResult: Out\nDocument verification: 8 December 2026 se\n\nNote: Official OSSSC website par schedule check karein.' },
+          body: 'Odisha Nursing Officer result is out. Document verification for selected candidates starts 8 Dec 2026.',
+          detail: 'Posts: 5,989\nResult: Out\nDocument verification: from 8 December 2026\n\nNote: Check the schedule on the official OSSSC website.' },
         { builtin: true, until: '2027-01-15', tag: 'RRB • ANSWER KEY AWAITED', time: 'Nov-Dec 2026', title: 'RRB Nursing Superintendent (CEN 05/2026): CBT ho chuka, Answer Key ka intezar',
-          body: '365 posts. CBT 23 aur 25 Nov 2026 ko hua. Official answer key / response sheet abhi aani baaki hai.',
+          body: '365 posts. CBT held on 23 and 25 Nov 2026. Official answer key / response sheet is yet to be released.',
           detail: 'Exam: CEN 05/2026 Nursing Superintendent\nPosts: 365\nCBT dates: 23 & 25 November 2026\nAnswer key: awaited\n\nNote: Official RRB website par notice check karte rahein.' },
         { builtin: true, until: '2027-01-24', tag: 'MAHARASHTRA • MPSC', time: '24 Jan 2027', title: 'MPSC Staff Nurse (3,911 Posts): Prelims 24 Jan 2027',
-          body: 'Applications 29 Nov 2026 ko band hui. Prelims exam ki nayi date 24 Jan 2027 (corrigendum ke baad).',
-          detail: 'Posts: 3,911\nApplication closed: 29 November 2026\nPrelims: 24 January 2027 (corrigendum 6 Nov 2026)\n\nNote: Official MPSC notice se confirm karein.' },
+          body: 'Applications closed on 29 Nov 2026. New Prelims exam date: 24 Jan 2027 (after corrigendum).',
+          detail: 'Posts: 3,911\nApplication closed: 29 November 2026\nPrelims: 24 January 2027 (corrigendum 6 Nov 2026)\n\nNote: Please confirm from the official MPSC notice.' },
         { builtin: true, until: '2027-01-17', tag: 'HARYANA • HSSC', time: '17 Jan 2027 (tentative)', title: 'HSSC Staff Nurse & Sister Tutor: Exam tentatively 17 Jan 2027',
-          body: 'Haryana staff nurse exam ki tentative date 17 Jan 2027. Official admit card notice ka intezar karein.' },
+          body: 'Tentative date of the Haryana staff nurse exam is 17 Jan 2027. Wait for the official admit card notice.' },
         { builtin: true, until: '2027-04-30', tag: 'AIIMS • NORCET 12', time: 'Feb-Apr 2027', title: 'AIIMS NORCET 12: Notification Feb 2027 tak expected, Stage-I 10 Apr 2027 (tentative)',
-          body: 'NORCET 11 complete ho chuka hai. NORCET 12 ka notification Feb 2027 ke aas-paas expected hai. Abhi se tayari shuru karein.',
-          detail: 'NORCET 12 (tentative):\nNotification: ~20-24 Feb 2027\nStage-I: 10 April 2027\nStage-II: 30 April 2027\n\nYe dates tentative hain. Official aiimsexams.ac.in par check karein.', link: 'https://www.aiimsexams.ac.in' }
+          body: 'NORCET 11 is complete. The NORCET 12 notification is expected around Feb 2027. Start preparing now.',
+          detail: 'NORCET 12 (tentative):\nNotification: ~20-24 Feb 2027\nStage-I: 10 April 2027\nStage-II: 30 April 2027\n\nThese dates are tentative. Check the official aiimsexams.ac.in website.', link: 'https://www.aiimsexams.ac.in' }
       ];
       var NFL_LEGACY_ALERT_TITLES = ['WHO 5 Moments of Hand Hygiene & Maternal-Child Immunization Protocol', 'Indian Nursing Council (INC) Competency Guidelines & State CHO Protocols'];
       function nflTodayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -3920,12 +3920,7 @@
       }
       function nflShareAlert(idx, tg) {
         var a = nflHomeAlerts()[idx]; if (!a) return;
-        var txt = nflAlertShareText(a);
-        if (tg || !navigator.share) {
-          window.open('https://t.me/share/url?url=' + encodeURIComponent(NFL_APP_URL) + '&text=' + encodeURIComponent((a.tag ? '📢 ' + a.tag + '\n' : '') + a.title + '\n\n' + (a.body || '')), '_blank');
-        } else {
-          navigator.share({ title: a.title, text: txt }).catch(function () { });
-        }
+        window.__nflShare(a.title || 'Update', '📢 ' + (a.tag || 'Nursing Update') + '\n' + (a.title || '') + '\n\n' + (a.body || ''), window.__nflLink('go=home'));
       }
 
       function renderHomeAlerts() {
@@ -3946,7 +3941,7 @@
             '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:2px;">' +
               '<span style="font-size:11.5px;font-weight:800;color:var(--navy);flex:1;">📖 Read Full News →</span>' +
               '<button type="button" data-action="share-alert-tg" data-val="' + idx + '" class="btn btn-sm btn-soft" style="min-height:30px;padding:3px 9px;">✈️ Telegram</button>' +
-              '<button type="button" data-action="share-alert" data-val="' + idx + '" class="btn btn-sm btn-soft" style="min-height:30px;padding:3px 9px;">📤 Share</button>' +
+              '<button type="button" data-action="share-alert" data-val="' + idx + '" class="btn btn-sm btn-soft" style="min-height:30px;padding:3px 9px;"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg> Share</button>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -3998,7 +3993,7 @@
               linkCardHtml +
               '<div class="row" style="gap:8px;margin-top:6px;">' +
                 '<button type="button" data-action="share-alert-tg" data-val="' + idx + '" class="btn btn-navy" style="flex:1;">✈️ Telegram par share</button>' +
-                '<button type="button" data-action="share-alert" data-val="' + idx + '" class="btn btn-emerald" style="flex:1;">📤 Share</button>' +
+                '<button type="button" data-action="share-alert" data-val="' + idx + '" class="btn btn-emerald" style="flex:1;"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg> Share</button>' +
               '</div>' +
               '<div style="padding:10px;border-radius:10px;background:var(--soft);font-size:12px;color:var(--muted);margin-top:4px;">' +
                 '✅ Verified by <b>Nursing First Live (NFL)</b>' +
@@ -4071,6 +4066,7 @@
             return '<div class="row-between" style="padding:7px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
               '<div style="min-width:0;flex:1;"><b>📖 ' + esc(s.name) + '</b><div style="font-size:10.5px;color:var(--muted);">' + esc(s.sub || '') + '</div></div>' +
               '<div class="row" style="gap:4px;flex-shrink:0;">' +
+                '<button type="button" data-action="share-item" data-val="subject:' + esc(s.name) + '" class="btn btn-sm btn-soft" title="Share Subject"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>' +
                 '<button type="button" data-action="edit-custom-subject" data-val="' + idx + '" class="btn btn-sm btn-navy" title="Edit Subject">✏️ Edit</button>' +
                 '<button type="button" data-action="delete-custom-subject" data-val="' + idx + '" class="btn btn-sm btn-danger" title="Delete Subject">🗑️</button>' +
               '</div>' +
@@ -4511,7 +4507,7 @@
                     '</div>' +
                     '<div style="font-weight:900;font-size:14.5px;color:var(--text);line-height:1.35;">' + esc(it.title) + '</div>' +
                   '</div>' +
-                  '<button type="button" data-action="open-qbank-topic" data-val="' + origIdx + '" class="btn btn-sm btn-navy" style="flex-shrink:0;">Open →</button>' +
+                  '<div class="row" style="gap:6px;flex-shrink:0;"><button type="button" data-action="share-item" data-val="qbank:' + esc(it.title) + '" class="btn btn-sm btn-soft" title="Share"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button><button type="button" data-action="open-qbank-topic" data-val="' + origIdx + '" class="btn btn-sm btn-navy">Open →</button></div>' +
                 '</div>';
               }).join('')
             : '<div class="card" style="text-align:center;font-size:12.5px;color:var(--muted);padding:18px;">No <b>' + esc(STATE._curQbankFilter) + '</b> uploaded in ' + esc(s.name) + ' yet.</div>';
@@ -4969,10 +4965,10 @@
             '<div style="font-size:12px;color:var(--muted);">Aapki rank</div>' +
             '<div style="font-size:34px;font-weight:800;line-height:1.1;">#' + mine.rank + ' <span style="font-size:15px;font-weight:600;color:var(--muted);">/ ' + mine.total + '</span></div>' +
             '<div style="font-size:12.5px;">Score: <b>' + esc(mine.score) + ' / ' + esc(mine.max) + '</b> • ✅ ' + mine.right + ' • ❌ ' + mine.wrong + '</div>' +
-            (pct !== null ? '<div style="font-size:12.5px;">📈 Aap <b>' + pct + '%</b> students se aage hain</div>' : '<div style="font-size:11.5px;color:var(--muted);">Percentile ke liye kam se kam 5 students chahiye.</div>') +
+            (pct !== null ? '<div style="font-size:12.5px;">📈 You are ahead of <b>' + pct + '%</b> of students</div>' : '<div style="font-size:11.5px;color:var(--muted);">At least 5 students are needed for a percentile.</div>') +
           '</div>';
         } else {
-          html += '<div class="card" style="font-size:12.5px;color:var(--muted);">Aapka score is leaderboard mein abhi nahi hai. Agar test offline diya tha to net chalu karke dobara khologe to ye bhej diya jayega.</div>';
+          html += '<div class="card" style="font-size:12.5px;color:var(--muted);">Your score is not on this leaderboard yet. If you took the test offline, it will be submitted when you reopen the app with an internet connection.</div>';
         }
         if (top.length) {
           html += '<div class="card stack-sm"><b style="font-size:13px;">🏆 Top students</b>' +
@@ -4983,7 +4979,7 @@
                 '<span><b>' + esc(t.score) + '</b> / ' + esc(t.max) + '</span></div>';
             }).join('') + '</div>';
         }
-        html += '<div style="font-size:11px;color:var(--muted);">Rank sirf pehle attempt ke score par hoti hai. Same score par same rank milti hai.</div>';
+        html += '<div style="font-size:11px;color:var(--muted);">Rank is based only on your first attempt score. Equal scores get the same rank.</div>';
         return html;
       }
       function openLeaderboard(recordKey) {
@@ -4993,15 +4989,15 @@
         function show(html) { openFullScreenZoomModal('🏆 Leaderboard', html, '', back, recordKey); }
         function note(msg) { show('<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">' + msg + '</div>'); }
         var pendingAt = (rec.pendingResult && Number(rec.resultAt) > Date.now()) ? Number(rec.resultAt) : lbPendingFor(rec.title);
-        if (pendingAt) { note('⏳ Ye Live test hai. Rank result announce hone ke baad dikhegi.'); return; }
+        if (pendingAt) { note('⏳ This is a Live test. Rank will be shown after the result is announced.'); return; }
         var lb = window.nflLb;
-        if (!lb || !lb.ready()) { note('Leaderboard ke liye server account se login hona zaroori hai.'); return; }
+        if (!lb || !lb.ready()) { note('You need to log in with a server account to view the leaderboard.'); return; }
         toast('Rank load ho rahi hai...', 'info');
         lbFlush().then(function () { return lb.rank(lbKeyFor(rec.title)); }).then(function (r) {
-          if (r && r.ok === false) { note(r.error === 'INVALID_SESSION' ? 'Session khatam ho gaya. Dobara login karein.' : 'Leaderboard abhi load nahi ho paaya.'); return; }
+          if (r && r.ok === false) { note(r.error === 'INVALID_SESSION' ? 'Session expired. Please log in again.' : 'Could not load the leaderboard right now.'); return; }
           show(lbRenderBody(r));
         }).catch(function (e) {
-          note(e && e.status === 404 ? 'Leaderboard abhi chalu nahi hai. Admin ko SQL ka PART 3 chalana hoga.' : 'Network problem. Thodi der baad dobara try karein.');
+          note(e && e.status === 404 ? 'Leaderboard is not enabled yet. The admin needs to run SQL PART 3.' : 'Network problem. Please try again in a while.');
         });
       }
 
@@ -5083,22 +5079,22 @@
         var L = ['A', 'B', 'C', 'D', 'E'];
         var body;
         if (!list.length) {
-          body = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">🎉 Notebook khaali hai.<br>Jab aap kisi test mein galat jawab denge, wo yahan save ho jayega.</div>';
+          body = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">🎉 Your notebook is empty.<br>Questions you answer wrongly in a test will be saved here.</div>';
         } else {
           var shown = list.slice(0, 100);
-          body = '<div style="font-size:12px;color:var(--muted);">' + list.length + ' galat sawal. Jab aap inhe sahi karenge, ye list se hat jayenge.</div>' +
+          body = '<div style="font-size:12px;color:var(--muted);">' + list.length + ' wrong questions. They will be removed from this list once you answer them correctly.</div>' +
             shown.map(function (e, n) {
               var q = e.q, opts = Array.isArray(q.opts) ? q.opts : [];
               var ca = Number(q.ans);
               return '<div class="card stack-sm" style="font-size:12.5px;">' +
                 '<div style="font-size:10.5px;color:var(--muted);">' + esc(e.topic) + ' • ' + esc(e.title) + (e.date ? ' • ' + esc(e.date) : '') + '</div>' +
                 '<div><b>' + (n + 1) + '. ' + esc(q.q) + '</b></div>' +
-                '<div style="padding:7px 9px;border-radius:9px;background:rgba(220,38,38,.10);border:1px solid rgba(220,38,38,.35);">❌ Aapka jawab: ' + (L[e.pick] || '?') + '. ' + esc(opts[e.pick] || '') + '</div>' +
-                '<div style="padding:7px 9px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);">✅ Sahi jawab: ' + (L[ca] || '?') + '. ' + esc(opts[ca] || '') + '</div>' +
+                '<div style="padding:7px 9px;border-radius:9px;background:rgba(220,38,38,.10);border:1px solid rgba(220,38,38,.35);">❌ Your answer: ' + (L[e.pick] || '?') + '. ' + esc(opts[e.pick] || '') + '</div>' +
+                '<div style="padding:7px 9px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);">✅ Correct answer: ' + (L[ca] || '?') + '. ' + esc(opts[ca] || '') + '</div>' +
                 (q.rat ? '<div style="font-size:12px;color:var(--muted);">💡 ' + esc(q.rat) + '</div>' : '') +
               '</div>';
             }).join('') +
-            (list.length > shown.length ? '<div style="font-size:11.5px;color:var(--muted);text-align:center;">Pehle 100 dikhaye gaye. Practice test mein sabhi shamil hain.</div>' : '');
+            (list.length > shown.length ? '<div style="font-size:11.5px;color:var(--muted);text-align:center;">Showing the first 100. The practice test includes all of them.</div>' : '');
         }
         var footer = list.length
           ? '<div class="grid-2" style="width:100%;gap:8px;"><button type="button" data-action="nb-practice" class="btn btn-gold">🎯 Galtiyon ka Test (' + Math.min(list.length, 50) + ')</button><button type="button" data-action="close-fullpage" class="btn btn-navy">Close</button></div>'
@@ -5108,7 +5104,7 @@
       function startMistakePractice(topic) {
         var list = nbCollect();
         if (topic) list = list.filter(function (e) { return e.topic === topic; });
-        if (!list.length) { toast(topic ? 'Is topic mein koi galat sawal baaki nahi.' : 'Notebook khaali hai.', 'info'); return; }
+        if (!list.length) { toast(topic ? 'No wrong questions left in this topic.' : 'Your notebook is empty.', 'info'); return; }
         for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = list[i]; list[i] = list[j]; list[j] = t; }
         var qs = list.slice(0, 50).map(function (e) { return e.q; });
         var mins = Math.max(5, Math.ceil(qs.length * 0.8));
@@ -5145,12 +5141,12 @@
         var weak = ranked.filter(function (r) { return r.acc < 70; }).slice(0, 3);
         var body;
         if (!rows.length) {
-          body = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">Abhi koi test solve nahi hua. Kuch tests dene ke baad yahan topic-wise accuracy dikhegi.</div>';
+          body = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">No tests solved yet. Topic-wise accuracy will appear here after you attempt some tests.</div>';
         } else {
           var tip;
-          if (weak.length) tip = '🎯 Aapko <b>' + weak.map(function (r) { return esc(r.topic) + ' (' + r.acc + '%)'; }).join(', ') + '</b> pe kaam karna hai.';
-          else if (ranked.length) tip = '👏 Sabhi topics mein accuracy 70% se upar hai. Achha chal raha hai!';
-          else tip = 'Topic ka sahi andaza lagane ke liye kam se kam 5 sawal attempt hone chahiye.';
+          if (weak.length) tip = '🎯 You need to work on <b>' + weak.map(function (r) { return esc(r.topic) + ' (' + r.acc + '%)'; }).join(', ') + '</b>.';
+          else if (ranked.length) tip = '👏 Accuracy is above 70% in all topics. Keep it up!';
+          else tip = 'At least 5 questions must be attempted to estimate a topic accurately.';
           body = '<div class="card" style="font-size:13px;">' + tip + '</div>' +
             rows.map(function (r) {
               var col = r.acc < 50 ? '#dc2626' : (r.acc < 70 ? '#f59e0b' : '#10b981');
@@ -5158,11 +5154,11 @@
               return '<div class="card stack-sm" style="font-size:12.5px;">' +
                 '<div class="row-between"><b>' + esc(r.topic) + '</b><span style="font-weight:700;color:' + col + ';">' + r.acc + '%</span></div>' +
                 '<div style="height:8px;border-radius:6px;background:var(--soft);overflow:hidden;"><div style="height:100%;width:' + r.acc + '%;background:' + col + ';"></div></div>' +
-                '<div style="font-size:11px;color:var(--muted);">✅ ' + r.right + ' sahi • ❌ ' + r.wrong + ' galat' + (r.skip ? ' • ⏭ ' + r.skip + ' skip' : '') + (r.att < 5 ? ' • kam data' : '') + '</div>' +
+                '<div style="font-size:11px;color:var(--muted);">✅ ' + r.right + ' correct • ❌ ' + r.wrong + ' wrong' + (r.skip ? ' • ⏭ ' + r.skip + ' skip' : '') + (r.att < 5 ? ' • low data' : '') + '</div>' +
                 (n ? '<button type="button" data-action="wk-practice" data-val="' + esc(r.topic) + '" class="btn btn-sm btn-gold">🎯 ' + n + ' galtiyon ka test</button>' : '') +
               '</div>';
             }).join('') +
-            '<div style="font-size:11px;color:var(--muted);">Topic admin ke sawal-tag se aata hai. Tag na ho to test ki category/subject use hoti hai.</div>';
+            '<div style="font-size:11px;color:var(--muted);">Topics come from the admin question tags. If there is no tag, the test category/subject is used.</div>';
         }
         openFullScreenZoomModal('📊 Weak-Topic Report', body, '<button type="button" data-action="close-fullpage" class="btn btn-navy" style="width:100%;">Close</button>');
       }
@@ -5496,6 +5492,7 @@
             return '<div class="row-between" style="padding:7px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
               '<span style="min-width:0;flex:1;"><b>' + esc(p.icon || '🏥') + ' ' + esc(p.title) + '</b></span>' +
               '<div class="row" style="gap:4px;flex-shrink:0;">' +
+                '<button type="button" data-action="share-item" data-val="exam:' + esc(p.id) + '" class="btn btn-sm btn-soft" title="Share Exam"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>' +
                 '<button type="button" data-action="edit-custom-exam" data-val="' + idx + '" class="btn btn-sm btn-navy" title="Edit Exam">✏️ Edit</button>' +
                 '<button type="button" data-action="delete-custom-exam" data-val="' + idx + '" class="btn btn-sm btn-danger" title="Delete Exam">🗑️</button>' +
               '</div>' +
@@ -5658,7 +5655,7 @@
               '<span style="font-size:11.5px;color:var(--muted);font-weight:700;">' + countText + '</span>' +
             '</div>' +
             '<div class="row" style="gap:6px;">' +
-              '<button type="button" data-action="share-test" data-val="' + esc(uid) + '" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 8px;" title="Share test">📤</button>' +
+              '<button type="button" data-action="share-test" data-val="' + esc(uid) + '" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 8px;" title="Share test"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>' +
               '<button type="button" data-action="toggle-save-test" data-val="' + esc(uid) + '" class="btn btn-sm btn-soft" style="min-height:32px;padding:3px 8px;" title="Bookmark">' + (isSaved ? '🔖' : '☆') + '</button>' +
               actionBtnHtml +
             '</div>' +
@@ -5693,7 +5690,9 @@
           subHeader.classList.add('hidden');
           feedWrap.innerHTML = '';
           dirGrid.classList.remove('hidden');
-          dirGrid.innerHTML = getExamPortals().map(function (cat) {
+          dirGrid.innerHTML = getExamPortals().filter(function (cat) {
+            return STATE.tests.some(function (t) { return (t.category || '').toUpperCase() === cat.id; });
+          }).map(function (cat) {
             var count = STATE.tests.filter(function (t) {
               return (t.category || '').toUpperCase() === cat.id;
             }).length;
@@ -5705,7 +5704,7 @@
               '<div style="font-weight:900;font-size:12.5px;color:var(--navy);line-height:1.3;">' + esc(cat.title) + '</div>' +
               '<div style="font-size:10.5px;color:var(--muted);">' + esc(cat.sub) + '</div>' +
             '</button>';
-          }).join('');
+          }).join('') || '<div class="card" style="grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted);padding:22px 14px;">No PYQ papers have been published yet.</div>';
           return;
         }
 
@@ -6148,12 +6147,12 @@
 
             var readPdfBtn = b.officialUrl
               ? '<a href="' + esc(b.officialUrl) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.officialUrl) + '" class="btn btn-sm btn-navy" style="flex:1;">📲 Book PDF - Official Link ↗</a>'
-              : '<span class="btn btn-sm btn-soft" style="flex:1;opacity:.65;cursor:default;">🔗 Official link jald aayega</span>';
+              : '<span class="btn btn-sm btn-soft" style="flex:1;opacity:.65;cursor:default;">🔗 Official link coming soon</span>';
             var downloadPdfBtn = '<button type="button" data-action="book-pdf-download" data-val="' + i + '" class="btn btn-sm btn-emerald" style="flex:1;">⬇️ Download PDF</button>';
             var buyBtnHtml = b.url
               ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.url) + '" class="btn btn-sm btn-gold" style="flex:1;">🛒 Buy Book ↗</a>'
               : '';
-            var affNote = (b.url && b.affiliate) ? '<div class="nflAffNote">🤝 <b>Affiliate link:</b> is link se kharidne par NFL ko chhota commission milta hai. Aapko koi extra paisa nahi dena padta.</div>' : '';
+            var affNote = (b.url && b.affiliate) ? '<div class="nflAffNote">🤝 <b>Affiliate link:</b> buying through this link earns NFL a small commission. You pay nothing extra.</div>' : '';
 
             return '<div class="book-store-card">' +
               '<div class="book-cover-box">' +
@@ -6169,6 +6168,7 @@
                 '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:2px;">' +
                   readPdfBtn +
                   buyBtnHtml +
+                  '<button type="button" data-action="share-item" data-val="book:' + i + '" class="btn btn-sm btn-soft"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg> Share</button>' +
                 '</div>' +
                 affNote +
               '</div>' +
@@ -6184,7 +6184,7 @@
         admBox.innerHTML = STATE.books.map(function (b, i) {
           var hasPdf = !!(b.pdfId || b.pdfDataUrl || b.pdfUrl);
           return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-            '<div style="min-width:0;flex:1;"><b>📘 ' + esc(b.title) + '</b><div style="font-size:10.5px;color:var(--muted);">' + (b.officialUrl ? '✅ Official link set • ' : '⚠️ Official link nahi • ') + esc(b.price || '') + '</div></div>' +
+            '<div style="min-width:0;flex:1;"><b>📘 ' + esc(b.title) + '</b><div style="font-size:10.5px;color:var(--muted);">' + (b.officialUrl ? '✅ Official link set • ' : '⚠️ No official link • ') + esc(b.price || '') + '</div></div>' +
             '<div class="row" style="gap:4px;flex-shrink:0;">' +
               '<button type="button" data-action="edit-book" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Book">✏️ Edit</button>' +
               '<button type="button" data-action="delete-book" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete Book">🗑️</button>' +
@@ -6502,7 +6502,8 @@
           return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
             '<div style="min-width:0;flex:1;"><b>' + esc(t.title) + '</b><div style="margin-top:3px;"><span class="badge badge-navy">' + esc(mTag) + '</span> <span class="badge badge-emerald">' + qCnt + ' Qs • ' + t.duration + 'm' + secTag + '</span></div></div>' +
             '<div class="row" style="gap:4px;flex-shrink:0;">' + annBtn +
-              '<button type="button" data-action="edit-published-test" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Test & Questions">✏️ Edit</button>' +
+              '<button type="button" data-action="share-test" data-val="' + esc(getTestUniqueId(t, i)) + '" class="btn btn-sm btn-soft" title="Share Test"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>' +
+                '<button type="button" data-action="edit-published-test" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Test & Questions">✏️ Edit</button>' +
               '<button type="button" data-action="delete-published-test" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete Test">🗑️</button>' +
             '</div>' +
           '</div>';
@@ -7837,13 +7838,37 @@
             toast('All 24 Nursing Exams restored!', 'success');
             break;
           }
+          case 'share-section': {
+            var shP = '', shTi = '';
+            if (STATE.testMode === 'PYQ' && STATE.testCategory) { shP = 'exam=' + encodeURIComponent(STATE.testCategory); shTi = STATE.testCategory + ' - PYQ Papers'; }
+            else if (STATE.testMode === 'Subject' && STATE.testSubjectFilter) { shP = 'subject=' + encodeURIComponent(STATE.testSubjectFilter); shTi = STATE.testSubjectFilter + ' - Subject Tests'; }
+            else { shP = 'go=tests'; shTi = 'Tests'; }
+            window.__nflShare(shTi, '📝 ' + shTi + '\nPractice now on Nursing First Live 👇', window.__nflLink(shP));
+            break;
+          }
+          case 'share-item': {
+            var siP = String(val || '').split(':'), siK = siP.shift(), siV = siP.join(':');
+            var siTi = '', siTx = '', siUrl = '';
+            if (siK === 'book') {
+              var siB = (STATE.books || [])[parseInt(siV, 10) || 0]; if (!siB) break;
+              siTi = siB.title; siTx = '📕 ' + siB.title + (siB.price ? ' (' + siB.price + ')' : '') + '\nAvailable on Nursing First Live 👇'; siUrl = window.__nflLink('go=buy');
+            } else if (siK === 'exam') {
+              siTi = siV + ' - PYQ Papers'; siTx = '📝 ' + siTi + '\nPractice now on Nursing First Live 👇'; siUrl = window.__nflLink('exam=' + encodeURIComponent(siV));
+            } else if (siK === 'subject') {
+              siTi = siV + ' - Subject Tests'; siTx = '📚 ' + siTi + '\nPractice now on Nursing First Live 👇'; siUrl = window.__nflLink('subject=' + encodeURIComponent(siV));
+            } else if (siK === 'qbank') {
+              siTi = siV; siTx = '📄 ' + siV + '\nStudy material on Nursing First Live 👇'; siUrl = window.__nflLink('go=qbank');
+            } else { break; }
+            window.__nflShare(siTi, siTx, siUrl);
+            break;
+          }
           case 'share-test': {
             var shT = null;
             for (var shI = 0; shI < STATE.tests.length; shI++) { if (getTestUniqueId(STATE.tests[shI], shI) === val) { shT = STATE.tests[shI]; break; } }
             if (!shT) break;
             var shUrl = 'https://nursing-first-live-nfl.vercel.app/?t=' + encodeURIComponent(val);
             var shQ = shT.isPdfPaper ? (shT.qCount || 100) : (shT.qs ? shT.qs.length : (shT.qCount || 20));
-            var shTxt = '📝 *' + shT.title + '*\n' + shQ + ' Questions • ' + shT.duration + ' Mins\nNursing First Live par ye test abhi attempt karo 👇';
+            var shTxt = '📝 *' + shT.title + '*\n' + shQ + ' Questions • ' + shT.duration + ' Mins\nAttempt this test now on Nursing First Live 👇';
             window.__nflShareTest(shT.title, shTxt, shUrl);
             break;
           }
@@ -7855,8 +7880,8 @@
             var nflAnn = (t.testMode === 'Live' || t.testMode === 'Mock') && t.status !== 'None' && (t.status === 'Past' || !!t.resultAnnounced || (t.resultAt && nflNow >= Number(t.resultAt)) || (t.liveEndAt && nflNow >= Number(t.liveEndAt)));
             if (nflAnn && !STATE.solvedTests[getSolvedTestKey(t.title)]) {
               openConfirmModal({
-                title: '📊 Result Out - aapne ye test attempt nahi kiya',
-                body: '<p style="margin:0;font-size:13px;color:var(--muted);">Is test ka result sirf unhe milta hai jinhone live window me attempt kiya. Aap ise practice ke liye abhi attempt kar sakte hain (rank me count nahi hoga).</p>',
+                title: '📊 Result Out - you did not attempt this test',
+                body: '<p style="margin:0;font-size:13px;color:var(--muted);">The result of this test is available only to those who attempted it in the live window. You can attempt it now for practice (it will not count towards the rank).</p>',
                 cancelText: 'Cancel',
                 okText: 'Practice Attempt',
                 okClass: 'btn-emerald',
@@ -9379,7 +9404,7 @@
           if (!f) return;
           var cap = (document.getElementById('admSlideCaption').value || '').trim();
           nflSlideCompose(f, function (url) {
-            if (!url) { toast('Image load nahi hui. Dusri image try karein.', 'error'); return; }
+            if (!url) { toast('Image failed to load. Please try another image.', 'error'); return; }
             STATE.slides.unshift({ builtin: false, img: url, caption: cap });
             safeJsonSet(K.SLIDES, STATE.slides);
             document.getElementById('admSlideCaption').value = '';
@@ -9843,9 +9868,9 @@
           var id = kind + '|' + String(who || '').toLowerCase();
           var mine = d[id] || [];
           var last = mine.length ? Math.max.apply(null, mine) : 0;
-          if (last && now - last < GAP) return { ok: false, msg: 'Thodi der ruko. Naya OTP ' + Math.ceil((GAP - (now - last)) / 1000) + ' second baad mil sakta hai.' };
-          if (mine.length >= 5) return { ok: false, msg: 'Aaj is email par OTP ki limit (5) poori ho gayi. Kal try karein ya admin se sampark karein.' };
-          if (total >= 10) return { ok: false, msg: 'Aaj is device par OTP ki limit poori ho gayi. Kal try karein.' };
+          if (last && now - last < GAP) return { ok: false, msg: 'Please wait. You can get a new OTP in ' + Math.ceil((GAP - (now - last)) / 1000) + ' seconds.' };
+          if (mine.length >= 5) return { ok: false, msg: 'The OTP limit (5) for this email has been reached today. Try again tomorrow or contact the admin.' };
+          if (total >= 10) return { ok: false, msg: 'The OTP limit for this device has been reached today. Try again tomorrow.' };
           mine.push(now); d[id] = mine;
           OTP_RL_MEM = d;
           safeJsonSet(key, d);
@@ -10754,6 +10779,7 @@
               '<div style="font-size:12.5px;color:#e2e8f0;margin-top:8px;">Tap <b>Download App</b> to grant permissions and download the app directly to your device.</div>' +
             '</div>' +
             '<button type="button" data-action="download-shared-apk" data-val="' + esc(apkLink) + '" class="btn btn-emerald" style="width:100%;font-size:15px;min-height:48px;">📲 Download App</button>' +
+            '<button type="button" data-action="continue-to-web" class="btn btn-soft" style="width:100%;min-height:44px;">🌐 Continue in browser</button>' +
           '</div>',
           ''
         );
@@ -10772,7 +10798,7 @@
         }
         var waShare = 'https://wa.me/?text=' + encodeURIComponent(shareText);
         var tgShare = 'https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(shareText);
-        openModal('📤 Share App Download Link',
+        openModal('Share App Download Link',
           '<div class="stack-sm">' +
             '<div style="padding:12px;border-radius:12px;background:var(--soft);border:1px solid var(--border);text-align:center;">' +
               '<svg width="44" height="44" style="margin:0 auto 6px;display:block;"><use href="#nflLogo"></use></svg>' +
@@ -11027,7 +11053,7 @@
               '<div><label class="label">POSITIVE (+)</label><input type="number" id="edTestPosMark" class="input" step="0.25" value="' + (t.posMark || 1) + '" /></div>' +
               '<div><label class="label">NEGATIVE (-)</label><input type="number" id="edTestNegMark" class="input" step="0.01" value="' + (t.negMark !== undefined ? t.negMark : 0.33) + '" /></div>' +
             '</div>' +
-            '<div><label class="label">⏳ LIVE ENDS IN (from now) - moves to Past automatically when time is up' + (t.liveEndAt ? ' • Abhi: ' + (Number(t.liveEndAt) > Date.now() ? 'ends ' : 'ended ') + new Date(Number(t.liveEndAt)).toLocaleString() : '') + '</label>' +
+            '<div><label class="label">⏳ LIVE ENDS IN (from now) - moves to Past automatically when time is up' + (t.liveEndAt ? ' • Now: ' + (Number(t.liveEndAt) > Date.now() ? 'ends ' : 'ended ') + new Date(Number(t.liveEndAt)).toLocaleString() : '') + '</label>' +
                 '<select id="edTestLiveHours" class="select">' +
                   '<option value="keep">Keep as it is</option>' +
                   '<option value="0">♾️ No limit</option>' +
@@ -11551,9 +11577,12 @@
           var searchStr = '';
           try { searchStr = String(window.location.search || ''); } catch (e) { console.warn('[NFL]', e); }
           var openedFromShare = /[?&](join|share|app|install)=1/i.test(searchStr);
+          var nflInAppNow = false;
+          try { nflInAppNow = !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone || /; wv\)/i.test(navigator.userAgent || '')); } catch (eIA) { }
+          var openedDeepLink = APP_ROLE === 'student' && !nflInAppNow && /[?&](t|exam|subject|go)=/i.test(searchStr);
 
-          if (openedFromShare) {
-            switchView('home');
+          if (openedFromShare || openedDeepLink) {
+            if (openedFromShare) switchView('home');
             setTimeout(openSharedLandingChoiceModal, 250);
           } else if (!STATE.curStu && safeGet('nfl_v9_first_reg_shown', '') !== '1') {
             safeSet('nfl_v9_first_reg_shown', '1');
@@ -11864,14 +11893,14 @@ try { (function nflV4() {
 try { (function nflV5() {
   function $(i) { return document.getElementById(i); }
   var NS = [
-    { id: 'u1', cat: 'Notification', date: '2026-12-15', title: 'BHU Nursing Officer (Advt. 06/2026-27): 381 posts - aaj last date', summary: 'Online application ki last date 15 Dec 2026, shaam 5:00 baje. Exam date abhi announce nahi hui.', body: 'Banaras Hindu University ne Nursing Officer (Group B) ke 381 posts ke liye advertisement 16 November 2026 ko jaari kiya tha.\nLast date: 15 December 2026, 5:00 PM.\nSelection: CBT + qualifying skill test. Exam date abhi announce nahi hui.\n\nNote: Details third-party sources se li gayi hain, apply karne se pehle bhu.ac.in par official notice check karein.', link: 'https://bhu.ac.in' },
-    { id: 'u2', cat: 'Notification', date: '2026-12-15', title: 'JRHMS Jharkhand CHO: 1,038 posts - last date 15 Dec', summary: 'Community Health Officer ki last date 22 Nov se badhakar 15 Dec 2026 ki gayi thi.', body: 'Jharkhand Rural Health Mission Society ne Community Health Officer (CHO) ke 1,038 posts ke liye last date extend karke 15 December 2026 ki.\n\nNote: Official website par confirm karein.' },
-    { id: 'u3', cat: 'Answer Key', date: '2026-12-14', title: 'RRB Nursing Superintendent (CEN 05/2026): Answer Key aa gayi, objection window band', summary: 'Answer key 8 Dec ko aayi, objection 14 Dec 23:59 par band. Result abhi announce nahi hua.', body: 'RRB Paramedical CEN 05/2026 (Nursing Superintendent) ka CBT 23 aur 25 November 2026 ko hua.\nAnswer key / response sheet: 8 December 2026.\nObjection window: 14 December 2026, 23:59 baje band ho chuki hai (Rs 50 per question).\nResult: official date announce nahi hui. Pichhle cycle ke gap ke hisaab se Feb 2027 ke aas-paas ka andaza hai (ye official nahi hai).', link: 'https://www.rrbcdg.gov.in' },
-    { id: 'u4', cat: 'Result', date: '2026-12-03', title: 'PGIMER Nursing Officer 2026: Result declared, 1,183 candidates shortlisted', summary: 'CBT 18 Nov ko hua. Result 1 Dec ko aaya, scorecard 3 Dec se, download 31 Jan 2027 tak.', body: 'PGIMER Chandigarh ke Nursing Officer (Group B) ke 243 posts ka CBT 18 November 2026 ko hua.\nResult (merit list): 1 December 2026 - 1,183 candidates shortlisted.\nScorecard: 3 December 2026 se, download last date 31 January 2027.\nAgla stage: shortlisted candidates ke application aur documents ki scrutiny. Shortlist hona final selection ki guarantee nahi hai.\n\nNote: pgimer.edu.in par confirm karein.', link: 'https://pgimer.edu.in' },
-    { id: 'u5', cat: 'Result', date: '2026-12-08', title: 'OSSSC Nursing Officer (Odisha): Result out, Document Verification 8 Dec se', summary: 'Result 20 Nov ko declare hua. Document verification 8 December 2026 se chal raha hai.', body: 'Odisha Sub-ordinate Staff Selection Commission ne Nursing Officer ka result 20 November 2026 ko declare kiya.\nDocument verification: 8 December 2026 se.\n\nNote: schedule osssc.gov.in par check karein.', link: 'https://osssc.gov.in' },
-    { id: 'u6', cat: 'Upcoming', date: '2026-12-02', title: 'AIIMS NORCET 12 tentatively April 2027 me', summary: 'AIIMS 2027 calendar ke hisaab se Stage I 10 April aur Stage II 30 April 2027. Notification Feb 2027 ke aas-paas expected.', body: 'AIIMS 2027 exam calendar ke mutabik NORCET 12 Stage I 10 April 2027 aur Stage II 30 April 2027 ko planned hai. Notification lagbhag February 2027 me expected hai.\nYe dates tentative hain, official aiimsexams.ac.in par check karein.', link: 'https://www.aiimsexams.ac.in' },
-    { id: 'u7', cat: 'Past Exam', date: '2026-11-06', title: 'NORCET 11 complete: Stage II result 10 Oct, seat allotment (single round)', summary: 'Choice filling 30 Oct se 6 Nov 2026 tak thi. Ek hi round hai, waiting list nahi.', body: 'NORCET 11 ke Stage I 12 Sep aur Stage II 30 Sep 2026 ko hue. Stage II result 10 October 2026 ko aaya.\nSeat allotment: ek hi round (Notice 167/2026), choice filling 30 Oct se 6 Nov 2026. Waiting list nahi hai.\nReporting / joining ki tarikh apne allotted AIIMS ke notice se dekhein.\n\nNote: aiimsexams.ac.in par confirm karein.', link: 'https://www.aiimsexams.ac.in' },
-    { id: 'u8', cat: 'Answer Key', date: '2026-10-09', title: 'SSC Nursing Officer (Phase-XIV): Answer key aayi, result ka status check karein', summary: 'Answer key 9 Oct ko aayi, objection 12 Oct tak thi. Last confirmed update me result awaited tha.', body: 'SSC Selection Post Phase-XIV/2026 (Nursing Officer) ka exam 16-26 September 2026 ko hua.\nAnswer key: 9 October 2026, objection window 12 October tak.\nResult: last confirmed update tak awaited. Latest status ssc.gov.in ke Results section me dekhein.', link: 'https://ssc.gov.in' }
+    { id: 'u1', cat: 'Notification', date: '2026-12-15', title: 'BHU Nursing Officer (Advt. 06/2026-27): 381 posts - aaj last date', summary: 'Online application last date is 15 Dec 2026, 5:00 PM. Exam date not announced yet.', body: 'Banaras Hindu University released the advertisement for 381 Nursing Officer (Group B) posts on 16 November 2026.\nLast date: 15 December 2026, 5:00 PM.\nSelection: CBT + qualifying skill test. Exam date not announced yet.\n\nNote: Details are taken from third-party sources. Check the official notice on bhu.ac.in before applying.', link: 'https://bhu.ac.in' },
+    { id: 'u2', cat: 'Notification', date: '2026-12-15', title: 'JRHMS Jharkhand CHO: 1,038 posts - last date 15 Dec', summary: 'The Community Health Officer last date was extended from 22 Nov to 15 Dec 2026.', body: 'Jharkhand Rural Health Mission Society extended the last date for 1,038 Community Health Officer (CHO) posts to 15 December 2026.\n\nNote: Please confirm on the official website.' },
+    { id: 'u3', cat: 'Answer Key', date: '2026-12-14', title: 'RRB Nursing Superintendent (CEN 05/2026): Answer key released, objection window closed', summary: 'Answer key released on 8 Dec, objections closed on 14 Dec at 23:59. Result not announced yet.', body: 'The RRB Paramedical CEN 05/2026 (Nursing Superintendent) CBT was held on 23 and 25 November 2026.\nAnswer key / response sheet: 8 December 2026.\nObjection window: closed on 14 December 2026 at 23:59 (Rs 50 per question).\nResult: official date not announced. Based on the gap in the previous cycle, around Feb 2027 is expected (this is not official).', link: 'https://www.rrbcdg.gov.in' },
+    { id: 'u4', cat: 'Result', date: '2026-12-03', title: 'PGIMER Nursing Officer 2026: Result declared, 1,183 candidates shortlisted', summary: 'CBT held on 18 Nov. Result released on 1 Dec, scorecard from 3 Dec, download until 31 Jan 2027.', body: 'The PGIMER Chandigarh Nursing Officer (Group B) CBT for 243 posts was held on 18 November 2026.\nResult (merit list): 1 December 2026 - 1,183 candidates shortlisted.\nScorecard: 3 December 2026 se, download last date 31 January 2027.\nNext stage: scrutiny of applications and documents of shortlisted candidates. Being shortlisted is not a guarantee of final selection.\n\nNote: Please confirm on pgimer.edu.in.', link: 'https://pgimer.edu.in' },
+    { id: 'u5', cat: 'Result', date: '2026-12-08', title: 'OSSSC Nursing Officer (Odisha): Result out, Document Verification 8 Dec se', summary: 'Result declared on 20 Nov. Document verification is ongoing from 8 December 2026.', body: 'Odisha Sub-ordinate Staff Selection Commission declared the Nursing Officer result on 20 November 2026.\nDocument verification: from 8 December 2026.\n\nNote: Check the schedule on osssc.gov.in.', link: 'https://osssc.gov.in' },
+    { id: 'u6', cat: 'Upcoming', date: '2026-12-02', title: 'AIIMS NORCET 12 tentatively April 2027 me', summary: 'As per the AIIMS 2027 calendar: Stage I on 10 April and Stage II on 30 April 2027. Notification expected around Feb 2027.', body: 'As per the AIIMS 2027 exam calendar, NORCET 12 Stage I is planned for 10 April 2027 and Stage II for 30 April 2027. Notification is expected around February 2027.\nThese dates are tentative, please check the official aiimsexams.ac.in website.', link: 'https://www.aiimsexams.ac.in' },
+    { id: 'u7', cat: 'Past Exam', date: '2026-11-06', title: 'NORCET 11 complete: Stage II result 10 Oct, seat allotment (single round)', summary: 'Choice filling ran from 30 Oct to 6 Nov 2026. Single round, no waiting list.', body: 'NORCET 11 Stage I was held on 12 Sep and Stage II on 30 Sep 2026. Stage II result was released on 10 October 2026.\nSeat allotment: single round (Notice 167/2026), choice filling 30 Oct to 6 Nov 2026. No waiting list.\nSee the notice of your allotted AIIMS for reporting / joining dates.\n\nNote: Please confirm on aiimsexams.ac.in.', link: 'https://www.aiimsexams.ac.in' },
+    { id: 'u8', cat: 'Answer Key', date: '2026-10-09', title: 'SSC Nursing Officer (Phase-XIV): Answer key released, check the result status', summary: 'Answer key 9 Oct ko aayi, objection 12 Oct tak thi. Last confirmed update me result awaited tha.', body: 'The SSC Selection Post Phase-XIV/2026 (Nursing Officer) exam was held on 16-26 September 2026.\nAnswer key: 9 October 2026, objection window until 12 October.\nResult: awaited as of the last confirmed update. See the Results section of ssc.gov.in for the latest status.', link: 'https://ssc.gov.in' }
   ];
   var CC = { Result: ['#0f9d73', '🏆'], 'Exam Update': ['#d97706', '🔔'], 'Exam Notice': ['#2563eb', '📢'], 'Answer Key': ['#7c3aed', '🔑'], Upcoming: ['#0891b2', '🗓️'], 'Past Exam': ['#64748b', '📜'], Notification: ['#dc2626', '🆕'], 'Admit Card': ['#ea580c', '🎫'], 'Study Tip': ['#16a34a', '💡'], General: ['#475569', '📰'] }, ALL = false, EDIT = -1, IMG = '';
   window.__nflFixNews = function (arr) {
@@ -11894,7 +11923,7 @@ try { (function nflV5() {
   }
   function vid(u) { u = String(u || ''); if (!/^https:\/\//.test(u)) return ''; var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/.exec(u); if (m) return '<div class="v5v"><iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div>'; if (/\.(mp4|webm)(\?|$)/i.test(u)) return '<video class="v5v" controls playsinline src="' + esc(u) + '"></video>'; return '<a class="btn btn-sm btn-navy" target="_blank" rel="noopener noreferrer" href="' + esc(u) + '">▶ Watch video</a>'; }
   function openArt(id) {
-    var n = news().filter(function (x) { return x.id === id; })[0]; if (!n) return; var o = $('v5Art'); if (!o) { o = document.createElement('div'); o.id = 'v5Art'; document.body.appendChild(o); o.addEventListener('click', function (e) { var b = e.target.closest('[data-v5x]'); if (!b) return; var k = b.getAttribute('data-v5x'); if (k === 'close') { if (history.state && history.state.v5) history.back(); else closeArt(); } else if (k === 'share') { var t = o.getAttribute('data-t') || ''; if (navigator.share) navigator.share({ title: t, text: t }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Title copied.', 'success'); }); } }); }
+    var n = news().filter(function (x) { return x.id === id; })[0]; if (!n) return; var o = $('v5Art'); if (!o) { o = document.createElement('div'); o.id = 'v5Art'; document.body.appendChild(o); o.addEventListener('click', function (e) { var b = e.target.closest('[data-v5x]'); if (!b) return; var k = b.getAttribute('data-v5x'); if (k === 'close') { if (history.state && history.state.v5) history.back(); else closeArt(); } else if (k === 'share') { var t = o.getAttribute('data-t') || ''; window.__nflShare(t, '📰 ' + t, window.__nflLink('go=home')); } }); }
     o.setAttribute('data-t', n.title);
     o.innerHTML = '<div class="v5bar"><button type="button" class="btn btn-sm btn-soft" data-v5x="close">← Back</button><button type="button" class="btn btn-sm btn-soft" data-v5x="share">Share</button></div>' + (n.img ? '<img src="' + esc(n.img) + '" alt="" class="v5hero">' : '') + '<div class="v5body">' + chip(n.cat) + '<h2>' + esc(n.title) + '</h2><div class="v5m" style="margin-bottom:10px">' + new Date(n.date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div><p class="v5lead">' + esc(n.summary || '') + '</p>' + String(n.body || '').split('\n').filter(function (p) { return p.trim(); }).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (n.video ? '<div style="margin:12px 0">' + vid(n.video) + '</div>' : '') + (/^https:\/\//.test(n.link || '') ? '<a class="btn btn-navy" target="_blank" rel="noopener noreferrer" href="' + esc(n.link) + '">🔗 Official source</a>' : '') + '<p class="v5m" style="margin-top:14px">Always confirm dates and eligibility on the official website before acting on any update.</p></div>';
     o.classList.add('on'); o.scrollTop = 0; document.body.style.overflow = 'hidden'; try { history.pushState({ v5: 1 }, ''); } catch (e) { console.warn('[NFL]', e); }
@@ -12058,7 +12087,7 @@ try { (function nflV8() {
   function detect() { return rpc('nfl_owner_check', { p_pass: '' }).then(function () { SRV = true; DIAG = 'ok'; }).catch(function (e) { if (e.status === 404 || e.status === 400) { SRV = false; DIAG = 'missing'; } else if (e.status) { DIAG = 'http' + e.status; } else { DIAG = 'offline'; } }).then(function () { try { if (DIAG !== 'offline') localStorage.setItem('nfl_srv', SRV ? '1' : '0'); } catch (e) { console.warn('[NFL]', e); } paint(); }); }
   /* ===== Student analytics card (owner) ===== */
   function anDays(iso) { var t = Date.parse(iso || ''); return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000); }
-  function anAgo(iso) { var d = anDays(iso); return d === null ? '-' : (d <= 0 ? 'aaj' : d + ' din pehle'); }
+  function anAgo(iso) { var d = anDays(iso); return d === null ? '-' : (d <= 0 ? 'today' : d + ' days ago'); }
   function anBox(n, l) { return '<div style="flex:1 1 30%;min-width:84px;padding:8px;border-radius:10px;background:var(--soft);border:1px solid var(--border);text-align:center"><div style="font-size:18px;font-weight:800;color:var(--text)">' + (Number(n) || 0) + '</div><div style="font-size:10.5px;color:var(--muted)">' + l + '</div></div>'; }
   function anTestRow(t, max) {
     var w = max ? Math.max(4, Math.round(t.attempts * 100 / max)) : 4;
@@ -12071,35 +12100,35 @@ try { (function nflV8() {
     }).join('');
   }
   function anRender(d) {
-    var h = '<div style="display:flex;flex-wrap:wrap;gap:6px">' + anBox(d.students, 'Students') + anBox(d.active1, 'Aaj active') + anBox(d.active7, '7 din active') + anBox(d.active30, '30 din active') + anBox(d.never_tested, 'Test nahi diya') + anBox(d.dropped, '14 din se gayab') + '</div>';
-    h += '<div style="font-size:11px;color:var(--muted)">Pichhle 7 din mein ' + (Number(d.attempts7) || 0) + ' test attempt hue. Active = login kiya ya test diya.</div>';
+    var h = '<div style="display:flex;flex-wrap:wrap;gap:6px">' + anBox(d.students, 'Students') + anBox(d.active1, 'Aaj active') + anBox(d.active7, '7 din active') + anBox(d.active30, '30 din active') + anBox(d.never_tested, 'No test taken') + anBox(d.dropped, '14 din se gayab') + '</div>';
+    h += '<div style="font-size:11px;color:var(--muted)">In the last 7 days, ' + (Number(d.attempts7) || 0) + ' tests were attempted. Active = logged in or took a test.</div>';
     var tests = d.tests || [], max = tests.length ? tests[0].attempts : 0;
     if (tests.length) {
-      h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">🔥 Sabse zyada solve hue</div>' + tests.slice(0, 8).map(function (t) { return anTestRow(t, max); }).join('');
+      h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">🔥 Most solved</div>' + tests.slice(0, 8).map(function (t) { return anTestRow(t, max); }).join('');
       if (tests.length > 8) h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">🧊 Sabse kam solve hue</div>' + tests.slice(-4).reverse().map(function (t) { return anTestRow(t, max); }).join('');
-    } else h += '<div style="font-size:12px;color:var(--muted)">Abhi koi test attempt server par nahi aaya.</div>';
+    } else h += '<div style="font-size:12px;color:var(--muted)">No test attempts have reached the server yet.</div>';
     var seen = {}; tests.forEach(function (t) { seen[t.key] = 1; });
     var untouched = (STATE.tests || []).filter(function (t) { return t && t.id && !seen[String(t.id) + (Number(t.ver) > 1 ? '_v' + t.ver : '')]; });
-    if (untouched.length) h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">👀 Kisi ne nahi diya (' + untouched.length + ')</div><div style="font-size:12px;color:var(--muted)">' + untouched.slice(0, 8).map(function (t) { return esc(t.title); }).join(' • ') + (untouched.length > 8 ? ' ...' : '') + '</div>';
-    h += anList('🚪 Test chhod gaye (14 din se kuch nahi)', d.dropped_list, 'last_attempt');
-    h += anList('🆕 Judhe par abhi tak test nahi diya', d.never_list, 'since');
+    if (untouched.length) h += '<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:4px">👀 Not attempted by anyone (' + untouched.length + ')</div><div style="font-size:12px;color:var(--muted)">' + untouched.slice(0, 8).map(function (t) { return esc(t.title); }).join(' • ') + (untouched.length > 8 ? ' ...' : '') + '</div>';
+    h += anList('🚪 Dropped off (no activity for 14 days)', d.dropped_list, 'last_attempt');
+    h += anList('🆕 Joined but no test taken yet', d.never_list, 'since');
     return h;
   }
   function anLoad() {
     var out = $('nflAnOut'); if (!out) return;
-    if (!SRV || !STATE.adminUnlocked || !OWNER) { toast('Pehle owner password se admin login karein.', 'error'); return; }
+    if (!SRV || !STATE.adminUnlocked || !OWNER) { toast('Please log in as admin with the owner password first.', 'error'); return; }
     out.innerHTML = '<div style="font-size:12px;color:var(--muted)">Load ho raha hai...</div>';
     rpc('nfl_owner_analytics', { p_pass: OWNER }).then(function (d) {
-      out.innerHTML = d ? anRender(d) : '<div style="font-size:12px;color:var(--muted)">Owner password galat ya bahut zyada koshish. 10 minute baad try karein.</div>';
+      out.innerHTML = d ? anRender(d) : '<div style="font-size:12px;color:var(--muted)">Wrong owner password or too many attempts. Try again after 10 minutes.</div>';
     }).catch(function (e) {
-      out.innerHTML = '<div style="font-size:12px;color:var(--muted)">' + (e && e.status === 404 ? 'SQL PART 4 abhi nahi chala. analytics_part4.sql ko Supabase SQL Editor mein chalayein.' : 'Load nahi ho paaya. Net check karke dobara try karein.') + '</div>';
+      out.innerHTML = '<div style="font-size:12px;color:var(--muted)">' + (e && e.status === 404 ? 'SQL PART 4 has not been run yet. Run analytics_part4.sql in the Supabase SQL Editor.' : 'Could not load. Check your internet and try again.') + '</div>';
     });
   }
   function anMount() {
     if (!STATE.adminUnlocked || $('nflAn')) return;
     var host = $('nflV8') || $('nflV5Adm') || $('nflV4Adm') || $('crmStudentsContainer'); if (!host || !host.parentNode) return;
     var c = document.createElement('div'); c.id = 'nflAn'; c.className = 'card'; c.style.cssText = 'padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px';
-    c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>📊 Student Analytics</strong><button type="button" id="nflAnBtn" class="btn btn-sm btn-navy">🔄 Load</button></div><div id="nflAnOut" style="font-size:12px;color:var(--muted)">Load dabao: kitne students active hain, kaun sa test kitna solve hua aur kaun test chhod raha hai.</div>';
+    c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><strong>📊 Student Analytics</strong><button type="button" id="nflAnBtn" class="btn btn-sm btn-navy">🔄 Load</button></div><div id="nflAnOut" style="font-size:12px;color:var(--muted)">Tap Load to see how many students are active, how many times each test was solved, and who is dropping off.</div>';
     host.parentNode.insertBefore(c, host);
     $('nflAnBtn').addEventListener('click', anLoad);
   }
@@ -12156,13 +12185,13 @@ try { (function nflV8() {
   function otpMsg(j) { var m0 = otpMsg0(j); return (j && j.detail) ? m0 + ' [' + String(j.detail).slice(0, 120) + ']' : m0; }
   function otpMsg0(j) {
     var c = j && j.error;
-    if (c === 'WAIT') return 'Thodi der ruko. Naya OTP ' + (Number(j.wait) || 60) + ' second baad mil sakta hai.';
-    if (j && j._status === 404) return 'OTP service abhi chalu nahi hai. Admin se sampark karein.';
-    return ({ LIMIT: 'Aaj is email par OTP ki limit poori ho gayi. Kal try karein.', BUSY: 'Abhi bahut zyada requests hain. Thodi der baad try karein.', EXISTS: 'Ye email pehle se registered hai. Login karein.', NO_ACCOUNT: 'Is email se koi account nahi mila.', BAD_INPUT: 'Sahi Email ID daalein.', MAIL_FAILED: 'OTP email bhej nahi paaye. Thodi der baad try karein.' })[c] || 'OTP bhejne mein problem aayi. Dobara try karein.';
+    if (c === 'WAIT') return 'Please wait. You can get a new OTP in ' + (Number(j.wait) || 60) + ' seconds.';
+    if (j && j._status === 404) return 'OTP service is not available right now. Please contact the admin.';
+    return ({ LIMIT: 'The OTP limit for this email has been reached today. Try again tomorrow.', BUSY: 'Too many requests right now. Please try again in a while.', EXISTS: 'This email is already registered. Please log in.', NO_ACCOUNT: 'No account was found for this email.', BAD_INPUT: 'Sahi Email ID daalein.', MAIL_FAILED: 'Could not send the OTP email. Please try again in a while.' })[c] || 'There was a problem sending the OTP. Please try again.';
   }
   var OTP_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function otpNetErr(box) {
-    var m = 'OTP service tak request pahunch nahi paayi. Net chalu hai to Supabase mein send-otp function deploy hua ya nahi aur uska Verify JWT OFF hai ya nahi, ye check karein.';
+    var m = 'The request did not reach the OTP service. If your internet is working, check that the send-otp function is deployed in Supabase and that its Verify JWT is OFF.';
     if (box) box.innerHTML = '⚠️ ' + esc(m);
     toast(m, 'error');
   }
@@ -12189,10 +12218,10 @@ try { (function nflV8() {
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value); else { t.select(); document.execCommand('copy'); } toast('Message copied ✅', 'success'); } catch (x) { toast('Please copy the message manually.', 'info'); }
   });
   function sa() { return SRV && CONTENT_OK && STATE.ctrl && STATE.ctrl.serverAccounts === true; }
-  function emsg(c) { return ({ INVALID: 'Incorrect username or password.', LOCKED: 'Too many attempts. Please try again in 10 minutes.', BLOCKED: 'Your account has been blocked by the admin.', EXISTS: 'This email is already registered. Please log in.', BAD_EMAIL: 'Please enter a valid email address.', WEAK_PASSWORD: 'The password must be at least 6 characters.', BAD_NAME: 'Please enter your full name.', WRONG_OLD_PASSWORD: 'Current password is incorrect.', NOT_VERIFIED: 'Email verification expire ho gaya. Dobara OTP se verify karein.', BAD_OTP: 'OTP galat ya expire ho gaya.' })[c] || 'Something went wrong. Please try again.'; }
+  function emsg(c) { return ({ INVALID: 'Incorrect username or password.', LOCKED: 'Too many attempts. Please try again in 10 minutes.', BLOCKED: 'Your account has been blocked by the admin.', EXISTS: 'This email is already registered. Please log in.', BAD_EMAIL: 'Please enter a valid email address.', WEAK_PASSWORD: 'The password must be at least 6 characters.', BAD_NAME: 'Please enter your full name.', WRONG_OLD_PASSWORD: 'Current password is incorrect.', NOT_VERIFIED: 'Email verification expired. Please verify again with an OTP.', BAD_OTP: 'The OTP is wrong or has expired.' })[c] || 'Something went wrong. Please try again.'; }
   function offline(e) {
     var host = ''; try { host = getSupaConfig().url.replace(/^https?:\/\//, ''); } catch (x) { }
-    var why = (e && e.status) ? ('server ne HTTP ' + e.status + ' diya' + (e.status === 404 ? ' - nfl_student_login SQL function nahi mila' : '')) : 'Could not reach Supabase - the project may be paused or the URL is wrong';
+    var why = (e && e.status) ? ('server returned HTTP ' + e.status + '' + (e.status === 404 ? ' - nfl_student_login SQL function not found' : '')) : 'Could not reach Supabase - the project may be paused or the URL is wrong';
     toast(e && e.status ? 'Server error: ' + (e.detail || 'HTTP ' + e.status) + ' [' + why + ' | ' + host + ']' : 'Could not reach the server. Check your internet connection. [' + why + ' | ' + host + ']', 'error');
   }
   function keep(r, pass) {
@@ -12226,7 +12255,7 @@ try { (function nflV8() {
       if (oBox) oBox.classList.remove('hidden');
       if (oInfo) oInfo.innerHTML = '✉️ Sending OTP to <b>' + esc(oe) + '</b>...';
       otpCall(oe, 'register', $('regNameInput') && $('regNameInput').value).then(function (j) {
-        if (j && j.ok) { if (oInfo) oInfo.innerHTML = '✉️ OTP sent to <b>' + esc(oe) + '</b>! Inbox/spam check karke 6-digit OTP daalein.'; toast('OTP sent to ' + oe, 'success'); }
+        if (j && j.ok) { if (oInfo) oInfo.innerHTML = '✉️ OTP sent to <b>' + esc(oe) + '</b>! Check your inbox/spam and enter the 6-digit OTP.'; toast('OTP sent to ' + oe, 'success'); }
         else { if (oInfo) oInfo.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
       }).catch(function () { otpNetErr(oInfo); });
     } else if (a === 'verify-reg-email-otp') {
@@ -12235,7 +12264,7 @@ try { (function nflV8() {
       if (!OTP_EMAIL_RE.test(ve)) { toast('Please enter a valid Email ID first.', 'error'); return; }
       if (!/^\d{6}$/.test(vc)) { toast('Enter the 6-digit OTP sent to your email.', 'error'); return; }
       rpc('nfl_otp_verify', { p_email: ve, p_code: vc }).then(function (r) {
-        if (!r || !r.ok) { toast('OTP galat ya expire ho gaya. Dobara try karein ya naya OTP mangayein.', 'error'); return; }
+        if (!r || !r.ok) { toast('The OTP is wrong or has expired. Try again or request a new OTP.', 'error'); return; }
         STATE._regEmailOtpVerified = true; STATE._regVerifiedEmail = ve; STATE._regProof = r.proof;
         var vb = $('regEmailVerifiedBadge'); if (vb) vb.classList.remove('hidden');
         toast('✅ Email OTP verified successfully!', 'success');
@@ -12246,7 +12275,7 @@ try { (function nflV8() {
       if (!OTP_EMAIL_RE.test(fe)) { toast('Enter a valid registered Email ID.', 'error'); return; }
       if (fst) fst.innerHTML = '✉️ Sending reset OTP to <b>' + esc(fe) + '</b>...';
       otpCall(fe, 'reset', '').then(function (j) {
-        if (j && j.ok) { if (fst) fst.innerHTML = '✉️ OTP sent to <b>' + esc(fe) + '</b>! Inbox/spam check karein.'; toast('OTP sent to ' + fe, 'success'); }
+        if (j && j.ok) { if (fst) fst.innerHTML = '✉️ OTP sent to <b>' + esc(fe) + '</b>! Check your inbox/spam.'; toast('OTP sent to ' + fe, 'success'); }
         else if (j && j._status === 404) { window.nflForgotHelp(); }
         else { if (fst) fst.innerHTML = '⚠️ ' + esc(otpMsg(j)); toast(otpMsg(j), 'error'); }
       }).catch(function () { otpNetErr(fst); });
@@ -12257,8 +12286,8 @@ try { (function nflV8() {
       if (!/^\d{6}$/.test(rc)) { toast('Enter the 6-digit OTP sent to your email.', 'error'); return; }
       if (rp.length < 6) { toast('New password must be at least 6 characters.', 'error'); return; }
       rpc('nfl_student_reset_pass', { p_email: re, p_code: rc, p_new: rp }).then(function (r) {
-        if (!r || !r.ok) { toast(r && r.error === 'WEAK_PASSWORD' ? emsg('WEAK_PASSWORD') : (r && r.error === 'NO_ACCOUNT' ? 'Is email se koi account nahi mila.' : 'OTP galat ya expire ho gaya. Naya OTP mangayein.'), 'error'); return; }
-        closeModal(); toast('✅ Password reset ho gaya. Naye password se login karein.', 'success');
+        if (!r || !r.ok) { toast(r && r.error === 'WEAK_PASSWORD' ? emsg('WEAK_PASSWORD') : (r && r.error === 'NO_ACCOUNT' ? 'No account was found for this email.' : 'The OTP is wrong or has expired. Request a new OTP.'), 'error'); return; }
+        closeModal(); toast('✅ Password reset successfully. Please log in with the new password.', 'success');
       }).catch(offline);
     }
     else if (a === 'save-stu-new-pass') {
@@ -13666,28 +13695,40 @@ try { (function nflV14AnalyticsAndImageMcqs() {
 
 /* ===== NFL ADD ===== */
 try {
-window.__nflShareTest = function (title, text, url) {
+window.__nflGo = function (href) {
+  try { var a = document.createElement('a'); a.href = href; a.target = '_self'; a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800); }
+  catch (e) { window.location.href = href; }
+};
+window.__nflLink = function (params) { return 'https://nursing-first-live-nfl.vercel.app/' + (params ? '?' + params : ''); };
+window.__nflOpenTelegramShare = function (url, text) {
+  var q = 'url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text || '');
+  var web = 'https://t.me/share/url?' + q;
+  if (/Android/i.test(navigator.userAgent || '')) {
+    window.__nflGo('intent://t.me/share/url?' + q + '#Intent;scheme=https;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(web) + ';end');
+  } else { window.__nflGo(web); }
+};
+window.__nflShare = function (title, text, url) {
   var full = text + '\n' + url;
   var old = document.getElementById('nflShareBox'); if (old) old.remove();
   var box = document.createElement('div'); box.id = 'nflShareBox';
   box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:100005;background:rgba(5,22,48,.6);display:flex;align-items:flex-end;justify-content:center';
   var card = document.createElement('div');
   card.style.cssText = 'background:var(--card,#fff);color:var(--text,#0b1b34);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:9px';
-  var h = document.createElement('strong'); h.textContent = '📤 Test share karein'; card.appendChild(h);
+  var h = document.createElement('strong'); h.textContent = 'Share: ' + (title || 'Nursing First Live'); card.appendChild(h);
   var u = document.createElement('input'); u.className = 'input'; u.readOnly = true; u.value = url; card.appendChild(u);
-  function add(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', fn); card.appendChild(b); }
-  function go(href) { window.open(href, '_blank', 'noopener'); box.remove(); }
-  add('💬 WhatsApp', 'btn-emerald', function () { go('https://wa.me/?text=' + encodeURIComponent(full)); });
-  add('✈️ Telegram', 'btn-navy', function () { go('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); });
+  function add(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', fn); card.appendChild(b); return b; }
+  add('💬 WhatsApp', 'btn-emerald', function () { window.__nflGo('https://wa.me/?text=' + encodeURIComponent(full)); box.remove(); });
+  add('✈️ Telegram', 'btn-navy', function () { window.__nflOpenTelegramShare(url, text); box.remove(); });
   add('📋 Copy link', 'btn-soft', function () {
-    function manual() { u.select(); try { document.execCommand('copy'); toast('Link copy ho gaya', 'success'); } catch (e) { toast('Link ko dabakar copy karein', 'info'); } }
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copy ho gaya', 'success'); }, manual); else manual();
+    function manual() { u.select(); try { document.execCommand('copy'); toast('Link copied', 'success'); } catch (e) { toast('Press and hold the link to copy it', 'info'); } }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied', 'success'); }, manual); else manual();
   });
-  if (navigator.share) add('⋯ Aur apps', 'btn-soft', function () { navigator.share({ title: title, text: text, url: url }).then(function () { box.remove(); }, function () { }); });
-  add('Band karein', 'btn-soft', function () { box.remove(); });
+  if (navigator.share) add('⋯ More apps', 'btn-soft', function () { navigator.share({ title: title, text: text, url: url }).then(function () { box.remove(); }, function () { }); });
+  add('Close', 'btn-soft', function () { box.remove(); });
   box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
   box.appendChild(card); document.body.appendChild(box);
 };
+window.__nflShareTest = window.__nflShare;
 } catch (x) { console.warn('[NFL add]', x); }
 
 /* ===== NFL ADD ===== */
@@ -13720,7 +13761,7 @@ try {
     var waited = 0, told = false, tm = setInterval(function () {
       try {
         if (typeof STATE === 'undefined') return;
-        if (!STATE.curStu) { if (!told && ++waited > 6) { told = true; toast('Test kholne ke liye login karein, test apne aap khul jayega.', 'info'); } return; }
+        if (!STATE.curStu) { if (!told && ++waited > 6) { told = true; toast('Log in to open this test. It will open automatically.', 'info'); try { if (STATE.view !== 'student') switchView('student'); } catch (eSV) { } } return; }
         var list = STATE.tests || [];
         for (var i = 0; i < list.length; i++) {
           if (getTestUniqueId(list[i], i) === tid) {
@@ -13733,7 +13774,35 @@ try {
             return;
           }
         }
-        if (++waited > 80) { clearInterval(tm); done(); toast('Ye test nahi mila. Ho sakta hai hata diya gaya ho.', 'error'); }
+        if (++waited > 80) { clearInterval(tm); done(); toast('This test was not found. It may have been removed.', 'error'); }
+      } catch (e) { console.warn('[NFL]', e); }
+    }, 500);
+  } catch (e) { console.warn('[NFL]', e); }
+})();
+} catch (x) { console.warn('[NFL add]', x); }
+
+/* ===== NFL ADD: deep links for exam / subject / section share links ===== */
+try {
+(function () {
+  try {
+    if (typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin') return;
+    var KEY2 = 'nfl_pending_link', q = new URLSearchParams(window.location.search || ''), link = null;
+    if (q.get('exam') || q.get('subject') || q.get('go')) link = { exam: q.get('exam') || '', subject: q.get('subject') || '', go: q.get('go') || '' };
+    try { if (link) sessionStorage.setItem(KEY2, JSON.stringify(link)); else { var raw = sessionStorage.getItem(KEY2); if (raw) link = JSON.parse(raw); } } catch (e0) { }
+    if (!link) return;
+    var waited = 0, told = false, tm = setInterval(function () {
+      try {
+        if (typeof STATE === 'undefined' || typeof switchView !== 'function') return;
+        if (!STATE.curStu) {
+          if (!told && ++waited > 6) { told = true; toast('Log in to open this link. It will open automatically.', 'info'); try { if (STATE.view !== 'student') switchView('student'); } catch (e1) { } }
+          return;
+        }
+        clearInterval(tm);
+        try { sessionStorage.removeItem(KEY2); } catch (e2) { }
+        try { history.replaceState(null, '', window.location.pathname); } catch (e3) { }
+        if (link.exam) { openExamTestPortal(link.exam); }
+        else if (link.subject) { switchView('tests'); STATE.testMode = 'Subject'; STATE.testSubjectFilter = link.subject; renderTestsView(); }
+        else if (link.go && ['home', 'qbank', 'tests', 'buy'].indexOf(link.go) >= 0) { switchView(link.go); }
       } catch (e) { console.warn('[NFL]', e); }
     }, 500);
   } catch (e) { console.warn('[NFL]', e); }
@@ -14063,7 +14132,7 @@ try { (function nflV15() {
       for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       var f = new File([u8], 'nfl-motivation.jpg', { type: mime });
       if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: text + '\n\nNursing First Live' }).catch(function () { }); return; }
-      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'nfl-motivation.jpg'; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+      window.__nflShare('Daily Motivation', text + '\n\nNursing First Live', window.__nflLink('go=home'));
     } catch (e) { console.warn('[NFL motivation share]', e); }
   }
   function nflMvBuild(tdy, big) {
@@ -14073,7 +14142,7 @@ try { (function nflV15() {
     var tag = document.createElement('div'); tag.style.cssText = 'font-size:11px;font-weight:900;color:#b45309;letter-spacing:.3px'; tag.textContent = '💡 TODAY\'S MOTIVATION';
     var tx = document.createElement('div'); tx.style.cssText = 'font-size:' + (big ? '17px' : '15px') + ';font-weight:800;line-height:1.5;margin-top:5px;word-break:break-word'; tx.textContent = tdy.text;
     body.appendChild(tag); body.appendChild(tx);
-    if (srcImg) { var sh = document.createElement('button'); sh.type = 'button'; sh.className = 'btn btn-sm btn-soft'; sh.style.cssText = 'margin-top:8px'; sh.textContent = '📤 Image share karo'; sh.addEventListener('click', function (ev) { ev.stopPropagation(); nflMvShareImg(srcImg, tdy.text); }); body.appendChild(sh); }
+    if (srcImg) { var sh = document.createElement('button'); sh.type = 'button'; sh.className = 'btn btn-sm btn-soft'; sh.style.cssText = 'margin-top:8px'; sh.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg> Share image'; sh.addEventListener('click', function (ev) { ev.stopPropagation(); nflMvShareImg(srcImg, tdy.text); }); body.appendChild(sh); }
     wrap.appendChild(body);
     return wrap;
   }
@@ -14233,10 +14302,10 @@ try { (function nflV15() {
       '<label style="font-size:12px;font-weight:800;">🔗 Important Links (ek line = Title | https://link)</label>' +
       '<textarea id="v15Links" class="textarea" rows="5" placeholder="AIIMS Exams | https://www.aiimsexams.ac.in"></textarea>' +
       '<label style="font-size:12px;font-weight:800;">📜 Terms &amp; Privacy (plain text)</label>' +
-      '<textarea id="v15Terms" class="textarea" rows="6" placeholder="Apni Terms &amp; Privacy yahan likho..."></textarea>' +
+      '<textarea id="v15Terms" class="textarea" rows="6" placeholder="Write your Terms &amp; Privacy here..."></textarea>' +
       '<label style="font-size:12px;font-weight:800;">❓ Question of the Day (ek line = Question | A | B | C | D | sahi option 1-4 | explanation)</label>' +
       '<textarea id="v15Qotd" class="textarea" rows="6" placeholder="Antidote of heparin? | Vitamin K | Protamine sulfate | Naloxone | Atropine | 2 | Protamine binds heparin."></textarea>' +
-      '<div class="row-between" style="gap:8px;"><button type="button" id="v15Save" class="btn btn-emerald">💾 Save &amp; Push Live</button><button type="button" id="v15Reset" class="btn btn-soft">↺ Default par wapas</button></div>' +
+      '<div class="row-between" style="gap:8px;"><button type="button" id="v15Save" class="btn btn-emerald">💾 Save &amp; Push Live</button><button type="button" id="v15Reset" class="btn btn-soft">↺ Reset to default</button></div>' +
       '</div>');
     $('v15Links').value = tx.links; $('v15Terms').value = tx.terms; $('v15Qotd').value = tx.qotd;
     $('v15Save').addEventListener('click', function () {
@@ -14254,18 +14323,18 @@ try { (function nflV15() {
       STATE.siteContent = { links: links, terms: $('v15Terms').value.trim(), qotd: qotd, motivation: (STATE.siteContent || {}).motivation };
       jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
       try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
-      toast('Saved: ' + links.length + ' links, ' + qotd.length + ' QOTD' + (bad ? ' (' + bad + ' galat line skip hui)' : '') + '.', bad ? 'info' : 'success');
+      toast('Saved: ' + links.length + ' links, ' + qotd.length + ' QOTD' + (bad ? ' (' + bad + ' invalid lines skipped)' : '') + '.', bad ? 'info' : 'success');
     });
     $('v15Reset').addEventListener('click', function () {
       STATE.siteContent = { motivation: (STATE.siteContent || {}).motivation }; jset('nfl_v15_site', STATE.siteContent); window.__nflApplySite();
       $('v15Links').value = ''; $('v15Terms').value = ''; $('v15Qotd').value = '';
       try { pushCloudState(true); } catch (x) { console.warn('[NFL]', x); }
-      toast('Default content restore ho gaya.', 'success');
+      toast('Default content restored.', 'success');
     });
   }
   inject(); setTimeout(inject, 1200);
   document.addEventListener('click', function () { setTimeout(inject, 80); });
-  try { var sc0 = (localStorage.getItem('nfl_v8_supa_url') || '') && (localStorage.getItem('nfl_v8_supa_key') || ''); if (!sc0) setTimeout(function () { toast('Pehle ☁️ Supabase panel mein Project URL aur anon key save karo.', 'info'); }, 2000); } catch (x) { }
+  try { var sc0 = (localStorage.getItem('nfl_v8_supa_url') || '') && (localStorage.getItem('nfl_v8_supa_key') || ''); if (!sc0) setTimeout(function () { toast('First save the Project URL and anon key in the ☁️ Supabase panel.', 'info'); }, 2000); } catch (x) { }
 })(); } catch (err) { console.warn('[NFL v15]', err); }
     })();
   </script>
