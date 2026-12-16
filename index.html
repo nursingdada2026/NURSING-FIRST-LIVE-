@@ -961,8 +961,6 @@
       70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
       100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
-    50% { transform: translate3d(0, -5px, 0); box-shadow: 0 12px 24px rgba(22, 163, 74, 0.35); }
-    }
     @keyframes centerOrbPulse {
       0%, 100% { box-shadow: 0 4px 12px rgba(11, 37, 69, 0.28), 0 0 0 0 rgba(22, 163, 74, 0.45); }
       50% { box-shadow: 0 6px 16px rgba(11, 37, 69, 0.34), 0 0 0 7px rgba(22, 163, 74, 0); }
@@ -1794,7 +1792,10 @@
   <script>
     (function () {
       window.__NFL_OTA_BOOTED__ = true;
-      window.onerror = function () { return true; };
+      window.onerror = function (msg, src, line, col, err) {
+        try { console.error('[NFL Runtime Error]', msg, src ? (src + ':' + line + ':' + col) : '', err || ''); } catch (e) {}
+        return false;
+      };
     })();
   </script>
 
@@ -1931,7 +1932,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
   <!-- ==================== 1. NON-BLOCKING 1.0S ENTRANCE SPLASH ==================== -->
   <div id="nflSplash">
     <div class="splash-shield">
-      <svg width="86" height="86" viewBox="0 0 64 64"><image width="64" height="64" href="data:image/png;base64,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"/></svg>
+      <svg width="86" height="86" viewBox="0 0 64 64"><use href="#nflLogo"></use></svg>
     </div>
     <div class="splash-title" style="margin-top:12px;font-size:22px;font-weight:900;">Nursing First Live</div>
     <div class="splash-sub" style="margin-top:4px;font-size:12px;color:#fde68a;font-weight:800;letter-spacing:0.6px;">NORCET • PGIMER • RRB • CHO</div>
@@ -2128,8 +2129,8 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
     </div>
 
     <!-- Compact Vibration & Owner Studio Footer -->
-    <div class="drawer-util-footer">
-      <button type="button" id="vibToggleBtn" data-action="toggle-vib" class="btn btn-sm btn-emerald" style="min-height:30px;padding:3px 10px;font-size:11px;">📳 Vibration: ON</button>
+    <div class="drawer-util-footer hidden" style="display:none !important;" aria-hidden="true">
+      <button type="button" id="vibToggleBtn" data-action="toggle-vib" class="btn btn-sm btn-emerald" style="display:none;">📳 Vibration: ON</button>
       
     </div>
   </aside>
@@ -2296,7 +2297,6 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         <div class="card" style="background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%);color:#ffffff;border:1.5px solid var(--gold);">
           <div class="row-between">
             <span class="badge" style="background:#f59e0b;color:#0b2545;">📚 NURSING BOOKSTORE &amp; PDF LIBRARY</span>
-            <button type="button" data-action="open-drive-vault" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#ffffff;min-height:28px;padding:3px 9px;font-size:11px;">📁 My Files</button>
           </div>
           <h2 style="margin:6px 0 2px;font-size:16.5px;font-weight:900;">Nursing Exam Books &amp; Study PDFs</h2>
           <p style="margin:0;font-size:12px;color:#e0f2fe;">Get the Book PDF from the official Telegram / Drive link, or order the print edition via the Buy Link.</p>
@@ -2342,65 +2342,82 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           <div class="nfl-menu"><button type="button" data-action="drawer-change-password" class="nfl-menu-row"><span class="ic">🔑</span>Change Password<span class="ch">›</span></button></div>
 
           <div id="stuTestHistoryList" class="hidden"></div>
-          <button type="button" data-action="student-logout" class="btn btn-danger">🚪 Logout Student Account</button>
         </div>
 
-        <div id="studentGuestView" class="stack">
-          <div class="pill-tabs">
-            <button type="button" id="stuTabLogin" data-action="stu-auth-tab" data-val="login" class="pill-tab active">🔑 Student Login</button>
-            <button type="button" id="stuTabRegister" data-action="stu-auth-tab" data-val="register" class="pill-tab">✨ Email Registration</button>
+        <div id="studentGuestView" class="stack nfl-auth-shell">
+          <div class="nfl-auth-hero">
+            <div class="nfl-auth-logo-wrap">
+              <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><use href="#nflLogo"></use></svg>
+            </div>
+            <div class="nfl-auth-hero-copy">
+              <div class="nfl-auth-kicker">NURSING FIRST LIVE • STUDENT PORTAL</div>
+              <h2 class="nfl-auth-title">Welcome Back, Future Nursing Officer</h2>
+              <p class="nfl-auth-sub">AIIMS NORCET • PGIMER • RRB • ESIC • CHO</p>
+            </div>
           </div>
 
-          <form id="stuLoginForm" class="card stack-sm">
-            <span class="badge badge-soft-navy" style="align-self:flex-start;">USERNAME &amp; PASSWORD LOGIN</span>
-            <h3 style="margin:2px 0;font-size:16px;font-weight:900;">Student Login</h3>
-            <p style="margin:0;font-size:12px;color:var(--muted);">Login with your registered <b>Username (Email or Full Name)</b> and <b>Password</b>.</p>
-            <div>
-              <label class="label">USERNAME (EMAIL ID OR FULL NAME) *</label>
-              <input type="text" id="stuLoginUsername" class="input" autocomplete="username" placeholder="Enter your Email ID or Full Name" required />
+          <div class="pill-tabs nfl-auth-tabs hidden" aria-hidden="true">
+            <button type="button" id="stuTabLogin" data-action="stu-auth-tab" data-val="login" class="pill-tab active">🔑 Student Login</button>
+            <button type="button" id="stuTabRegister" data-action="stu-auth-tab" data-val="register" class="pill-tab">✨ New Registration</button>
+          </div>
+
+          <form id="stuLoginForm" class="hidden card stack-sm nfl-auth-card">
+            <div class="nfl-auth-card-head">
+              <span class="badge badge-soft-navy">SECURE PORTAL LOGIN</span>
+              <h3>Sign in to your account</h3>
+              <p>Use your registered <b>Email ID or Full Name</b> and <b>Password</b>.</p>
             </div>
-            <div>
-              <label class="label">PASSWORD *</label>
-              <input type="password" id="stuLoginPass" class="input" autocomplete="current-password" placeholder="Enter your password" required />
+            <div class="nfl-field">
+              <label class="label" for="stuLoginUsername">USERNAME (EMAIL ID OR FULL NAME) *</label>
+              <input type="text" id="stuLoginUsername" class="input nfl-auth-input" autocomplete="username" placeholder="Enter your Email ID or Full Name" required />
             </div>
-            <button type="submit" class="btn btn-navy">Login to Student Portal →</button>
-            <div class="row-between" style="gap:6px;margin-top:2px;">
-              <button type="button" data-action="open-forgot-password-email" class="btn btn-sm btn-soft" style="flex:1;">🔒 Forgot Password (via Email)</button>
-              <button type="button" data-action="stu-auth-tab" data-val="register" class="btn btn-sm btn-emerald" style="flex:1;">Register with Email →</button>
+            <div class="nfl-field">
+              <label class="label" for="stuLoginPass">PASSWORD *</label>
+              <input type="password" id="stuLoginPass" class="input nfl-auth-input" autocomplete="current-password" placeholder="Enter your password" required />
+            </div>
+            <button type="submit" class="btn btn-navy nfl-auth-cta">Login to Student Portal →</button>
+            <div class="nfl-auth-divider"><span>Need help or new here?</span></div>
+            <div class="row-between" style="gap:8px;">
+              <button type="button" data-action="open-forgot-password-email" class="btn btn-sm btn-soft" style="flex:1;">🔒 Forgot Password</button>
+              <button type="button" data-action="stu-auth-tab" data-val="register" class="btn btn-sm btn-emerald" style="flex:1;">✨ Create Account</button>
             </div>
           </form>
 
-          <div id="stuRegisterWrapper" class="hidden card stack">
-            <div>
-              <span class="badge badge-emerald">EMAIL REGISTRATION • OTP VERIFICATION</span>
-              <h3 style="margin:6px 0 2px;font-size:16px;font-weight:900;">New Student Registration (Email Only)</h3>
-              <p style="margin:0;font-size:12px;color:var(--muted);">Enter your Email ID, receive OTP on your email, and verify OTP to complete registration.</p>
+          <div id="stuRegisterWrapper" class="card stack nfl-auth-card">
+            <div class="nfl-auth-card-head">
+              <span class="badge badge-emerald">EMAIL OTP VERIFICATION</span>
+              <h3>Create Student Account</h3>
+              <p>Verify your Email ID with a 6-digit OTP to unlock live mock tests, ranks &amp; notes.</p>
             </div>
 
             <form id="regEmailStepForm" class="stack-sm">
-              <div>
-                <label class="label">FULL NAME (USERNAME) *</label>
-                <input type="text" id="regNameInput" class="input" placeholder="Enter your full name" required />
+              <div class="nfl-field">
+                <label class="label" for="regNameInput">FULL NAME (USERNAME) *</label>
+                <input type="text" id="regNameInput" class="input nfl-auth-input" placeholder="Enter your full name" required />
               </div>
-              <div>
-                <label class="label">EMAIL ADDRESS *</label>
+              <div class="nfl-field">
+                <label class="label" for="regEmailInput">EMAIL ADDRESS *</label>
                 <div class="row" style="gap:6px;">
-                  <input type="email" id="regEmailInput" class="input" placeholder="Enter your email address" required style="flex:1;" />
+                  <input type="email" id="regEmailInput" class="input nfl-auth-input" placeholder="Enter your email address" required style="flex:1;" />
                   <button type="button" data-action="send-reg-email-otp" class="btn btn-sm btn-navy" style="white-space:nowrap;">✉️ Send OTP</button>
                 </div>
               </div>
-              <div id="regEmailOtpBox" class="hidden stack-sm" style="padding:10px;border-radius:11px;background:var(--soft);border:1.5px solid var(--emerald);">
+              <div id="regEmailOtpBox" class="hidden stack-sm nfl-otp-box">
                 <div id="regEmailOtpInfo" style="font-size:12px;font-weight:800;color:var(--emerald-dark);">OTP sent to your email. Enter the 6-digit OTP below:</div>
                 <div class="row" style="gap:6px;">
-                  <input type="text" id="regEmailOtpInput" class="input" maxlength="6" inputmode="numeric" placeholder="Enter 6-Digit Email OTP" style="text-align:center;font-weight:900;letter-spacing:2px;flex:1;" />
+                  <input type="text" id="regEmailOtpInput" class="input nfl-auth-input" maxlength="6" inputmode="numeric" placeholder="6-Digit OTP" style="text-align:center;font-weight:900;letter-spacing:4px;flex:1;" />
                   <button type="button" data-action="verify-reg-email-otp" class="btn btn-sm btn-emerald">Verify OTP</button>
                 </div>
+                <div class="row-between" style="gap:8px;margin-top:4px;">
+                  <span id="regOtpTimerText" style="font-size:11.5px;font-weight:700;color:var(--muted);">Didn't get OTP?</span>
+                  <button type="button" id="regResendOtpBtn" data-action="send-reg-email-otp" class="btn btn-sm btn-soft" style="min-height:30px;padding:4px 10px;font-size:11.5px;" disabled>⏱️ Resend in 45s</button>
+                </div>
               </div>
-              <div id="regEmailVerifiedBadge" class="hidden badge badge-emerald" style="justify-content:center;padding:6px;">✅ Email OTP Verified</div>
+              <div id="regEmailVerifiedBadge" class="hidden badge badge-emerald" style="justify-content:center;padding:8px;">✅ Email OTP Verified</div>
 
-              <div>
-                <label class="label">ACADEMIC COURSE / YEAR *</label>
-                <select id="regYearSelect" class="select">
+              <div class="nfl-field">
+                <label class="label" for="regYearSelect">ACADEMIC COURSE / YEAR *</label>
+                <select id="regYearSelect" class="select nfl-auth-input">
                   <option value="None">🚫 None (Don't Add)</option>
                   <option value="B.Sc. Nursing 1st Year">B.Sc. Nursing 1st Year</option>
                   <option value="B.Sc. Nursing 2nd Year">B.Sc. Nursing 2nd Year</option>
@@ -2410,9 +2427,9 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
                   <option value="GNM Nursing">GNM Nursing</option>
                 </select>
               </div>
-              <div>
-                <label class="label">TARGET NURSING EXAM *</label>
-                <select id="regTargetInput" class="select">
+              <div class="nfl-field">
+                <label class="label" for="regTargetInput">TARGET NURSING EXAM *</label>
+                <select id="regTargetInput" class="select nfl-auth-input">
                   <option value="None">🚫 None (Don't Add)</option>
                   <option value="AIIMS NORCET 12">AIIMS NORCET 12</option>
                   <option value="RRB Nursing Supdt.">RRB Nursing Superintendent</option>
@@ -2422,11 +2439,12 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
                   <option value="DSSSB / Staff Nurse">DSSSB / Staff Nurse</option>
                 </select>
               </div>
-              <div>
-                <label class="label">CREATE PASSWORD *</label>
-                <input type="password" id="regPassInput" class="input" autocomplete="new-password" minlength="6" placeholder="Create password (min 6 characters)" required />
+              <div class="nfl-field">
+                <label class="label" for="regPassInput">CREATE PASSWORD *</label>
+                <input type="password" id="regPassInput" class="input nfl-auth-input" autocomplete="new-password" minlength="6" placeholder="Create password (min 6 characters)" required />
               </div>
-              <button type="submit" class="btn btn-emerald">🎓 Complete Email Registration</button>
+              <button type="submit" class="btn btn-emerald nfl-auth-cta">🎓 Complete Email Registration</button>
+              <button type="button" data-action="stu-auth-tab" data-val="login" class="btn btn-sm btn-soft" style="margin-top:4px;">🔑 Already have an account? Login here</button>
             </form>
           </div>
         </div>
@@ -2573,7 +2591,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             <span style="font-size:16px;">⏱️</span>
             <span id="cbtTimer" style="font-size:17px;font-weight:900;letter-spacing:0.5px;color:#ffffff;padding:2px 8px;border-radius:8px;">18:00</span>
           </div>
-          <button type="button" data-action="cbt-exit-prompt" aria-label="Exit Test" style="width:30px;height:30px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);color:#ffffff;font-weight:900;cursor:pointer;">✕</button>
+          <div class="row" style="gap:6px;"><button type="button" id="nflCbtReportBtn" aria-label="Report Question" title="Report Question Error" style="height:30px;padding:0 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.14);color:#ffffff;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">🚩 Report</button><button type="button" data-action="cbt-exit-prompt" aria-label="Exit Test" style="width:30px;height:30px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);color:#ffffff;font-weight:900;cursor:pointer;">✕</button></div>
         </div>
 
         <!-- Horizontal Question Number Strip + Grid Toggle Icon (Exact Photo-3 Style) -->
@@ -2698,7 +2716,26 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         } catch (e) { return def; }
       }
       function safeJsonSet(k, obj) {
-        try { safeSet(k, JSON.stringify(obj)); } catch (e) { console.warn('[NFL]', e); }
+        var raw;
+        try { raw = JSON.stringify(obj); } catch (e) { console.warn('[NFL] stringify failed:', k, e); return; }
+        try {
+          localStorage.setItem(k, raw);
+        } catch (err) {
+          if (err && (err.name === 'QuotaExceededError' || err.code === 22)) {
+            try {
+              ['nfl_v9_news_cache', 'nfl_v10_cache', 'nfl_cache_news'].forEach(function (ck) {
+                if (ck !== k) localStorage.removeItem(ck);
+              });
+              localStorage.setItem(k, raw);
+              return;
+            } catch (e2) {
+              console.warn('[NFL] Storage quota full for', k, e2);
+              try { if (typeof toast === 'function') toast('⚠️ Device storage almost full. Clear old browser cache to keep saving progress.', 'error'); } catch (tErr) {}
+            }
+          } else {
+            try { safeSet(k, raw); } catch (e3) { console.warn('[NFL]', e3); }
+          }
+        }
       }
 
       function savePdfBlob(pdfId, dataUrl, cb) {
@@ -2934,29 +2971,6 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
       };
 
       // 4 Pre-Populated Nursing Updates & News Banner Slides
-      var DEFAULT_SLIDES_OLD_UNUSED = [
-        {
-          builtin: true,
-          bg: 'linear-gradient(135deg, #0b2545 0%, #1d4ed8 62%, #059669 100%)',
-          badge: 'DEC 2026 • AIIMS NORCET 12 (2027)',
-          title: 'AIIMS NORCET 12 Prelims & Mains Schedule (April 2027)',
-          sub: 'Stage-I on 10 Apr 2027 & Stage-II on 30 Apr 2027 • 20-Q Sectional CBT Mock Series Live'
-        },
-        {
-          builtin: true,
-          bg: 'linear-gradient(135deg, #047857 0%, #0d9488 60%, #0284c7 100%)',
-          badge: 'DEC 2026 • RRB NURSING SUPERINTENDENT',
-          title: 'RRB Nursing Superintendent (CEN 05/2026) Answer Key & Prep',
-          sub: 'Check Official Response Sheet & Practice 100-Q / 90-Min CBT Papers with -1/3 Negative Marking'
-        },
-        {
-          builtin: true,
-          bg: 'linear-gradient(135deg, #0f172a 0%, #0f766e 58%, #f59e0b 145%)',
-          badge: 'DEC 2026 • CLINICAL & EXAM EDITION',
-          title: 'High-Yield OBG, MSN & Pharmacology MCQ Practice',
-          sub: 'Fresh QBank Notes, Live Tests & Instant Answer Key Review'
-        }
-      ];
 
       var NURSING_BRANCHES = [
         {
@@ -3003,14 +3017,6 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         }
       ];
 
-      var GOVT_EXAMS = [
-        { name: 'AIIMS NORCET', level: 'Central', cat: 'NORCET', body: 'All India Institute of Medical Sciences • Nursing Officer' },
-        { name: 'RRB Nursing Officer', level: 'Central', cat: 'RRB', body: 'Railway Recruitment Board • Central Govt Hospital' },
-        { name: 'PGIMER Chandigarh', level: 'Central', cat: 'PGIMER', body: 'Postgraduate Institute of Medical Education & Research' },
-        { name: 'ESIC & JIPMER', level: 'Central', cat: 'STAFF NURSE', body: 'Employees’ State Insurance Corp. & JIPMER Puducherry' },
-        { name: 'State CHO Recruitment', level: 'State', cat: 'CHO', body: 'Community Health Officer • NHM State Health Societies' },
-        { name: 'State Staff Nurse / DSSSB', level: 'State', cat: 'STAFF NURSE', body: 'State Medical Boards, DSSSB, UPPSC, RUHS & GMCH' }
-      ];
 
       var TEST_EXAM_PORTALS = [
         { id: 'RRB NURSING SUPERINTENDENT EXAM', title: 'RRB Nursing Superintendent Exam', full: 'RRB Nursing Superintendent Exam PYQs & Mocks', sub: 'Indian Railways Nursing Superintendent', icon: '🚆' },
@@ -3168,22 +3174,6 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         }
       ];
 
-      var DEFAULT_ALERTS_OLD_UNUSED = [
-        {
-          tag: 'WHO & UNICEF • CLINICAL UPDATE',
-          title: 'WHO 5 Moments of Hand Hygiene & Maternal-Child Immunization Protocol',
-          body: 'Updated global infection-control and cold-chain standards (+2°C to +8°C) essential for AIIMS NORCET, PGIMER, ESIC, and RRB exams.',
-          images: [],
-          time: 'Official Update'
-        },
-        {
-          tag: 'INC & NHM • NATIONAL PROGRAM ALERT',
-          title: 'Indian Nursing Council (INC) Competency Guidelines & State CHO Protocols',
-          body: 'Open the Tests tab to select NORCET, RRB, CHO, PGIMER, or STAFF NURSE and attempt PYQ & Full Mock exams (+1.00 / -0.33).',
-          images: [],
-          time: 'National Advisory'
-        }
-      ];
 
       function makeSvgBookCover(title, subtitle, c1, c2) {
         var shortT = String(title || 'Nursing Guide').slice(0, 34);
@@ -3316,7 +3306,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           }
         ]),
         liveNoteFilter: 'All',
-        socials: safeJsonGet(K.SOCIALS, { website: 'https://nursingdue.netlify.app', youtube: 'https://www.youtube.com/@Rahul_NursingOfficer', telegram: '', instagram: '' }),
+        socials: safeJsonGet(K.SOCIALS, { website: 'https://nursing-first-live-nfl.vercel.app', youtube: 'https://www.youtube.com/@Rahul_NursingOfficer', telegram: '', instagram: '' }),
         brand: safeJsonGet(K.BRAND, { title: 'Nursing First Live', sub: 'NORCET • PGIMER • RRB' }),
         parsedTestQs: [],
         draftPdfDataUrl: '',
@@ -3370,7 +3360,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
       }
 
       function vibrate(ms) {
-        if (!STATE.vib) return;
+        STATE.vib = true;
         if (navigator && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
         try { if (navigator && navigator.vibrate) navigator.vibrate(ms || 16); } catch (e) { console.warn('[NFL]', e); }
       }
@@ -3503,6 +3493,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         void b.offsetWidth;
         b.style.display = 'flex'; b.classList.add('open');
         vibrate([40, 60, 40]);
+        if (typeof window.playNflMessageTune === 'function') window.playNflMessageTune();
         if (HEADSUP_TIMER) clearTimeout(HEADSUP_TIMER);
         HEADSUP_TIMER = setTimeout(function () {
           b.classList.remove('open'); b.style.display = 'none';
@@ -3616,34 +3607,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         }
       }
 
-      function renderAdminCommInbox() {
-        var box = document.getElementById('admCommInboxList');
-        var badge = document.getElementById('admCommInboxBadge');
-        var visiblePosts = (STATE.posts || []).filter(function (p) {
-          return (!p.id || STATE.deletedPostIds.indexOf(p.id) === -1) && p.time !== 'Pinned' && p.author !== 'NFL Academic Mentor';
-        });
-        if (badge) badge.textContent = visiblePosts.length + ' MESSAGES';
-        if (!box) return;
-        if (!visiblePosts.length) {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);">No student community messages yet.</div>';
-          return;
-        }
-        box.innerHTML = visiblePosts.slice(0, 100).map(function (p) {
-          var realIdx = STATE.posts.indexOf(p);
-          return '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;" class="stack-sm">' +
-            '<div class="row-between">' +
-              '<b>🎓 ' + esc(p.author || 'Student') + '' + '</b>' +
-              '<span style="font-size:10.5px;color:var(--muted);">' + esc(p.time || '') + '</span>' +
-            '</div>' +
-            '<div style="font-size:12.5px;white-space:pre-line;">' + esc(p.text || '[Image Attachment]') + '</div>' +
-            '<div class="row" style="gap:6px;">' +
-              '<button type="button" data-action="admin-reply-post" data-val="' + realIdx + '" class="btn btn-sm btn-emerald">↩️ Reply' + ((p.replies && p.replies.length) ? ' (' + p.replies.length + ')' : '') + '</button>' +
-              '<button type="button" data-nav="community" class="btn btn-sm btn-navy">💬 Open Chat</button>' +
-              '<button type="button" data-action="delete-comm-post" data-val="' + realIdx + '" class="btn btn-sm btn-danger">🗑️ Delete</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
+      function renderAdminCommInbox() { /* admin-only stripped in student build */ }
 
       function openNotificationsCenterModal() {
         STATE.notifSeenCount = STATE.notifications.length;
@@ -3682,25 +3646,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         vibrate(12);
       }
 
-      function renderAdminRatings() {
-        var box = document.getElementById('admRatingsList');
-        var badge = document.getElementById('admRatingsCountBadge');
-        if (badge) badge.textContent = STATE.ratings.length + ' RATINGS';
-        if (!box) return;
-        if (!STATE.ratings.length) {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);">No student app ratings submitted yet.</div>';
-          return;
-        }
-        box.innerHTML = STATE.ratings.map(function (r) {
-          var starsStr = '';
-          for (var i = 0; i < Math.min(5, Math.max(1, Math.floor(Number(r.stars)) || 5)); i++) starsStr += '⭐';
-          return '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;">' +
-            '<div class="row-between"><b>' + esc(r.studentName || 'Student') + '</b><span>' + starsStr + '</span></div>' +
-            '<div style="font-size:11px;color:var(--muted);">' + esc(r.year || 'Nursing Aspirant') + '' + ' • ' + esc(r.date || '') + '</div>' +
-            (r.feedback ? '<div style="margin-top:4px;font-weight:600;">“' + esc(r.feedback) + '”</div>' : '') +
-          '</div>';
-        }).join('');
-      }
+      function renderAdminRatings() { /* admin-only stripped in student build */ }
 
       function openDrawer() {
         vibrate(14);
@@ -4035,30 +3981,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         return subjObj.items;
       }
 
-      function renderAdminQbankNotesList() {
-        var box = document.getElementById('admQbankExistingNotesList');
-        var sel = document.getElementById('admQbankSubjectSelect');
-        if (!box || !sel) return;
-        var sIdx = parseInt(sel.value, 10) || 0;
-        var sObj = STATE.subjects[sIdx];
-        if (!sObj) return;
-        var items = getSubjectNoteItems(sObj);
-        if (!items.length) {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);">No notes or PDFs in this subject yet.</div>';
-          return;
-        }
-        box.innerHTML = items.map(function (it, idx) {
-          var icon = it.category === 'Book PDF' ? '📕' : (it.category === 'Notes PDF' ? '📄' : '📝');
-          var imgBadge = (Array.isArray(it.images) && it.images.length) ? ' <span class="badge badge-gold">🖼️ ' + it.images.length + '</span>' : '';
-          return '<div class="row-between" style="padding:7px 9px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-            '<div style="min-width:0;flex:1;"><b>' + icon + ' ' + esc(it.title) + '</b> <span class="badge badge-soft-navy">' + esc(it.category) + '</span>' + imgBadge + '</div>' +
-            '<div class="row" style="gap:4px;flex-shrink:0;">' +
-              '<button type="button" data-action="edit-subject-note" data-val="' + sIdx + ':' + idx + '" class="btn btn-sm btn-navy" title="Edit Note">✏️ Edit</button>' +
-              '<button type="button" data-action="delete-subject-note" data-val="' + sIdx + ':' + idx + '" class="btn btn-sm btn-danger" title="Delete Note">🗑️</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
+      function renderAdminQbankNotesList() { /* admin-only stripped in student build */ }
 
       function renderQbankDirectory() {
         var dir = document.getElementById('qbank-dir');
@@ -6157,11 +6080,11 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             var hasPdf = !!(b.pdfId || b.pdfDataUrl || b.pdfUrl);
 
             var readPdfBtn = b.officialUrl
-              ? '<a href="' + esc(b.officialUrl) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.officialUrl) + '" class="btn btn-sm btn-navy" style="flex:1;">📲 Book PDF - Official Link ↗</a>'
-              : '<span class="btn btn-sm btn-soft" style="flex:1;opacity:.65;cursor:default;">🔗 Official link coming soon</span>';
-            var downloadPdfBtn = '<button type="button" data-action="book-pdf-download" data-val="' + i + '" class="btn btn-sm btn-emerald" style="flex:1;">⬇️ Download PDF</button>';
+              ? '<a href="' + esc(b.officialUrl) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.officialUrl) + '" class="btn btn-sm btn-navy nfl-book-btn">📄 Book PDF ↗</a>'
+              : '<span class="btn btn-sm btn-soft nfl-book-btn" style="opacity:.65;cursor:default;">🔗 PDF Soon</span>';
+            var downloadPdfBtn = '';
             var buyBtnHtml = b.url
-              ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.url) + '" class="btn btn-sm btn-gold" style="flex:1;">🛒 Buy Book ↗</a>'
+              ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(b.url) + '" class="btn btn-sm btn-gold nfl-book-btn">🛒 Buy Book ↗</a>'
               : '';
             var affNote = (b.url && b.affiliate) ? '<div class="nflAffNote">🤝 <b>Affiliate link:</b> buying through this link earns NFL a small commission. You pay nothing extra.</div>' : '';
 
@@ -6176,10 +6099,10 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
                 '</div>' +
                 '<div style="font-weight:900;font-size:14px;line-height:1.3;color:var(--text);">' + esc(b.title) + '</div>' +
                 '<div style="font-size:11.5px;color:var(--muted);">' + esc(b.author || 'Nursing Exam Series') + '</div>' +
-                '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:2px;">' +
+                '<div class="nfl-book-actions">' +
                   readPdfBtn +
                   buyBtnHtml +
-                  '<button type="button" data-action="share-item" data-val="book:' + i + '" class="btn btn-sm btn-soft"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg> Share</button>' +
+                  '<button type="button" data-action="share-item" data-val="book:' + i + '" class="btn btn-sm btn-soft nfl-book-btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg> Share</button>' +
                 '</div>' +
                 affNote +
               '</div>' +
@@ -6189,20 +6112,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         renderAdminBooksList();
       }
 
-      function renderAdminBooksList() {
-        var admBox = document.getElementById('admManageBooksList');
-        if (!admBox) return;
-        admBox.innerHTML = STATE.books.map(function (b, i) {
-          var hasPdf = !!(b.pdfId || b.pdfDataUrl || b.pdfUrl);
-          return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-            '<div style="min-width:0;flex:1;"><b>📘 ' + esc(b.title) + '</b><div style="font-size:10.5px;color:var(--muted);">' + (b.officialUrl ? '✅ Official link set • ' : '⚠️ No official link • ') + esc(b.price || '') + '</div></div>' +
-            '<div class="row" style="gap:4px;flex-shrink:0;">' +
-              '<button type="button" data-action="edit-book" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Book">✏️ Edit</button>' +
-              '<button type="button" data-action="delete-book" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete Book">🗑️</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
+      function renderAdminBooksList() { /* admin-only stripped in student build */ }
 
             // Student Portal & Dashboard UI Sync
       function syncStudentProfileUI() {
@@ -6319,34 +6229,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
       }
 
             // Owner Admin Studio
-      function unlockAdminStudioPanel() {
-        STATE.pendingOtp = '';
-        STATE.adminUnlocked = true;
-        if (String(STATE.adminPass) === '2026') { setTimeout(function () { toast('⚠️ Default admin password (2026) is still active. Change it NOW below.', 'error'); var ni = document.getElementById('adminNewPassInput'); if (ni) { try { ni.scrollIntoView({ behavior: 'smooth', block: 'center' }); ni.focus(); ni.style.outline = '2px solid #ef4444'; } catch (e) { console.warn('[NFL]', e); } } }, 1500); }
-        document.getElementById('adminPreLoginCard').classList.add('hidden');
-        document.getElementById('adminUnlockedCard').classList.remove('hidden');
-        document.getElementById('drawerAdminBadge').textContent = 'UNLOCKED';
-        var modBtn = document.getElementById('commModerateBtn');
-        if (modBtn) modBtn.classList.remove('hidden');
-        renderAdminPublishedTests();
-        renderAdminSlidesList();
-        renderAdminCrm();
-        renderBooksStore();
-        renderCommunityFeed();
-        renderAdminCommInbox();
-        var ejsSvcEl = document.getElementById('admEmailjsServiceId');
-        var ejsTplEl = document.getElementById('admEmailjsTemplateId');
-        var ejsKeyEl = document.getElementById('admEmailjsPublicKey');
-        var ejsTstEl = document.getElementById('admEmailjsTestEmail');
-        var ejsStEl = document.getElementById('admEmailjsStatus');
-        if (ejsSvcEl) ejsSvcEl.value = (STATE.emailjsServiceId || EMAILJS_SERVICE_ID).trim();
-        if (ejsTplEl) ejsTplEl.value = (STATE.emailjsTemplateId || EMAILJS_TEMPLATE_ID).trim();
-        if (ejsKeyEl) ejsKeyEl.value = (STATE.emailjsPublicKey || EMAILJS_PUBLIC_KEY).trim();
-        if (ejsTstEl && !ejsTstEl.value) ejsTstEl.value = STATE.careEmail || '';
-        if (ejsStEl) ejsStEl.innerHTML = 'Active Service: <b>' + esc(STATE.emailjsServiceId || EMAILJS_SERVICE_ID) + '</b> • Template: <b>' + esc(STATE.emailjsTemplateId || EMAILJS_TEMPLATE_ID) + '</b>';
-        vibrate(35);
-        toast('Owner Admin Studio Unlocked!', 'success');
-      }
+      function unlockAdminStudioPanel() { /* admin-only stripped in student build */ }
 
       function directOwnerUnlock() {
         var pass = (document.getElementById('adminPassInput').value || '').trim();
@@ -6496,82 +6379,13 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         unlockAdminStudioPanel();
       }
 
-      function renderAdminPublishedTests() {
-        var box = document.getElementById('adminPublishedTestsList');
-        if (!box) return;
-        if (!STATE.tests.length) {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);">No tests published yet.</div>';
-          return;
-        }
-        box.innerHTML = STATE.tests.map(function (t, i) {
-          var qCnt = t.isPdfPaper ? (t.qCount || 100) : (t.qs ? t.qs.length : 0);
-          var mTag = t.testMode ? (t.testMode + ' Test') : (t.paperType || 'Mock');
-          var secTag = (t.sectionMode && t.sectionMode !== 'none') ? ' • Sections ON' : ' • No Sections';
-          var annBtn = (t.testMode === 'Live' && !t.resultAnnounced)
-            ? '<button type="button" data-action="announce-live-result-now" data-val="' + i + '" class="btn btn-sm btn-emerald" title="Announce Result Now">🏆 Announce</button>'
-            : (t.testMode === 'Live' && t.resultAnnounced ? '<span class="badge badge-emerald" style="font-size:10px;">✅ Announced</span>' : '');
-          return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-            '<div style="min-width:0;flex:1;"><b>' + esc(t.title) + '</b><div style="margin-top:3px;"><span class="badge badge-navy">' + esc(mTag) + '</span> <span class="badge badge-emerald">' + qCnt + ' Qs • ' + t.duration + 'm' + secTag + '</span></div></div>' +
-            '<div class="row" style="gap:4px;flex-shrink:0;">' + annBtn +
-              '<button type="button" data-action="share-test" data-val="' + esc(getTestUniqueId(t, i)) + '" class="btn btn-sm btn-soft" title="Share Test"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>' +
-                '<button type="button" data-action="edit-published-test" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Test & Questions">✏️ Edit</button>' +
-              '<button type="button" data-action="delete-published-test" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete Test">🗑️</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
+      function renderAdminPublishedTests() { /* admin-only stripped in student build */ }
 
-      function renderAdminSlidesList() {
-        var box = document.getElementById('admSlidesList');
-        if (!box) return;
-        box.innerHTML = STATE.slides.map(function (s, i) {
-          var label = s.builtin ? s.title : (s.caption || 'Custom Banner Image');
-          return '<div class="row-between" style="padding:6px 8px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-            '<span style="min-width:0;flex:1;">Slide #' + (i + 1) + ': ' + esc(label) + '</span>' +
-            '<div class="row" style="gap:4px;flex-shrink:0;">' +
-              '<button type="button" data-action="edit-slide" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Slide">✏️ Edit</button>' +
-              '<button type="button" data-action="delete-slide" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete Slide">🗑️</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-        renderAdminNewsList();
-      }
+      function renderAdminSlidesList() { /* admin-only stripped in student build */ }
 
-      function renderAdminNewsList() {
-        var box = document.getElementById('admManageNewsList');
-        if (!box) return;
-        if (!STATE.alerts.length) {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);">No nursing news posted yet.</div>';
-          return;
-        }
-        box.innerHTML = STATE.alerts.map(function (a, i) {
-          return '<div class="row-between" style="padding:7px 9px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-            '<div style="min-width:0;flex:1;"><b>📰 ' + esc(a.title) + '</b><div style="font-size:10.5px;color:var(--muted);">' + esc(a.tag || 'NURSING UPDATE') + ' • ' + esc(a.time || '') + '</div></div>' +
-            '<div class="row" style="gap:4px;flex-shrink:0;">' +
-              '<button type="button" data-action="edit-news-alert" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit News">✏️ Edit</button>' +
-              '<button type="button" data-action="delete-news-alert" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete News">🗑️</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
+      function renderAdminNewsList() { /* admin-only stripped in student build */ }
 
-      function renderAdminCrm() {
-        var box = document.getElementById('crmStudentsContainer');
-        if (!box) return;
-        if (!STATE.students.length) {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);">No students registered yet. Tap "Sync Students" to pull latest registrations.</div>';
-          return;
-        }
-        box.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:var(--emerald-dark);">Total Registered Students: ' + STATE.students.length + '</div>' +
-          STATE.students.map(function (s) {
-            return '<div style="padding:9px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;">' +
-              '<div class="row-between"><b>🎓 ' + esc(s.name) + '</b><span class="badge badge-soft-navy">' + esc(s.id) + '</span></div>' +
-              '<div style="color:var(--text);margin-top:3px;font-weight:600;">📚 ' + esc(s.year) + ' • 🎯 ' + esc(s.targetExam || 'NORCET') + '</div>' +
-              '<div style="color:var(--text);margin-top:2px;font-size:11.5px;">✉️ ' + esc(s.email || '') + '</div>' +
-              '<div style="color:var(--muted);margin-top:2px;font-size:11px;">Tests: <b>' + (s.tests || 0) + '</b> • Joined: ' + esc(s.joined || '-') + (s.lastLogin ? ' • Last Login: ' + esc(s.lastLogin) : '') + '</div>' +
-            '</div>';
-          }).join('');
-      }
+      function renderAdminCrm() { /* admin-only stripped in student build */ }
 
       function openFullPageScreen(title, bodyHtml, footerHtml, backAction, backVal) {
         var fp = document.getElementById('fullPageOverlay');
@@ -6812,7 +6626,11 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
       }
 
       function reopenApp() {
-        try { window.close(); } catch (e) {}
+        try {
+          var closedEl = document.getElementById('appClosedScreen');
+          if (closedEl) closedEl.classList.remove('open');
+        } catch (e) {}
+        try { window.location.reload(); } catch (e) {}
       }
 
       function setupHardwareBackGuard() {
@@ -7252,54 +7070,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           case 'book-pdf-download': {
             toast('Book PDF download is disabled. Please read it inside the app.', 'info');
             break;
-            var bItemD = STATE.books[parseInt(val, 10)];
-            if (!bItemD) break;
-            if (bItemD.pdfUrl) { nflDownloadPdfFile(bItemD.pdfUrl, (bItemD.title || 'Book').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf'); break; }
-            function triggerBlobPdfDownload(blobObj, titleStr) {
-              var fileName = (titleStr || 'Book').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
-              var bUrl = URL.createObjectURL(blobObj);
-              var a = document.createElement('a');
-              a.href = bUrl;
-              a.download = fileName;
-              a.rel = 'noopener noreferrer';
-              document.body.appendChild(a);
-              a.click();
-              setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 400);
-              toast('Downloading "' + fileName + '"...', 'success');
-              openModal('⬇️ Book PDF Download Ready',
-                '<div class="stack-sm" style="text-align:center;">' +
-                  '<div style="font-size:34px;">📕</div>' +
-                  '<strong>' + esc(titleStr) + '</strong>' +
-                  '<div style="font-size:12px;color:var(--muted);">If download did not start automatically in your browser, tap the button below:</div>' +
-                  '<a href="' + bUrl + '" download="' + esc(fileName) + '" class="btn btn-emerald" style="width:100%;">⬇️ Save PDF Now</a>' +
-                '</div>',
-                '<button type="button" data-action="close-modal" class="btn btn-soft">Close</button>'
-              );
-            }
-            if (bItemD.pdfDataUrl) {
-              var b1 = dataUrlToPdfBlob(bItemD.pdfDataUrl) || generateBuiltInBookPdfBlob(bItemD);
-              triggerBlobPdfDownload(b1, bItemD.title);
-            } else if (bItemD.pdfId) {
-              loadPdfBlob(bItemD.pdfId, function (dUrl) {
-                if (dUrl) {
-                  var b2 = dataUrlToPdfBlob(dUrl) || generateBuiltInBookPdfBlob(bItemD);
-                  triggerBlobPdfDownload(b2, bItemD.title);
-                  return;
-                }
-                if (bItemD.pdfUrl) {
-                  var normD = normalizeDrivePdfUrls(bItemD.pdfUrl);
-                  openNativeExternalApp(normD.downloadUrl);
-                  return;
-                }
-                triggerBlobPdfDownload(generateBuiltInBookPdfBlob(bItemD), bItemD.title);
-              });
-            } else if (bItemD.pdfUrl) {
-              var normD2 = normalizeDrivePdfUrls(bItemD.pdfUrl);
-              openNativeExternalApp(normD2.downloadUrl);
-            } else {
-              triggerBlobPdfDownload(generateBuiltInBookPdfBlob(bItemD), bItemD.title);
-            }
-            break;
+
           }
           case 'view-live-congrats': {
             var lRec = val && STATE.solvedTests[val];
@@ -7336,7 +7107,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
                   '<span class="badge badge-emerald">VERIFIED APP</span>' +
                 '</div>' +
                 '<h2 style="margin:4px 0;font-size:17.5px;font-weight:900;color:var(--navy);">Privacy Policy &amp; Terms of Use — Nursing First Live (NFL)</h2>' +
-                '<div style="font-size:11.5px;color:var(--muted);">Effective Date: November 2026 • Operated by <b>Nursing First Live (NFL) Admin Team</b> • Official Portal: <b>nursingdue.netlify.app</b></div>' +
+                '<div style="font-size:11.5px;color:var(--muted);">Effective Date: November 2026 • Operated by <b>Nursing First Live (NFL) Admin Team</b> • Official Portal: <b>nursing-first-live-nfl.vercel.app</b></div>' +
 
                 '<div style="padding:10px;border-radius:10px;background:var(--soft);border-left:4px solid var(--navy);">' +
                   '<b>1. Information We Collect &amp; Purpose:</b> When you register as a student on Nursing First Live (NFL), we collect only your <b>Full Name</b>, <b>Academic Course/Year</b>, <b>10-Digit Mobile Number</b>, and <b>Test Performance Scores</b>. This information is used exclusively to generate your Digital Student ID Card, save your CBT test answer keys, and synchronize your learning progress across devices.' +
@@ -9008,9 +8779,16 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           var txt = (inp.value || '').trim();
           var imgs = TEMP_IMGS['commImgPreview'] || [];
           if (!txt && !imgs.length) { toast('Write a message or attach an image.', 'error'); return; }
+          var scMod = (STATE && STATE.siteContent) ? STATE.siteContent : {};
+          var curEmail = (STATE.curStu && STATE.curStu.email ? String(STATE.curStu.email).toLowerCase().trim() : '');
+          if (curEmail && Array.isArray(scMod.mutedEmails) && scMod.mutedEmails.indexOf(curEmail) !== -1) {
+            toast('🔇 You have been muted from posting in Community by Admin.', 'error');
+            return;
+          }
+          var allBad = BAD_WORDS.concat(Array.isArray(scMod.badWords) ? scMod.badWords : []);
           var low = txt.toLowerCase();
-          for (var i = 0; i < BAD_WORDS.length; i++) {
-            if (low.indexOf(BAD_WORDS[i]) !== -1) { toast('Post blocked by Community Auto-Moderator.', 'error'); return; }
+          for (var i = 0; i < allBad.length; i++) {
+            if (allBad[i] && low.indexOf(String(allBad[i]).toLowerCase()) !== -1) { toast('Post blocked by Community Auto-Moderator.', 'error'); return; }
           }
           var authorName = STATE.curStu ? STATE.curStu.name : '';
           if (!authorName) { toast('Please log in with your student account to post in the Community.', 'error'); return; }
@@ -9110,7 +8888,8 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             return;
           }
 
-          if (!STATE._regEmailOtpVerified || STATE._regVerifiedEmail !== emailVal) {
+          var otpBypassed = !!(STATE.siteContent && STATE.siteContent.disableOtp === true);
+          if (!otpBypassed && (!STATE._regEmailOtpVerified || STATE._regVerifiedEmail !== emailVal)) {
             toast('Please click "Send OTP", check your email, and verify the 6-digit OTP first!', 'error');
             var otpBoxEl = document.getElementById('regEmailOtpBox');
             if (otpBoxEl) otpBoxEl.classList.remove('hidden');
@@ -10279,9 +10058,20 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
                 safeJsonSet(K.RATINGS, STATE.ratings);
               }
               if (Array.isArray(p.notifications) && p.notifications.length) {
+                var newestNtf = p.notifications[0];
+                var prevSeenId = '';
+                try { prevSeenId = localStorage.getItem('nfl_last_seen_ntf_id') || ''; } catch (e) {}
                 STATE.notifications = p.notifications;
                 safeJsonSet(K.NOTIFS, STATE.notifications);
                 updateNotifBadgeUI();
+                if (newestNtf && newestNtf.id) {
+                  try { localStorage.setItem('nfl_last_seen_ntf_id', String(newestNtf.id)); } catch (e) {}
+                  if (prevSeenId && prevSeenId !== String(newestNtf.id)) {
+                    try { if (typeof window.playNflMessageTune === 'function') window.playNflMessageTune(); } catch (e) {}
+                    try { if (typeof vibrate === 'function') vibrate([120, 70, 120]); } catch (e) {}
+                    try { if (typeof showAndroidHeadsUp === 'function') showAndroidHeadsUp(newestNtf.title || 'New Update', newestNtf.body || ''); } catch (e) {}
+                  }
+                }
               }
               if (p.careEmail) {
                 STATE.careEmail = p.careEmail;
@@ -10421,65 +10211,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           '</div>';
       }
 
-      function renderAppBuilderAdmin() {
-        var ss = STATE.screenshotRules || { tests: true, pdfs: true, results: true, qbank: false, app: false };
-        var ssItems = [
-          { key: 'tests', label: '📝 Live, PYQ & Mock Tests (CBT Hall)' },
-          { key: 'pdfs', label: '📕 PDF Papers, Book PDFs & Notes PDFs' },
-          { key: 'results', label: '📊 Solved Scorecards & Answer Keys' },
-          { key: 'qbank', label: '📚 QBank Subject Notes & Short Notes' },
-          { key: 'app', label: '🏠 Home, Community & Student Profile' }
-        ];
-        var ssBox = document.getElementById('admScreenshotRulesList');
-        if (ssBox) {
-          ssBox.innerHTML = ssItems.map(function (it) {
-            var isBlocked = !!ss[it.key];
-            return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12.5px;gap:6px;">' +
-              '<b style="flex:1;">' + esc(it.label) + '</b>' +
-              '<button type="button" data-action="toggle-ss-rule" data-val="' + it.key + '" class="btn btn-sm ' + (isBlocked ? 'btn-danger' : 'btn-emerald') + '" style="min-width:108px;">' + (isBlocked ? '🔒 Blocked' : '✅ Allowed') + '</button>' +
-            '</div>';
-          }).join('') + nflNeedAppRowHtml(ss);
-        }
-
-        var ff = STATE.featureFlags || {};
-        var toggles = [
-          { key: 'qbank', label: '📚 QBank Study Tab' },
-          { key: 'community', label: '💬 Student Community Tab' },
-          { key: 'buy', label: '🛒 Book Store (Buy) Tab' },
-          { key: 'homeSlider', label: '🖼️ Home Banner Slider' },
-          { key: 'homeSocials', label: '📣 Home Social Links Bar' },
-          { key: 'homeNotes', label: '📚 Home Quick Revision Notes' },
-          { key: 'homeNews', label: '📰 Home Latest News' },
-          { key: 'qotd', label: '❓ Question of the Day' },
-          { key: 'tests', label: '📝 Tests Tab' },
-        ];
-        var tBox = document.getElementById('admFeatureTogglesList');
-        if (tBox) {
-          tBox.innerHTML = toggles.map(function (tg) {
-            var isOn = ff[tg.key] !== false;
-            return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12.5px;">' +
-              '<b>' + esc(tg.label) + '</b>' +
-              '<button type="button" data-action="toggle-feature-flag" data-val="' + tg.key + '" class="btn btn-sm ' + (isOn ? 'btn-emerald' : 'btn-danger') + '" style="min-width:74px;">' + (isOn ? '✅ ON' : '❌ OFF') + '</button>' +
-            '</div>';
-          }).join('');
-        }
-
-        var cBox = document.getElementById('admCustomTabsList');
-        if (cBox) {
-          var tabs = Array.isArray(STATE.customTabs) ? STATE.customTabs : [];
-          cBox.innerHTML = tabs.length
-            ? tabs.map(function (t, idx) {
-                return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);font-size:12px;gap:5px;">' +
-                  '<div style="min-width:0;flex:1;"><b>' + esc(t.icon || '📢') + ' ' + esc(t.title) + '</b><div style="font-size:10.5px;color:var(--muted);">Placement: ' + esc(t.place) + '</div></div>' +
-                  '<div class="row" style="gap:4px;flex-shrink:0;">' +
-                    '<button type="button" data-action="edit-custom-tab" data-val="' + idx + '" class="btn btn-sm btn-navy" title="Edit Tab">✏️ Edit</button>' +
-                    '<button type="button" data-action="delete-custom-tab" data-val="' + idx + '" class="btn btn-sm btn-danger" title="Delete Tab">🗑️</button>' +
-                  '</div>' +
-                '</div>';
-              }).join('')
-            : '<div style="font-size:12px;color:var(--muted);">No custom tabs added yet. Create one above!</div>';
-        }
-      }
+      function renderAppBuilderAdmin() { /* admin-only stripped in student build */ }
 
       function exportLiveApkHtml() {
         var fullHtml = '<!DOCTYPE html>' + String.fromCharCode(10) + document.documentElement.outerHTML;
@@ -10697,7 +10429,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         if (/^https?:\/\//i.test(siteUrl)) {
           return siteUrl.replace(/\/+$/, '') + '/?install=1';
         }
-        return 'https://nursingdue.netlify.app/?install=1';
+        return 'https://nursing-first-live-nfl.vercel.app/?install=1';
       }
 
       function startAppDownloadWithPermissions(customApkUrl) {
@@ -10830,7 +10562,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             '</div>' +
             '<div class="grid-2" style="gap:8px;">' +
               '<a href="' + tgShare + '" target="_blank" rel="noopener noreferrer" data-external-link="' + tgShare + '" class="btn btn-soft">✈️ Telegram ↗</a>' +
-              '<button type="button" data-action="preview-share-landing" class="btn btn-gold">📲 Preview Download</button>' +
+              '<button type="button" data-action="native-share-app-link" class="btn btn-gold">📤 Share Other Apps</button>' +
             '</div>' +
           '</div>',
           '<button type="button" data-action="close-modal" class="btn btn-soft">Close</button>'
@@ -11242,11 +10974,16 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           case 'save-student-profile-edit': {
             if (!STATE.curStu) break;
             var oldMob = STATE.curStu.mobile;
-            var nn = (document.getElementById('edStuNameInp').value || '').trim();
-            var nm = (document.getElementById('edStuMobileInp').value || '').replace(/\D/g, '');
-            var ne = (document.getElementById('edStuEmailInp').value || '').trim();
-            var nt = document.getElementById('edStuTargetInp').value;
-            var ny = document.getElementById('edStuYearInp').value;
+            var nnEl = document.getElementById('edStuNameInp');
+            var nmEl = document.getElementById('edStuMobileInp');
+            var neEl = document.getElementById('edStuEmailInp');
+            var ntEl = document.getElementById('edStuTargetInp');
+            var nyEl = document.getElementById('edStuYearInp');
+            var nn = (nnEl ? nnEl.value : (STATE.curStu.name || '')).trim();
+            var nm = (nmEl ? nmEl.value : (STATE.curStu.mobile || '')).replace(/\D/g, '');
+            var ne = (neEl ? neEl.value : (STATE.curStu.email || '')).trim();
+            var nt = ntEl ? ntEl.value : (STATE.curStu.targetExam || '');
+            var ny = nyEl ? nyEl.value : (STATE.curStu.year || '');
             if (!nn) { toast('Enter your Full Name.', 'error'); break; }
             if (nm.length !== 10) { toast('Enter a valid 10-digit Mobile Number.', 'error'); break; }
             if (ne && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ne)) { toast('Enter a valid Email ID.', 'error'); break; }
@@ -11901,7 +11638,6 @@ try { (function nflV4() {
   verifyStudentPassword = guard(verifyStudentPassword, function (st) { return 's:' + studentKey(st); });
   adminPassMatches = guard(adminPassMatches, function () { return 'admin'; });
   var last = Date.now(); ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { last = Date.now(); }, true); });
-  setInterval(function () { if (STATE.adminUnlocked && Date.now() - last > 15 * 60000) { STATE.adminUnlocked = false; try { switchView('home'); } catch (e) { console.warn('[NFL]', e); } toast('🔒 Admin was locked after 15 minutes of inactivity.', 'info'); } }, 30000);
 })(); } catch (e) { console.error('[NFL] module failed to start:', e); }
 
 /* ===== NFL v5: news feed + article reader, nursing calendar, QBank grouping ===== */
@@ -12147,7 +11883,6 @@ try { (function nflV8() {
     host.parentNode.insertBefore(c, host);
     $('nflAnBtn').addEventListener('click', anLoad);
   }
-  setInterval(anMount, 2500);
   window.__nflSrvSave = function (payload) {
     if (SRV) { if (!OWNER) return Promise.resolve(); return rpc('nfl_owner_save', { p_pass: OWNER, p_id: 'ctrl', p_payload: payload }).then(function (ok) { if (!ok) toast('The server rejected the owner password. Settings were not saved.', 'error'); }); }
     return fetch(getSupaConfig().url + '/rest/v1/nfl_app_state?on_conflict=id', { method: 'POST', headers: H({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify({ id: 'ctrl', payload: payload, updated_at: new Date().toISOString() }) });
@@ -12158,10 +11893,9 @@ try { (function nflV8() {
     e.preventDefault(); e.stopImmediatePropagation(); var inp = $('adminPassInput'), p = inp ? inp.value : ''; if (!p) { toast('Enter the owner password.', 'error'); return; }
     rpc('nfl_owner_check', { p_pass: p }).then(function (ok) { if (!ok) { toast('Incorrect owner password, or too many attempts. Try again in 10 minutes.', 'error'); return; } OWNER = p; window.__v8Re = true; b.click(); setTimeout(function () { window.__v8Re = false; }, 400); }).catch(function () { toast('Could not reach the server. Check your internet connection.', 'error'); });
   }, true);
-  setInterval(function () { if (!STATE.adminUnlocked) OWNER = ''; }, 4000);
   function paint() {
     var s = $('v8Stat'); if (s) { s.textContent = SRV ? '✅ Owner Lock is ACTIVE. Only your owner password can open the admin portal and change app settings.' : '⚠️ Owner Lock is NOT active. Until you run the setup below, anyone can open the admin portal on their own device.'; s.style.color = SRV ? '#0f766e' : '#b45309'; }
-    var dg = $('v8Diag'); if (dg) { var M = { ok: '✅ Server check passed.', missing: '❌ Supabase answered, but the Owner Lock functions were not found. Run the SQL (step 2), then tap Re-check.', offline: '🌐 Could not reach Supabase from here. If this file is open inside Claude or another preview, open it in Chrome or on your Netlify link instead, then tap Re-check.', '': 'Tap Re-check to test the connection.' }; dg.textContent = M[DIAG] || ('⚠️ Supabase replied with ' + DIAG.replace('http', 'HTTP ') + '. Check the Supabase URL and key.'); dg.style.color = DIAG === 'ok' ? '#0f766e' : '#b45309'; }
+    var dg = $('v8Diag'); if (dg) { var M = { ok: '✅ Server check passed.', missing: '❌ Supabase answered, but the Owner Lock functions were not found. Run the SQL (step 2), then tap Re-check.', offline: '🌐 Could not reach Supabase from here. If this file is open inside Claude or another preview, open it in Chrome or on your live website instead, then tap Re-check.', '': 'Tap Re-check to test the connection.' }; dg.textContent = M[DIAG] || ('⚠️ Supabase replied with ' + DIAG.replace('http', 'HTTP ') + '. Check the Supabase URL and key.'); dg.style.color = DIAG === 'ok' ? '#0f766e' : '#b45309'; }
     var ap = $('adminPassInput'), g = $('v8Gate'); if (ap && !g && ap.parentNode) { g = document.createElement('div'); g.id = 'v8Gate'; g.style.cssText = 'font-size:11px;font-weight:700;margin:4px 0'; ap.parentNode.insertAdjacentElement('afterend', g); }
     if (g) { g.textContent = SRV ? '🔒 Owner password is verified by the server' : '⚠️ Owner Lock is not set up yet (Admin > Owner Lock)'; g.style.color = SRV ? '#0f766e' : '#b45309'; }
   }
@@ -12328,11 +12062,7 @@ try { (function nflV8() {
     else if (a === 'del') q = rpc('nfl_owner_student_delete', { p_pass: OWNER, p_email: em });
     if (q) q.then(function (ok) { if (!ok) toast('The server did not apply that change.', 'error'); }).catch(offline);
   };
-  function loadStudents() {
-    if (!sa() || !OWNER || !STATE.adminUnlocked) return;
-    rpc('nfl_owner_students', { p_pass: OWNER }).then(function (l) { if (!l) return; STATE.students = l.map(function (p) { return { id: p.id, name: p.name, email: p.email, mobile: '', year: p.year, targetExam: p.targetExam, avatar: p.avatar, tests: p.tests, history: p.history || [], joined: p.joined, blocked: !!p.blocked }; }); try { renderAdminCrm(); } catch (e) { console.warn('[NFL]', e); } }).catch(function (e) { console.warn('[NFL]', e); });
-  }
-  setInterval(loadStudents, 20000); setTimeout(loadStudents, 2500);
+  function loadStudents() { /* admin-only stripped in student build */ }
   function paint9() { var s = $('v8AccS'), b = $('v8Acc'); if (b) b.textContent = (STATE.ctrl && STATE.ctrl.serverAccounts) ? '🛡️ Server accounts: ON (tap to turn off)' : '🛡️ Turn ON server accounts'; if (s) { s.textContent = sa() ? '✅ Student logins, passwords and records are verified and stored by the server.' : 'Server accounts are OFF. Students still use the old browser-based login.'; s.style.color = sa() ? '#0f766e' : '#b45309'; } }
   function wire9() {
     var im = $('v8Imp'); if (im && !im.__w) { im.__w = 1;
@@ -12393,7 +12123,7 @@ try { (function nflV10() {
     el.innerHTML = '<div class="row-between"><div class="v10h">🧠 Question of the Day</div><span class="badge badge-emerald">NEW EVERY DAY</span></div><div class="v10q">' + esc(q.q) + '</div>' + q.o.map(function (o, i) { var cls = ans < 0 ? '' : (i === q.a ? ' ok' : (i === ans ? ' bad' : ' dim')); return '<button type="button" class="v10o' + cls + '" data-v10o="' + i + '"' + (ans >= 0 ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>'; }).join('') + (ans >= 0 ? '<div class="v10r"><b>' + (ans === q.a ? '✅ Correct!' : '❌ Not quite. Correct answer: ' + String.fromCharCode(65 + q.a)) + '</b><br>' + esc(q.r) + '</div><div class="v5m" style="margin-top:6px">Come back tomorrow for a new question.</div>' : '');
     if (!el.__w) { el.__w = 1; el.addEventListener('click', function (e) { var b = e.target.closest('[data-v10o]'); if (!b || b.disabled) return; try { localStorage.setItem(key, JSON.stringify({ i: Number(b.getAttribute('data-v10o')) })); } catch (e2) { console.warn('[NFL]', e2); } renderQ(); }); }
   }
-  function renderCh() { var el = $('v10Ch'); if (!el) return; var yt = (STATE.socials && STATE.socials.yt) || 'https://www.youtube.com/@Rahul_NursingOfficer'; var tg = (STATE.socials && STATE.socials.tg) || 'https://t.me/NFL_NursingOfficer'; el.innerHTML = '<div class="v10h">📣 Join our official channels</div><div class="v5m" style="margin:2px 0 8px">Free notes, live classes and exam alerts.</div><div class="v10row"><a class="btn btn-sm v10yt" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(yt) + '" href="' + esc(yt) + '">▶ YouTube</a><a class="btn btn-sm v10tg" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(tg) + '" href="' + esc(tg) + '">✈ Telegram</a><button type="button" class="btn btn-sm btn-emerald" data-action="share-app-link">📲 Share App</button></div>'; }
+  function renderCh() { var el = $('v10Ch'); if (!el) return; var yt = (STATE.socials && (STATE.socials.youtube || STATE.socials.yt)) || 'https://www.youtube.com/@Rahul_NursingOfficer'; var tg = (STATE.socials && (STATE.socials.telegram || STATE.socials.tg)) || 'https://t.me/NFL_NursingOfficer'; el.innerHTML = '<div class="v10h">📣 Join our official channels</div><div class="v5m" style="margin:2px 0 8px">Free notes, live classes and exam alerts.</div><div class="v10row"><a class="btn btn-sm v10yt" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(yt) + '" href="' + esc(yt) + '">▶ YouTube</a><a class="btn btn-sm v10tg" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(tg) + '" href="' + esc(tg) + '">✈ Telegram</a><button type="button" class="btn btn-sm btn-emerald" data-action="share-app-link">📲 Share App</button></div>'; }
   var NALL = false;
   function compactNotes() {
     var l = $('homeLiveNotesList'); if (!l) return; var k = Array.prototype.slice.call(l.children); k.forEach(function (c, i) { c.style.display = (!NALL && i >= 3) ? 'none' : ''; });
@@ -12837,7 +12567,7 @@ try { (function nflV13HomeHub() {
         summary: n.summary || '',
         body: n.body || n.summary || '',
         img: n.img || '',
-        link: /^https:\/\//.test(n.link || '') ? n.link : 'https://nursingdue.netlify.app',
+        link: /^https:\/\//.test(n.link || '') ? n.link : 'https://nursing-first-live-nfl.vercel.app',
         source: 'Website Live Sync'
       });
     });
@@ -12851,8 +12581,8 @@ try { (function nflV13HomeHub() {
         summary: a.body || '',
         body: a.detail || a.body || '',
         img: (a.images && a.images[0]) || '',
-        link: /^https:\/\//.test(a.link || '') ? a.link : 'https://nursingdue.netlify.app',
-        source: 'nursingdue.netlify.app'
+        link: /^https:\/\//.test(a.link || '') ? a.link : 'https://nursing-first-live-nfl.vercel.app',
+        source: 'nursing-first-live-nfl.vercel.app'
       });
     });
     return items;
@@ -13062,7 +12792,7 @@ try { (function nflV13HomeHub() {
               '<span style="font-size:15px;font-weight:900;">🌐 Website Live Updates (Auto-Sync)</span>' +
               '<button type="button" data-v13-sync-now="1" class="btn btn-sm" style="background:#ffffff;color:#065f46;min-height:28px;padding:3px 9px;font-size:11px;font-weight:900;"><span class="nfl-live-dot"></span>' + esc(LAST_SYNC_TIME) + '</button>' +
             '</div>' +
-            '<div style="font-size:11.5px;color:#ecfdf5;margin-top:3px;">Any new news or update posted on the website (<b>nursingdue.netlify.app</b>) will appear here automatically.</div>' +
+            '<div style="font-size:11.5px;color:#ecfdf5;margin-top:3px;">Any new news or update posted on the website (<b>nursing-first-live-nfl.vercel.app</b>) will appear here automatically.</div>' +
           '</div>' +
           (webNews.length ? webNews.map(function (w) {
             return '<div class="card stack-sm" style="cursor:pointer;border-left:4px solid #059669;" data-v13-wnews="' + esc(w.id) + '">' +
@@ -13077,7 +12807,7 @@ try { (function nflV13HomeHub() {
                 '<a class="btn btn-sm btn-soft" style="min-height:28px;padding:3px 9px;font-size:11px;" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(w.link) + '" href="' + esc(w.link) + '">🔗 Website Link</a>' +
               '</div>' +
             '</div>';
-          }).join('') : '<div class="card stack-sm" style="border-left:4px solid #059669;"><div style="font-size:13px;font-weight:800;color:#0f172a;">✅ Connected to Nursing First Live Website</div><div style="font-size:12px;color:#475569;">As soon as a new post is published on the website, it will update here automatically.</div><a class="btn btn-sm btn-emerald" target="_blank" rel="noopener noreferrer" data-external-link="https://nursingdue.netlify.app" href="https://nursingdue.netlify.app">🌐 Open Official Website (nursingdue.netlify.app)</a></div>') +
+          }).join('') : '<div class="card stack-sm" style="border-left:4px solid #059669;"><div style="font-size:13px;font-weight:800;color:#0f172a;">✅ Connected to Nursing First Live Website</div><div style="font-size:12px;color:#475569;">As soon as a new post is published on the website, it will update here automatically.</div><a class="btn btn-sm btn-emerald" target="_blank" rel="noopener noreferrer" data-external-link="https://nursing-first-live-nfl.vercel.app" href="https://nursing-first-live-nfl.vercel.app">🌐 Open Official Website (nursing-first-live-nfl.vercel.app)</a></div>') +
         '</div>';
 
       var agenciesHtml =
@@ -13258,177 +12988,6 @@ try { (function nflV13HomeHub() {
 try { (function nflV14AnalyticsAndImageMcqs() {
   function $(id) { return document.getElementById(id); }
 
-  function svgDataUrl(svgInner) {
-    var full = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190" width="420" height="190">' + svgInner + '</svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
-  }
-
-  var IMG_STEMI_ECG = svgDataUrl(
-    '<rect width="420" height="190" fill="#fff5f5" rx="12"/>' +
-    '<g stroke="#fecaca" stroke-width="1"><line x1="0" y1="35" x2="420" y2="35"/><line x1="0" y1="70" x2="420" y2="70"/><line x1="0" y1="105" x2="420" y2="105"/><line x1="0" y1="140" x2="420" y2="140"/><line x1="70" y1="0" x2="70" y2="190"/><line x1="140" y1="0" x2="140" y2="190"/><line x1="210" y1="0" x2="210" y2="190"/><line x1="280" y1="0" x2="280" y2="190"/><line x1="350" y1="0" x2="350" y2="190"/></g>' +
-    '<text x="16" y="24" font-family="Arial" font-size="13" font-weight="bold" fill="#991b1b">12-LEAD ECG &amp; MYOCARDIAL INJURY (LEADS V1 - V4)</text>' +
-    '<path d="M18,125 L55,125 Q65,108 75,125 L88,125 L95,138 L106,42 L116,82 L148,76 Q165,58 182,125 L235,125 Q245,108 255,125 L268,125 L275,138 L286,42 L296,82 L328,76 Q345,58 362,125 L402,125" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<rect x="112" y="54" width="68" height="22" rx="6" fill="#dc2626"/><text x="146" y="69" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#ffffff">ST Elevation</text>' +
-    '<text x="210" y="176" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#7f1d1d">Specific Cardiac Biomarker: Troponin I / T • MONA Protocol</text>'
-  );
-
-  var IMG_HYPERKALEMIA_ECG = svgDataUrl(
-    '<rect width="420" height="190" fill="#f0fdf4" rx="12"/>' +
-    '<g stroke="#bbf7d0" stroke-width="1"><line x1="0" y1="40" x2="420" y2="40"/><line x1="0" y1="80" x2="420" y2="80"/><line x1="0" y1="120" x2="420" y2="120"/><line x1="0" y1="160" x2="420" y2="160"/></g>' +
-    '<text x="16" y="24" font-family="Arial" font-size="13" font-weight="bold" fill="#065f46">ECG RHYTHM MONITOR (ELECTROLYTE IMBALANCE)</text>' +
-    '<path d="M20,135 L65,135 L74,148 L86,52 L98,148 L112,135 L128,36 L144,135 L210,135 L219,148 L231,52 L243,148 L257,135 L273,36 L289,135 L395,135" fill="none" stroke="#047857" stroke-width="3.5" stroke-linejoin="round"/>' +
-    '<rect x="150" y="34" width="115" height="22" rx="6" fill="#047857"/><text x="207" y="49" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#ffffff">Tall Peaked T-Wave</text>' +
-    '<text x="210" y="176" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#065f46">Hyperkalemia (&gt;5.5 mEq/L) • First-Line: 10% Calcium Gluconate IV</text>'
-  );
-
-  var IMG_RULE_OF_NINES = svgDataUrl(
-    '<rect width="420" height="190" fill="#fffbeb" rx="12"/>' +
-    '<text x="210" y="22" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#92400e">ADULT BURN ASSESSMENT (WALLACE RULE OF NINES)</text>' +
-    '<circle cx="110" cy="54" r="18" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="110" y="58" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#78350f">9%</text>' +
-    '<rect x="86" y="75" width="48" height="52" rx="8" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/><text x="110" y="104" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#7f1d1d">Front 18%</text>' +
-    '<rect x="64" y="77" width="18" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="73" y="102" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">9%</text>' +
-    '<rect x="138" y="77" width="18" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="147" y="102" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">9%</text>' +
-    '<rect x="88" y="130" width="19" height="48" rx="6" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/><text x="97" y="157" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">18%</text>' +
-    '<rect x="113" y="130" width="19" height="48" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="122" y="157" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold">18%</text>' +
-    '<rect x="195" y="45" width="205" height="122" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>' +
-    '<text x="207" y="68" font-family="Arial" font-size="12" font-weight="bold" fill="#0b2545">Parkland Formula (Ringer Lactate):</text>' +
-    '<text x="207" y="90" font-family="Arial" font-size="12" fill="#dc2626" font-weight="bold">4 mL × Weight (kg) × %TBSA</text>' +
-    '<text x="207" y="112" font-family="Arial" font-size="11.5" fill="#334155">• 50% in First 8 Hours</text>' +
-    '<text x="207" y="134" font-family="Arial" font-size="11.5" fill="#334155">• 50% in Next 16 Hours</text>' +
-    '<text x="207" y="154" font-family="Arial" font-size="11.5" fill="#0f766e" font-weight="bold">Example: 36% TBSA × 70 kg = 10,080 mL</text>'
-  );
-
-  var IMG_BMW_BINS = svgDataUrl(
-    '<rect width="420" height="190" fill="#f8fafc" rx="12"/>' +
-    '<text x="210" y="22" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#0b2545">BIOMEDICAL WASTE (BMW) SEGREGATION BINS</text>' +
-    '<rect x="24" y="42" width="84" height="115" rx="10" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><text x="66" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#422006">YELLOW</text><text x="66" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#422006">Soiled / Anatomical</text>' +
-    '<rect x="120" y="42" width="84" height="115" rx="10" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/><text x="162" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#ffffff">RED</text><text x="162" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#ffffff">Tubing / Catheters</text>' +
-    '<rect x="216" y="42" width="84" height="115" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2.5"/><text x="258" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#0f172a">WHITE</text><text x="258" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">Needles / Blades</text>' +
-    '<rect x="312" y="42" width="84" height="115" rx="10" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/><text x="354" y="95" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#ffffff">BLUE</text><text x="354" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#ffffff">Glassware / Vials</text>'
-  );
-
-  var IMG_CTG_LATE = svgDataUrl(
-    '<rect width="420" height="190" fill="#fdf2f8" rx="12"/>' +
-    '<text x="16" y="23" font-family="Arial" font-size="12.5" font-weight="bold" fill="#9d174d">FETAL HEART RATE (FHR) &amp; UTERINE CONTRACTION CTG</text>' +
-    '<text x="16" y="44" font-family="Arial" font-size="11" font-weight="bold" fill="#0b2545">FHR (bpm)</text>' +
-    '<path d="M85,55 L165,55 Q195,98 225,55 L395,55" fill="none" stroke="#db2777" stroke-width="3.2"/>' +
-    '<text x="16" y="135" font-family="Arial" font-size="11" font-weight="bold" fill="#0b2545">Contraction</text>' +
-    '<path d="M85,155 L130,155 Q160,108 190,155 L395,155" fill="none" stroke="#0284c7" stroke-width="3.2"/>' +
-    '<line x1="160" y1="36" x2="160" y2="170" stroke="#64748b" stroke-dasharray="4,4"/>' +
-    '<line x1="195" y1="36" x2="195" y2="170" stroke="#db2777" stroke-dasharray="4,4"/>' +
-    '<text x="240" y="102" font-family="Arial" font-size="11" font-weight="bold" fill="#9d174d">FHR nadir AFTER contraction peak</text>'
-  );
-
-  var IMG_COLD_CHAIN = svgDataUrl(
-    '<rect width="420" height="190" fill="#eff6ff" rx="12"/>' +
-    '<text x="210" y="24" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#1e3a8a">UIP VACCINE COLD CHAIN EQUIPMENT (ILR)</text>' +
-    '<rect x="40" y="42" width="140" height="126" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>' +
-    '<text x="110" y="75" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#1d4ed8">ILR UNIT</text>' +
-    '<rect x="62" y="88" width="96" height="32" rx="8" fill="#dbeafe"/><text x="110" y="109" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#059669">+2°C to +8°C</text>' +
-    '<text x="110" y="145" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">PHC Level Storage</text>' +
-    '<text x="200" y="68" font-family="Arial" font-size="12" font-weight="bold" fill="#0b2545">Cold Chain Key Rules:</text>' +
-    '<text x="200" y="92" font-family="Arial" font-size="11.5" fill="#334155">Freeze-sensitive: Hep-B, Pentavalent, IPV</text>' +
-    '<text x="200" y="114" font-family="Arial" font-size="11.5" fill="#334155">Heat-sensitive: BCG, OPV, Measles/MR</text>' +
-    '<text x="200" y="136" font-family="Arial" font-size="11.5" fill="#dc2626" font-weight="bold">Shake Test detects freezing damage</text>'
-  );
-
-  var IMG_RESP_COPD = svgDataUrl(
-    '<rect width="420" height="190" fill="#f0f9ff" rx="12"/>' +
-    '<text x="210" y="24" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#0369a1">RESPIRATORY PHYSIOLOGY &amp; COPD / EMPHYSEMA</text>' +
-    '<rect x="28" y="42" width="170" height="122" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>' +
-    '<text x="113" y="68" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#0b2545">Emphysema Mechanism</text>' +
-    '<text x="113" y="90" text-anchor="middle" font-family="Arial" font-size="11" fill="#dc2626">Loss of Alveolar Elastic Recoil</text>' +
-    '<text x="113" y="112" text-anchor="middle" font-family="Arial" font-size="11" fill="#334155">Air Trapping &amp; CO2 Retention</text>' +
-    '<text x="113" y="134" text-anchor="middle" font-family="Arial" font-size="11" fill="#059669" font-weight="bold">Pursed-Lip Breathing</text>' +
-    '<rect x="216" y="42" width="176" height="122" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2"/>' +
-    '<text x="304" y="68" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#0b2545">Priority Nursing Care</text>' +
-    '<text x="304" y="90" text-anchor="middle" font-family="Arial" font-size="11" fill="#334155">• High Fowler / Tripod Position</text>' +
-    '<text x="304" y="112" text-anchor="middle" font-family="Arial" font-size="11" fill="#334155">• Low-Flow O2 (1–2 L/min)</text>' +
-    '<text x="304" y="134" text-anchor="middle" font-family="Arial" font-size="11" fill="#334155">• Prolonged Exhalation (1:2)</text>'
-  );
-
-  var IMG_RENAL_FLUID = svgDataUrl(
-    '<rect width="420" height="190" fill="#f0fdfa" rx="12"/>' +
-    '<text x="210" y="24" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#0f766e">RENAL PERFUSION, OLIGURIA &amp; FLUID BALANCE</text>' +
-    '<rect x="28" y="42" width="364" height="124" rx="12" fill="#ffffff" stroke="#14b8a6" stroke-width="2"/>' +
-    '<text x="210" y="68" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="bold" fill="#0b2545">Dehydration → ↓ Renal Blood Flow → ↓ GFR</text>' +
-    '<text x="210" y="92" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#dc2626" font-weight="bold">RAAS + ADH Activation → Water &amp; Na+ Retention</text>' +
-    '<text x="210" y="116" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#334155">Oliguria Definition: Urine Output &lt; 400 mL/24 hr (&lt; 30 mL/hr)</text>' +
-    '<text x="210" y="140" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#059669" font-weight="bold">Normal Serum Creatinine: 0.6 – 1.2 mg/dL | BUN: 10 – 20 mg/dL</text>'
-  );
-
-  var IMG_ENDOCRINE_DKA = svgDataUrl(
-    '<rect width="420" height="190" fill="#fef2f2" rx="12"/>' +
-    '<text x="210" y="24" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#991b1b">DIABETIC KETOACIDOSIS (DKA) TRIAD &amp; PROTOCOL</text>' +
-    '<rect x="28" y="42" width="364" height="124" rx="12" fill="#ffffff" stroke="#f87171" stroke-width="2"/>' +
-    '<text x="210" y="68" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#dc2626">Hyperglycemia (&gt;250 mg/dL) + Ketonemia + Metabolic Acidosis</text>' +
-    '<text x="210" y="92" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#334155">Kussmaul Deep Rapid Breathing • Fruity Acetone Breath</text>' +
-    '<text x="210" y="116" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#0b2545" font-weight="bold">1st Priority: 0.9% Normal Saline IV • 2nd: Regular Insulin IV</text>' +
-    '<text x="210" y="140" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#059669" font-weight="bold">Monitor Serum K+ Closely (Insulin Shifts K+ Into Cells)</text>'
-  );
-
-  var IMG_NEURO_BRAIN = svgDataUrl(
-    '<rect width="420" height="190" fill="#eef2ff" rx="12"/>' +
-    '<text x="210" y="24" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#3730a3">CEREBRAL HEMISPHERES, STROKE &amp; GCS ASSESSMENT</text>' +
-    '<rect x="28" y="42" width="364" height="124" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="2"/>' +
-    '<text x="210" y="68" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#1e1b4b">Left Cerebral Hemisphere (Dominant in &gt;90%)</text>' +
-    '<text x="210" y="92" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#dc2626" font-weight="bold">Broca’s &amp; Wernicke’s Speech Areas + Right Motor Control</text>' +
-    '<text x="210" y="116" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#334155">Left Stroke → Right Hemiplegia + Expressive/Receptive Aphasia</text>' +
-    '<text x="210" y="140" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#059669" font-weight="bold">Cushing’s Triad (↑ICP): ↑SBP (Wide Pulse Pressure), ↓HR, Irregular RR</text>'
-  );
-
-  // Smart Auto-Image Resolver: returns explicit image OR generates matching clinical diagram for ANY question
-  function getAutoQuestionImage(item) {
-    if (!item) return '';
-    if (item.img) return item.img;
-    if (item.image) return item.image;
-    return ''; // no keyword-guessing: a wrong picture is worse than none
-  }
-
-  var AUTO_IMAGE_QUESTIONS = [
-    {
-      q: 'Identify the ECG abnormality shown in Leads V1–V4 of a 56-year-old male with crushing chest pain:',
-      img: IMG_STEMI_ECG,
-      opts: ['Anterior Wall ST-Segment Elevation Myocardial Infarction (STEMI)', 'Atrial Flutter with Sawtooth Waves', 'First-Degree AV Block', 'Sinus Bradycardia'],
-      ans: 0,
-      rat: 'Convex ST-segment elevation in precordial leads V1–V4 indicates acute Anterior Wall STEMI (LAD artery occlusion). Immediate MONA protocol + Primary PCI / Thrombolysis is indicated.'
-    },
-    {
-      q: 'Observe the cardiac monitor strip for a CKD patient with Serum Potassium 6.9 mEq/L. What is the FIRST priority medication to protect the myocardium?',
-      img: IMG_HYPERKALEMIA_ECG,
-      opts: ['10% Calcium Gluconate IV slowly', 'Oral Potassium Chloride', 'Spironolactone 50 mg', 'Digoxin 0.25 mg IV'],
-      ans: 0,
-      rat: 'Tall, tented (peaked) T-waves are the classic ECG hallmark of severe hyperkalemia. 10% Calcium Gluconate IV antagonizes cardiac membrane excitability within 1–3 minutes.'
-    },
-    {
-      q: 'Based on the Wallace Rule of Nines diagram shown (Anterior Trunk 18% + Right Leg 18% = 36% TBSA, Weight 70 kg), calculate the total Ringer Lactate required in the FIRST 24 HOURS using Parkland Formula:',
-      img: IMG_RULE_OF_NINES,
-      opts: ['10,080 mL (5,040 mL in first 8 hours)', '5,040 mL (2,520 mL in first 8 hours)', '7,200 mL (3,600 mL in first 8 hours)', '2,520 mL (1,260 mL in first 8 hours)'],
-      ans: 0,
-      rat: 'Parkland Formula = 4 mL × 70 kg × 36% TBSA = 10,080 mL in 24 hours. Half (5,040 mL) is infused in the first 8 hours from the time of burn.'
-    },
-    {
-      q: 'According to Biomedical Waste Management guidelines shown in the chart, in which color-coded container should used IV tubing, Foley catheters, and syringes without needles be discarded?',
-      img: IMG_BMW_BINS,
-      opts: ['Red Bin', 'Yellow Bin', 'White Puncture-Proof Container', 'Blue Cardboard Box'],
-      ans: 0,
-      rat: 'Recyclable contaminated plastic items (IV sets, catheters, tubings, vacutainers) go into the Red bin. Anatomical/soiled cotton waste goes in Yellow; sharps/needles in White; glassware in Blue.'
-    },
-    {
-      q: 'Analyze the fetal heart rate (CTG) tracing shown. The FHR deceleration begins after the contraction starts and reaches its lowest point (nadir) AFTER the peak of contraction. What does this indicate?',
-      img: IMG_CTG_LATE,
-      opts: ['Late Deceleration — Uteroplacental Insufficiency', 'Early Deceleration — Fetal Head Compression', 'Variable Deceleration — Umbilical Cord Compression', 'Normal Reassuring FHR Acceleration'],
-      ans: 0,
-      rat: 'Late decelerations mirror contractions shifted to the right and indicate uteroplacental insufficiency (fetal hypoxia). Priority nursing action: Left lateral position, stop oxytocin, give O2 and IV fluids.'
-    },
-    {
-      q: 'In the Ice-Lined Refrigerator (ILR) shown for Primary Health Centres, which vaccine is MOST sensitive to freezing and must NEVER be placed near the bottom cooling coils?',
-      img: IMG_COLD_CHAIN,
-      opts: ['Hepatitis B & Pentavalent Vaccine', 'BCG Vaccine', 'Oral Polio Vaccine (OPV)', 'Measles-Rubella (MR) Vaccine'],
-      ans: 0,
-      rat: 'Hepatitis B, Pentavalent, TT/Td, and IPV are freeze-sensitive (T-series) vaccines. Freezing destroys their adjuvant potency, which can be verified using the Shake Test.'
-    }
-  ];
 
   // Auto-generated sample tests disabled: purge any built-in/auto-seeded repeat tests
   var AUTO_TEST_RX = [
@@ -14056,8 +13615,7 @@ try { (function nflV15() {
     if (ring) { var to = parseFloat(ring.getAttribute('data-to')) || 0; requestAnimationFrame(function () { requestAnimationFrame(function () { ring.style.strokeDashoffset = String(301.6 * (1 - to / 100)); }); }); }
     if (big) {
       var target = parseFloat(big.getAttribute('data-count')) || 0, t0 = null, dec = (target % 1 !== 0);
-      (function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 1200), ez = 1 - Math.pow(1 - p, 3); big.textContent = dec ? (target * ez).toFixed(2) : String(Math.round(target * ez)); if (p < 1) requestAnimationFrame(step); })(0);
-      requestAnimationFrame(function (ts) { t0 = null; });
+      requestAnimationFrame(function step(ts) { if (t0 === null) t0 = ts; var p = Math.min(1, (ts - t0) / 1200), ez = 1 - Math.pow(1 - p, 3); big.textContent = dec ? (target * ez).toFixed(2) : String(Math.round(target * ez)); if (p < 1) requestAnimationFrame(step); });
     }
   }
   function nflInjectHero() {
@@ -14597,30 +14155,959 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
   if (!inApp) return;
 
-  function addCard() {
-    var home = document.querySelector('#view-home .stack');
-    if (!home || document.getElementById('nflPasteTestCard')) return;
-    var card = el('div', 'border:1.5px solid #f59e0b;padding:10px 12px;display:flex;flex-direction:column;gap:7px');
-    card.id = 'nflPasteTestCard';
-    card.className = 'card';
-    card.appendChild(el('strong', 'font-size:13px;color:var(--navy)', '🎯 Have a test link?'));
-    var row = el('div', 'display:flex;gap:8px');
-    var inp = el('input', 'flex:1;min-width:0');
-    inp.className = 'input';
-    inp.placeholder = 'Paste test link here';
-    var go = el('button', 'white-space:nowrap', 'Open Test');
-    go.type = 'button';
-    go.className = 'btn btn-sm btn-emerald';
-    go.onclick = function () {
-      var id = testIdFrom(inp.value);
-      if (!id) { toast('Please paste a valid test link.', 'error'); return; }
-      window.location.href = window.location.pathname + '?t=' + encodeURIComponent(id);
-    };
-    row.appendChild(inp); row.appendChild(go); card.appendChild(row);
-    home.insertBefore(card, home.firstChild);
-  }
-  addCard();
-  setTimeout(addCard, 1500);
+  /* Home paste-test-link card removed per user request */
 })();
 </script>
+
+  <style id="nflReliabilityCss">
+    #nflOfflineBar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
+      background: linear-gradient(90deg, #b91c1c, #dc2626); color: #ffffff;
+      font-size: 12px; font-weight: 800; text-align: center; padding: 7px 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22); display: none; align-items: center;
+      justify-content: center; gap: 8px;
+    }
+    #nflOfflineBar.show { display: flex; }
+    #nflResumeCbtBanner {
+      position: fixed; left: 12px; right: 12px; bottom: 76px; z-index: 9990;
+      max-width: 520px; margin: 0 auto; background: #0b2545; color: #ffffff;
+      border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 28px rgba(11,37,69,0.35);
+      border: 1px solid rgba(255,255,255,0.18); display: none; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    #nflResumeCbtBanner.show { display: flex; }
+    #nflResumeCbtBanner .nfl-rc-meta { min-width: 0; flex: 1; }
+    #nflResumeCbtBanner .nfl-rc-title { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #nflResumeCbtBanner .nfl-rc-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    #nflResumeCbtBanner .nfl-rc-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    #nflResumeCbtBanner button { border: 0; border-radius: 8px; padding: 7px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    #nflResumeCbtGo { background: #16a34a; color: #ffffff; }
+    #nflResumeCbtDrop { background: rgba(255,255,255,0.16); color: #ffffff; }
+    #nflReportModal {
+      position: fixed; inset: 0; z-index: 100000; background: rgba(15,23,42,0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    #nflReportModal.open { display: flex; }
+    #nflReportModal .nfl-rm-card {
+      width: 100%; max-width: 420px; background: #ffffff; color: #0f172a;
+      border-radius: 16px; padding: 16px; box-shadow: 0 20px 44px rgba(0,0,0,0.28);
+    }
+    #nflReportModal .nfl-rm-opt {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border: 1px solid #e2e8f0; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; margin-bottom: 6px;
+    }
+    #nflReportModal textarea {
+      width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 8px 10px; font-size: 12.5px; font-family: inherit; resize: vertical; min-height: 62px;
+    }
+  </style>
+
+  <div id="nflOfflineBar" role="status" aria-live="polite">
+    <span>📡 You're offline — exam progress is saved locally</span>
+  </div>
+
+  <div id="nflResumeCbtBanner" role="region" aria-label="Resume Unfinished Test">
+    <div class="nfl-rc-meta">
+      <div class="nfl-rc-title" id="nflResumeCbtTitle">⏸️ Unfinished Test</div>
+      <div class="nfl-rc-sub" id="nflResumeCbtSub">Tap Resume to continue where you left off</div>
+    </div>
+    <div class="nfl-rc-btns">
+      <button type="button" id="nflResumeCbtGo">Resume</button>
+      <button type="button" id="nflResumeCbtDrop">Discard</button>
+    </div>
+  </div>
+
+  <div id="nflReportModal" role="dialog" aria-modal="true" aria-labelledby="nflRmHeading">
+    <div class="nfl-rm-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <strong id="nflRmHeading" style="font-size:15px;color:#0b2545;">🚩 Report Question Issue</strong>
+        <button type="button" id="nflRmClose" style="border:0;background:#f1f5f9;border-radius:8px;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+      <div id="nflRmPreview" style="font-size:11.5px;color:#475569;background:#f8fafc;padding:8px 10px;border-radius:10px;margin-bottom:10px;max-height:66px;overflow:auto;"></div>
+      <label class="nfl-rm-opt"><input type="radio" name="nflRmReason" value="Wrong Answer Key" checked> Wrong Answer Key</label>
+      <label class="nfl-rm-opt"><input type="radio" name="nflRmReason" value="Typo / Spelling Error"> Typo / Spelling Error</label>
+      <label class="nfl-rm-opt"><input type="radio" name="nflRmReason" value="Option / Image Issue"> Option / Image Issue</label>
+      <label class="nfl-rm-opt"><input type="radio" name="nflRmReason" value="Unclear Rationale"> Unclear Explanation / Rationale</label>
+      <textarea id="nflRmNote" placeholder="Optional note (e.g., correct option should be B)..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" id="nflRmSubmit" style="flex:1;border:0;border-radius:10px;padding:10px;background:#0b2545;color:#ffffff;font-weight:800;font-size:13px;cursor:pointer;">Submit Report</button>
+        <button type="button" id="nflRmCancel" style="border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;background:#ffffff;color:#334155;font-weight:700;font-size:13px;cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="nflReliabilityJs">
+    (function () {
+      /* 1. Offline / Online Status Banner */
+      var offBar = document.getElementById('nflOfflineBar');
+      function syncNetBar(notifyOnline) {
+        if (!offBar) return;
+        if (navigator.onLine === false) {
+          offBar.classList.add('show');
+        } else {
+          offBar.classList.remove('show');
+          if (notifyOnline && typeof toast === 'function') {
+            toast('✅ Back online — syncing ready.', 'success');
+          }
+        }
+      }
+      window.addEventListener('offline', function () { syncNetBar(false); });
+      window.addEventListener('online', function () { syncNetBar(true); });
+      syncNetBar(false);
+
+      /* 2. CBT Auto-Save & Crash Recovery */
+      var CBT_SAVE_KEY = 'nfl_cbt_autosave_v1';
+      var MAX_AGE_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+      function saveActiveCbtSnapshot() {
+        try {
+          if (typeof STATE === 'undefined' || !STATE.cbt || !STATE.cbt.qs || !STATE.cbt.qs.length) return;
+          var scr = document.getElementById('cbtScreen');
+          if (!scr || !scr.classList.contains('open')) return;
+          var payload = {
+            title: STATE.cbt.title,
+            qs: STATE.cbt.qs,
+            posMark: STATE.cbt.posMark,
+            negMark: STATE.cbt.negMark,
+            sections: STATE.cbt.sections,
+            secIdx: STATE.cbt.secIdx,
+            cur: STATE.cbt.cur,
+            ans: STATE.cbt.ans,
+            mark: STATE.cbt.mark,
+            sec: STATE.cbt.sec,
+            savedAt: Date.now()
+          };
+          localStorage.setItem(CBT_SAVE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function clearCbtSnapshot() {
+        try { localStorage.removeItem(CBT_SAVE_KEY); } catch (e) {}
+      }
+
+      // Hook CBT finish & exit cleanly
+      if (typeof finishCbtTest === 'function') {
+        var _origFinish = finishCbtTest;
+        finishCbtTest = function () {
+          clearCbtSnapshot();
+          return _origFinish.apply(this, arguments);
+        };
+      }
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!btn) return;
+        var act = btn.getAttribute('data-action');
+        if (act === 'cbt-pick' || act === 'cbt-jump' || act === 'cbt-next' || act === 'cbt-prev' || act === 'cbt-clear' || act === 'cbt-mark') {
+          setTimeout(saveActiveCbtSnapshot, 60);
+        } else if (act === 'cbt-exit-confirm') {
+          clearCbtSnapshot();
+        }
+      });
+      window.addEventListener('beforeunload', saveActiveCbtSnapshot);
+      window.addEventListener('pagehide', saveActiveCbtSnapshot);
+      setInterval(saveActiveCbtSnapshot, 5000);
+
+      // Offer Resume Banner on load if an unfinished CBT test exists
+      function checkResumeCbt() {
+        try {
+          var raw = localStorage.getItem(CBT_SAVE_KEY);
+          if (!raw) return;
+          var snap = JSON.parse(raw);
+          if (!snap || !Array.isArray(snap.qs) || !snap.qs.length || (Date.now() - (snap.savedAt || 0)) > MAX_AGE_MS) {
+            clearCbtSnapshot();
+            return;
+          }
+          var answered = (snap.ans || []).filter(function (a) { return a !== null && a !== undefined; }).length;
+          var banner = document.getElementById('nflResumeCbtBanner');
+          var tEl = document.getElementById('nflResumeCbtTitle');
+          var sEl = document.getElementById('nflResumeCbtSub');
+          if (!banner || !tEl || !sEl) return;
+          tEl.textContent = '⏸️ Resume: ' + snap.title;
+          sEl.textContent = answered + '/' + snap.qs.length + ' answered • ' + Math.max(1, Math.ceil((snap.sec || 60) / 60)) + ' min left';
+          banner.classList.add('show');
+
+          document.getElementById('nflResumeCbtGo').onclick = function () {
+            banner.classList.remove('show');
+            if (typeof startCbtSimulator !== 'function') return;
+            var mins = Math.max(1, Math.ceil((snap.sec || 60) / 60));
+            startCbtSimulator(snap.title, mins, snap.qs, snap.posMark, snap.negMark, 'none', snap.qs.length);
+            if (STATE.cbt) {
+              STATE.cbt.sections = snap.sections || STATE.cbt.sections;
+              STATE.cbt.secIdx = snap.secIdx || 0;
+              STATE.cbt.cur = snap.cur || 0;
+              STATE.cbt.ans = Array.isArray(snap.ans) ? snap.ans : STATE.cbt.ans;
+              STATE.cbt.mark = Array.isArray(snap.mark) ? snap.mark : STATE.cbt.mark;
+              STATE.cbt.sec = Math.max(10, snap.sec || 60);
+              if (typeof renderCbtQuestion === 'function') renderCbtQuestion(false);
+              if (typeof updateCbtTimerText === 'function') updateCbtTimerText();
+              if (typeof toast === 'function') toast('✅ Resumed your unfinished test!', 'success');
+            }
+          };
+          document.getElementById('nflResumeCbtDrop').onclick = function () {
+            clearCbtSnapshot();
+            banner.classList.remove('show');
+          };
+        } catch (e) {}
+      }
+      setTimeout(checkResumeCbt, 1200);
+
+      /* 3. Report Question Modal */
+      var rModal = document.getElementById('nflReportModal');
+      var rBtn = document.getElementById('nflCbtReportBtn');
+      var rPreview = document.getElementById('nflRmPreview');
+      var rNote = document.getElementById('nflRmNote');
+      var currentReportCtx = null;
+
+      function closeReportModal() {
+        if (rModal) rModal.classList.remove('open');
+      }
+
+      if (rBtn) {
+        rBtn.addEventListener('click', function () {
+          if (typeof STATE === 'undefined' || !STATE.cbt || !STATE.cbt.qs) return;
+          var qObj = STATE.cbt.qs[STATE.cbt.cur];
+          if (!qObj) return;
+          currentReportCtx = {
+            testTitle: STATE.cbt.title || 'CBT Test',
+            qNum: (STATE.cbt.cur || 0) + 1,
+            qText: String(qObj.q || '').slice(0, 300),
+            student: (STATE.curStu && (STATE.curStu.name || STATE.curStu.email)) || 'Guest Student'
+          };
+          if (rPreview) rPreview.textContent = 'Q' + currentReportCtx.qNum + ' (' + currentReportCtx.testTitle + '): ' + currentReportCtx.qText;
+          if (rNote) rNote.value = '';
+          if (rModal) rModal.classList.add('open');
+        });
+      }
+
+      if (document.getElementById('nflRmClose')) document.getElementById('nflRmClose').onclick = closeReportModal;
+      if (document.getElementById('nflRmCancel')) document.getElementById('nflRmCancel').onclick = closeReportModal;
+      if (rModal) {
+        rModal.addEventListener('click', function (e) { if (e.target === rModal) closeReportModal(); });
+      }
+      if (document.getElementById('nflRmSubmit')) {
+        document.getElementById('nflRmSubmit').onclick = function () {
+          if (!currentReportCtx) return;
+          var checked = document.querySelector('input[name="nflRmReason"]:checked');
+          var reason = checked ? checked.value : 'Question Error';
+          var note = (rNote && rNote.value ? rNote.value.trim() : '');
+          var record = {
+            testTitle: currentReportCtx.testTitle,
+            qNum: currentReportCtx.qNum,
+            qText: currentReportCtx.qText,
+            reason: reason,
+            note: note,
+            student: currentReportCtx.student,
+            ts: new Date().toISOString()
+          };
+          try {
+            var list = JSON.parse(localStorage.getItem('nfl_q_reports_v1') || '[]');
+            list.unshift(record);
+            localStorage.setItem('nfl_q_reports_v1', JSON.stringify(list.slice(0, 50)));
+          } catch (e) {}
+          // Non-blocking cloud log attempt via Supabase REST if configured
+          try {
+            if (typeof getSupaConfig === 'function' && navigator.onLine !== false) {
+              var cfg = getSupaConfig();
+              if (cfg && cfg.url && cfg.key) {
+                fetch(cfg.url + '/rest/v1/nfl_question_reports', {
+                  method: 'POST',
+                  headers: {
+                    'apikey': cfg.key,
+                    'Authorization': 'Bearer ' + cfg.key,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                  },
+                  body: JSON.stringify(record)
+                }).catch(function () {});
+              }
+            }
+          } catch (e) {}
+          closeReportModal();
+          if (typeof toast === 'function') toast('🚩 Question report saved! Thank you for helping improve NFL.', 'success');
+        };
+      }
+    })();
+  </script>
+
+
+  <style id="nflDarkAndMotionCss">
+    /* ===== 1. SMOOTH APP-WIDE TRANSITIONS & MICRO-ANIMATIONS ===== */
+    @keyframes nflViewSlideIn {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes nflCardPopIn {
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes nflModalPop {
+      from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.95); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    body {
+      transition: background-color 0.26s ease, color 0.26s ease;
+    }
+    .app-view.active {
+      animation: nflViewSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .card, .nfl-3icon-card, .v10o, .btn, .pill-tab, .cbt-opt, .nav-item, .nfl-menu-row {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  background-color 0.22s ease,
+                  border-color 0.22s ease,
+                  color 0.2s ease !important;
+    }
+    .btn:active, .nfl-3icon-card:active, .v10o:active, .cbt-opt:active, .pill-tab:active, .nav-item:active {
+      transform: scale(0.965) !important;
+    }
+    .nfl-3icon-card:hover {
+      transform: translateY(-2px);
+    }
+    #view-home .nfl-3icon-card {
+      animation: nflCardPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #view-home .nfl-3icon-card:nth-child(2) { animation-delay: 0.05s; }
+    #view-home .nfl-3icon-card:nth-child(3) { animation-delay: 0.1s; }
+    #view-home #v10Q {
+      animation: nflCardPopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+    .modal.open .modal-card,
+    #appConfirmModal.open .modal-card,
+    #nflReportModal.open .nfl-rm-card {
+      animation: nflModalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .drawer, .drawer-backdrop, .modal, #nflReportModal {
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.24s ease;
+    }
+    .drawer-backdrop.open, .modal.open, #nflReportModal.open {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    /* ===== 2. MODERNIZED LOGIN & REGISTRATION UI ===== */
+    .nfl-auth-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      gap: 14px !important;
+    }
+    .nfl-auth-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #0b2545 0%, #0f4c81 55%, #0d9488 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(11, 37, 69, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .nfl-auth-hero::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      right: -36px;
+      top: -42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+    .nfl-auth-logo-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+    .nfl-auth-hero-copy { min-width: 0; }
+    .nfl-auth-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: #7dd3fc;
+      margin-bottom: 3px;
+    }
+    .nfl-auth-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .nfl-auth-sub {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.84);
+    }
+    .nfl-auth-tabs {
+      display: none !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+    }
+    .nfl-auth-tabs .pill-tab {
+      width: 100%;
+      justify-content: center;
+      border-radius: 10px !important;
+      padding: 10px 8px !important;
+      font-weight: 800 !important;
+    }
+    .nfl-auth-card {
+      border-radius: 20px !important;
+      padding: 18px 16px !important;
+      gap: 12px !important;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08) !important;
+      animation: nflCardPopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nfl-auth-card-head h3 {
+      margin: 6px 0 3px;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .nfl-auth-card-head p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .nfl-auth-input {
+      border-radius: 12px !important;
+      padding: 11px 13px !important;
+      font-size: 13.5px !important;
+    }
+    .nfl-auth-input:focus {
+      outline: none !important;
+      border-color: #0284c7 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24) !important;
+    }
+    .nfl-auth-cta {
+      min-height: 46px !important;
+      border-radius: 13px !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.2px;
+      box-shadow: 0 8px 18px rgba(11, 37, 69, 0.18);
+    }
+    .nfl-auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 2px 0;
+    }
+    .nfl-auth-divider::before, .nfl-auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .nfl-otp-box {
+      padding: 12px;
+      border-radius: 13px;
+      background: var(--soft);
+      border: 1.5px solid var(--emerald);
+    }
+
+    /* ===== 3. COMPLETE DARK MODE COVERAGE (ZERO WHITE LEAKS) ===== */
+    body.theme-dark,
+    body.theme-dark main,
+    body.theme-dark .app-shell,
+    body.theme-dark .app-main {
+      background-color: #07111f !important;
+      color: #f1f5f9 !important;
+    }
+    body.theme-dark .topbar,
+    body.theme-dark .app-header,
+    body.theme-dark header {
+      background: rgba(11, 22, 40, 0.96) !important;
+      border-bottom-color: #1e3354 !important;
+      color: #f8fafc !important;
+    }
+    body.theme-dark .bottom-nav,
+    body.theme-dark .bottom-nav-inner {
+      background: rgba(11, 22, 40, 0.98) !important;
+      border-top-color: #1e3354 !important;
+      color: #cbd5e1 !important;
+    }
+    body.theme-dark .nav-item {
+      color: #94a3b8 !important;
+    }
+    body.theme-dark .nav-item.active {
+      background: rgba(56, 189, 248, 0.14) !important;
+      color: #38bdf8 !important;
+    }
+    body.theme-dark .card,
+    body.theme-dark .nfl-3icon-card,
+    body.theme-dark .nfl-pf-stat,
+    body.theme-dark .nfl-menu,
+    body.theme-dark .nfl-auth-card,
+    body.theme-dark .modal-card,
+    body.theme-dark .modal-box,
+    body.theme-dark #nflReportModal .nfl-rm-card,
+    body.theme-dark #fullPageOverlay,
+    body.theme-dark #fullPageBody .card {
+      background: #0f1d32 !important;
+      background-color: #0f1d32 !important;
+      border-color: #22395c !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38) !important;
+    }
+    body.theme-dark .nfl-3icon-title,
+    body.theme-dark .card h1, body.theme-dark .card h2, body.theme-dark .card h3, body.theme-dark .card h4,
+    body.theme-dark .card strong,
+    body.theme-dark #nflReportModal strong,
+    body.theme-dark #nflRmHeading {
+      color: #f8fafc !important;
+    }
+    body.theme-dark .nfl-3icon-sub {
+      background: rgba(20, 184, 166, 0.16) !important;
+      color: #5eead4 !important;
+    }
+    /* Question of the Day options & interactive rows in Dark Mode */
+    body.theme-dark #v10Q .v10o,
+    body.theme-dark #v10Q button[data-v10o],
+    body.theme-dark .v10o {
+      background: #132642 !important;
+      color: #f8fafc !important;
+      border: 1px solid #2b456e !important;
+    }
+    body.theme-dark #v10Q .v10o:hover,
+    body.theme-dark #v10Q button[data-v10o]:hover {
+      background: #1b3458 !important;
+      border-color: #38bdf8 !important;
+    }
+    body.theme-dark #v10Q .v10o.ok,
+    body.theme-dark #v10Q button[data-v10o].ok {
+      background: rgba(22, 163, 74, 0.28) !important;
+      border-color: #22c55e !important;
+      color: #dcfce7 !important;
+    }
+    body.theme-dark #v10Q .v10o.no,
+    body.theme-dark #v10Q button[data-v10o].no {
+      background: rgba(220, 38, 38, 0.28) !important;
+      border-color: #ef4444 !important;
+      color: #fee2e2 !important;
+    }
+    /* Inputs, selects, textareas, pills, soft buttons */
+    body.theme-dark .input,
+    body.theme-dark .select,
+    body.theme-dark .textarea,
+    body.theme-dark #nflReportModal textarea,
+    body.theme-dark #nflReportModal .nfl-rm-opt,
+    body.theme-dark #nflRmPreview {
+      background: #13243d !important;
+      color: #f8fafc !important;
+      border-color: #263f66 !important;
+    }
+    body.theme-dark .input::placeholder,
+    body.theme-dark textarea::placeholder {
+      color: #94a3b8 !important;
+    }
+    body.theme-dark .btn-soft,
+    body.theme-dark .pill-tab,
+    body.theme-dark .icon-btn,
+    body.theme-dark #nflRmClose,
+    body.theme-dark #nflRmCancel {
+      background: #162844 !important;
+      color: #e2e8f0 !important;
+      border-color: #263f66 !important;
+    }
+    body.theme-dark .pill-tab.active {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+    }
+    /* CBT Screen & Options in Dark Mode */
+    body.theme-dark #cbtScreen,
+    body.theme-dark .cbt-screen,
+    body.theme-dark .cbt-body,
+    body.theme-dark .cbt-bottom-bar {
+      background: #07111f !important;
+      color: #f8fafc !important;
+      border-color: #1e3354 !important;
+    }
+    body.theme-dark .cbt-opt {
+      background: #0f1d32 !important;
+      color: #f1f5f9 !important;
+      border-color: #22395c !important;
+    }
+    body.theme-dark .cbt-opt.selected {
+      background: rgba(22, 163, 74, 0.22) !important;
+      border-color: #22c55e !important;
+    }
+    body.theme-dark .cbt-num-pill {
+      background: #162844 !important;
+      color: #e2e8f0 !important;
+      border-color: #2b456e !important;
+    }
+    /* Catch hardcoded inline white/light backgrounds inside main content & overlays */
+    body.theme-dark .app-main [style*="background:#fff"],
+    body.theme-dark .app-main [style*="background:#ffffff"],
+    body.theme-dark .app-main [style*="background: #fff"],
+    body.theme-dark .app-main [style*="background: #ffffff"],
+    body.theme-dark .app-main [style*="background:#f8fafc"],
+    body.theme-dark .app-main [style*="background:#f1f5f9"],
+    body.theme-dark #fullPageBody [style*="background:#fff"],
+    body.theme-dark #fullPageBody [style*="background:#ffffff"],
+    body.theme-dark #fullPageBody [style*="background:#f8fafc"] {
+      background: #0f1d32 !important;
+      color: #f1f5f9 !important;
+      border-color: #22395c !important;
+    }
+    body.theme-dark .app-main [style*="color:#0f172a"],
+    body.theme-dark .app-main [style*="color: #0f172a"],
+    body.theme-dark .app-main [style*="color:#0b2545"],
+    body.theme-dark #fullPageBody [style*="color:#0f172a"],
+    body.theme-dark #fullPageBody [style*="color:#0b2545"] {
+      color: #f8fafc !important;
+    }
+    body.theme-dark .app-main [style*="color:#475569"],
+    body.theme-dark .app-main [style*="color:#64748b"],
+    body.theme-dark #fullPageBody [style*="color:#475569"] {
+      color: #cbd5e1 !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .app-view.active, #view-home .nfl-3icon-card, #view-home #v10Q, .nfl-auth-card, .modal.open .modal-card {
+        animation: none !important;
+      }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+
+
+  <style id="nflBookAndUiPolishCss">
+    .nfl-book-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+      align-items: stretch;
+    }
+    .nfl-book-btn {
+      width: 100% !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      max-height: 36px !important;
+      padding: 0 8px !important;
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      border-radius: 10px !important;
+      box-sizing: border-box !important;
+    }
+    .drawer-util-footer, #vibToggleBtn {
+      display: none !important;
+    }
+  </style>
+  <script id="nflMessageTuneJs">
+    (function () {
+      var audioCtx = null;
+      var lastTuneTs = 0;
+
+      function ensureAudioCtx() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      // Unlock AudioContext on first user interaction so notification chime can play reliably
+      ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+        window.addEventListener(ev, function unlockOnce() {
+          ensureAudioCtx();
+          window.removeEventListener(ev, unlockOnce);
+        }, { passive: true });
+      });
+
+      // Crisp two-tone message notification chime (E5 -> A5)
+      window.playNflMessageTune = function () {
+        var nowMs = Date.now();
+        if (nowMs - lastTuneTs < 700) return;
+        lastTuneTs = nowMs;
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+        try {
+          var t = ctx.currentTime + 0.01;
+          var notes = [
+            { freq: 659.25, start: 0.00, dur: 0.14, gain: 0.18 }, // E5
+            { freq: 880.00, start: 0.11, dur: 0.24, gain: 0.20 }  // A5
+          ];
+          notes.forEach(function (n) {
+            var osc = ctx.createOscillator();
+            var g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.freq, t + n.start);
+            g.gain.setValueAtTime(0.0001, t + n.start);
+            g.gain.exponentialRampToValueAtTime(n.gain, t + n.start + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + n.start + n.dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t + n.start);
+            osc.stop(t + n.start + n.dur + 0.02);
+          });
+        } catch (e) {}
+      };
+
+      // Force vibration always ON in saved state
+      try {
+        if (typeof STATE !== 'undefined') STATE.vib = true;
+      } catch (e) {}
+
+      // Hook OneSignal foreground notification event to play message tune + vibrate
+      try {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(function (OneSignal) {
+          if (OneSignal && OneSignal.Notifications && OneSignal.Notifications.addEventListener) {
+            OneSignal.Notifications.addEventListener('foregroundWillDisplay', function () {
+              if (typeof window.playNflMessageTune === 'function') window.playNflMessageTune();
+              try { if (navigator && navigator.vibrate) navigator.vibrate([40, 60, 40]); } catch (e) {}
+            });
+          }
+        });
+      } catch (e) {}
+    })();
+  </script>
+
+
+  <script id="nflUxRound3Js">
+    (function () {
+      /* 1. OTP Resend Countdown Timer (45s) */
+      var otpTimerId = null;
+      var otpSecsLeft = 0;
+
+      function startOtpResendTimer(seconds) {
+        var btn = document.getElementById('regResendOtpBtn');
+        var txt = document.getElementById('regOtpTimerText');
+        if (!btn) return;
+        if (otpTimerId) clearInterval(otpTimerId);
+        otpSecsLeft = seconds || 45;
+        function renderTick() {
+          if (otpSecsLeft > 0) {
+            btn.disabled = true;
+            btn.style.opacity = '0.65';
+            btn.textContent = '⏱️ Resend in ' + otpSecsLeft + 's';
+            if (txt) txt.textContent = 'Check inbox or spam folder';
+          } else {
+            clearInterval(otpTimerId);
+            otpTimerId = null;
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.textContent = '🔄 Resend OTP';
+            if (txt) txt.textContent = "Didn't receive OTP?";
+          }
+        }
+        renderTick();
+        otpTimerId = setInterval(function () {
+          otpSecsLeft--;
+          renderTick();
+        }, 1000);
+      }
+
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!el) return;
+        var act = el.getAttribute('data-action');
+
+        if (act === 'send-reg-email-otp') {
+          var emailInp = document.getElementById('regEmailInput');
+          var em = emailInp ? emailInp.value.trim() : '';
+          if (em && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+            setTimeout(function () { startOtpResendTimer(45); }, 150);
+          }
+        }
+
+        /* 2. Native OS Share Sheet ("Share Other Apps") */
+        if (act === 'native-share-app-link') {
+          e.preventDefault();
+          var url = (typeof getShareableLandingUrl === 'function')
+            ? getShareableLandingUrl()
+            : 'https://nursing-first-live-nfl.vercel.app/?install=1';
+          var shareText = 'Download Nursing First Live (NFL) App for AIIMS NORCET, PGIMER, RRB & CHO Mock Tests and Notes: ' + url;
+          if (navigator.share) {
+            navigator.share({
+              title: 'Nursing First Live (NFL) App',
+              text: 'Prepare for AIIMS NORCET, PGIMER, RRB & CHO with live mock tests and nursing notes.',
+              url: url
+            }).catch(function (err) {
+              if (err && err.name !== 'AbortError') {
+                if (typeof copyText === 'function') copyText(url, 'Link copied! Paste in any app to share.');
+              }
+            });
+          } else {
+            if (typeof copyText === 'function') {
+              copyText(shareText, 'Share text & link copied! Paste in any app.');
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(shareText).then(function () {
+                if (typeof toast === 'function') toast('Link copied! Paste in any app to share.', 'success');
+              }).catch(function () {});
+            }
+          }
+        }
+      });
+    })();
+  </script>
+
+
+<script id="nflStudentAdminSyncV16">
+/* ===== NFL v16: Live Student Sync for Admin Controls ===== */
+try {
+  (function nflStudentAdminSync() {
+    var CURRENT_APP_VER = 15.0;
+    var escH = function (s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+
+    function applyAdminControlsToStudent() {
+      var ff = (typeof STATE !== 'undefined' && STATE.featureFlags) ? STATE.featureFlags : {};
+      var sc = (typeof STATE !== 'undefined' && STATE.siteContent) ? STATE.siteContent : {};
+
+      // 1. Home 3-Icon Hub Cards Visibility (Upcoming Exam, Latest News, Clinical Pearls)
+      var grid = document.querySelector('.nfl-3icon-grid');
+      if (grid) {
+        var cUp = grid.querySelector('[data-home-opt="upcoming"]');
+        var cNews = grid.querySelector('[data-home-opt="news"]');
+        var cPearls = grid.querySelector('[data-home-opt="pearls"]');
+        if (cUp) cUp.classList.toggle('hidden', ff.homeUpcoming === false);
+        if (cNews) cNews.classList.toggle('hidden', ff.homeLatestNews === false);
+        if (cPearls) cPearls.classList.toggle('hidden', ff.homePearls === false);
+        var visCount = [cUp, cNews, cPearls].filter(function (el) { return el && !el.classList.contains('hidden'); }).length;
+        grid.classList.toggle('hidden', visCount === 0);
+        if (visCount > 0) grid.style.gridTemplateColumns = 'repeat(' + visCount + ', minmax(0, 1fr))';
+      }
+
+      // 2. Maintenance Mode Full-Screen Overlay
+      var maint = sc.maintenance || {};
+      var mOverlay = document.getElementById('nflMaintOverlayV16');
+      if (maint.enabled === true && !(typeof STATE !== 'undefined' && STATE.adminUnlocked)) {
+        if (!mOverlay) {
+          mOverlay = document.createElement('div');
+          mOverlay.id = 'nflMaintOverlayV16';
+          mOverlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(11,37,69,0.97);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;';
+          document.body.appendChild(mOverlay);
+        }
+        mOverlay.innerHTML = '<div style="max-width:380px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:28px 22px;backdrop-filter:blur(10px);">' +
+          '<div style="font-size:44px;margin-bottom:10px;">🚧</div>' +
+          '<h2 style="margin:0 0 8px;font-size:20px;font-weight:900;color:#fff;">' + escH(maint.title || 'App Under Maintenance') + '</h2>' +
+          '<p style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cbd5e1;">' + escH(maint.message || 'We are updating Nursing First Live. Please check back shortly.') + '</p>' +
+          '<button type="button" onclick="location.reload()" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:10px 20px;font-weight:800;font-size:13px;cursor:pointer;">🔄 Retry Now</button>' +
+        '</div>';
+        mOverlay.style.display = 'flex';
+      } else if (mOverlay) {
+        mOverlay.style.display = 'none';
+      }
+
+      // 3. Force Update / Minimum App Version Check
+      var minV = parseFloat(sc.minVersion || '');
+      var uOverlay = document.getElementById('nflUpdateOverlayV16');
+      if (!isNaN(minV) && minV > CURRENT_APP_VER) {
+        if (!uOverlay) {
+          uOverlay = document.createElement('div');
+          uOverlay.id = 'nflUpdateOverlayV16';
+          uOverlay.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,0.92);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;';
+          document.body.appendChild(uOverlay);
+        }
+        var uLink = sc.updateUrl || 'https://nursing-first-live-nfl.vercel.app';
+        uOverlay.innerHTML = '<div style="max-width:380px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);border-radius:20px;padding:26px 20px;">' +
+          '<div style="font-size:42px;margin-bottom:10px;">📲</div>' +
+          '<h2 style="margin:0 0 8px;font-size:19px;font-weight:900;color:#fff;">Update Required (v' + escH(minV) + ')</h2>' +
+          '<p style="margin:0 0 18px;font-size:13px;line-height:1.55;color:#cbd5e1;">' + escH(sc.updateMsg || 'Please update Nursing First Live to continue.') + '</p>' +
+          '<a href="' + escH(uLink) + '" target="_blank" rel="noopener" style="display:inline-block;background:#0ea5e9;color:#fff;text-decoration:none;border-radius:12px;padding:11px 22px;font-weight:800;font-size:13.5px;">⬇️ Update Now</a>' +
+        '</div>';
+        uOverlay.style.display = 'flex';
+      } else if (uOverlay) {
+        uOverlay.style.display = 'none';
+      }
+
+      // 4. Default / Forced Theme Control
+      if (sc.defaultTheme && typeof setTheme === 'function') {
+        var userPicked = null;
+        try { userPicked = localStorage.getItem('nfl_v16_user_theme_picked'); } catch (e) {}
+        if (sc.forceTheme === true || !userPicked) {
+          if (typeof STATE !== 'undefined' && STATE.theme !== sc.defaultTheme) {
+            setTheme(sc.defaultTheme);
+          }
+        }
+      }
+
+      // 5. Auth Hero Banner Title / Subtitle & OTP Toggle
+      var authTitleEl = document.querySelector('.nfl-auth-title');
+      var authSubEl = document.querySelector('.nfl-auth-sub');
+      if (authTitleEl && sc.authTitle) authTitleEl.textContent = sc.authTitle;
+      if (authSubEl && sc.authSub) authSubEl.textContent = sc.authSub;
+
+      var sendOtpBtn = document.querySelector('[data-action="send-reg-email-otp"]');
+      var otpBadge = document.querySelector('#stuRegisterWrapper .badge-emerald');
+      if (sc.disableOtp === true) {
+        if (sendOtpBtn) sendOtpBtn.classList.add('hidden');
+        if (otpBadge) otpBadge.textContent = 'DIRECT REGISTRATION';
+      } else {
+        if (sendOtpBtn) sendOtpBtn.classList.remove('hidden');
+        if (otpBadge) otpBadge.textContent = 'EMAIL OTP VERIFICATION';
+      }
+
+      // 6. Pinned Community Announcement
+      var commList = document.getElementById('communityFeedList');
+      if (commList) {
+        var pinBox = document.getElementById('nflCommPinBannerV16');
+        var pinTxt = (sc.pinnedAnnouncement || '').trim();
+        if (pinTxt) {
+          if (!pinBox) {
+            pinBox = document.createElement('div');
+            pinBox.id = 'nflCommPinBannerV16';
+            pinBox.style.cssText = 'padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #f59e0b;color:#78350f;margin-bottom:10px;box-shadow:0 4px 12px rgba(245,158,11,0.15);';
+            commList.parentNode.insertBefore(pinBox, commList);
+          }
+          pinBox.innerHTML = '<div style="font-size:11px;font-weight:900;letter-spacing:0.4px;margin-bottom:3px;">📌 PINNED BY ADMIN</div>' +
+            '<div style="font-size:13px;font-weight:700;white-space:pre-line;line-height:1.45;">' + escH(pinTxt) + '</div>';
+          pinBox.style.display = 'block';
+        } else if (pinBox) {
+          pinBox.style.display = 'none';
+        }
+      }
+    }
+
+    // Track if student manually picked a theme
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest && ev.target.closest('[data-action="set-theme"]');
+      if (btn) {
+        try { localStorage.setItem('nfl_v16_user_theme_picked', '1'); } catch (e) {}
+      }
+    });
+
+    // Run on load, after cloud sync, and periodically when views switch
+    setTimeout(applyAdminControlsToStudent, 350);
+    setTimeout(applyAdminControlsToStudent, 1800);
+    setInterval(applyAdminControlsToStudent, 4000);
+  })();
+} catch (err) { console.warn('[NFL v16 Student Sync]', err); }
+</script>
+
 </body>
+</html>

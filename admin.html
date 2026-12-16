@@ -949,8 +949,6 @@
       70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
       100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
-    50% { transform: translate3d(0, -5px, 0); box-shadow: 0 12px 24px rgba(22, 163, 74, 0.35); }
-    }
     @keyframes centerOrbPulse {
       0%, 100% { box-shadow: 0 4px 12px rgba(11, 37, 69, 0.28), 0 0 0 0 rgba(22, 163, 74, 0.45); }
       50% { box-shadow: 0 6px 16px rgba(11, 37, 69, 0.34), 0 0 0 7px rgba(22, 163, 74, 0); }
@@ -1782,7 +1780,7 @@
   <script>
     (function () {
       window.__NFL_OTA_BOOTED__ = true;
-      window.onerror = function () { return true; };
+      window.onerror = function (msg, src, ln) { try { console.warn('[NFL Admin Error]', msg, src, ln); } catch (e) {} return false; };
     })();
   </script>
 
@@ -1840,6 +1838,45 @@
       html body *, html body *::before, html body *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     }
   </style>
+
+<style id="nflAdminHeaderGridCss">
+  .nfl-admin-hero-top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .nfl-admin-top-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  @media (min-width: 640px) {
+    .nfl-admin-top-actions {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .nfl-admin-top-actions > button,
+  .nfl-admin-top-actions > .btn {
+    width: 100% !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    border-radius: 11px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+</style>
+
 </head>
 <body class="is-home-view">
   <!-- Reusable Emerald & Gold NFL Medical Shield Symbol -->
@@ -2459,13 +2496,13 @@
 
         <!-- Unlocked Owner Admin Studio -->
         <div id="adminUnlockedCard" class="hidden stack">
-          <div class="card" style="background:var(--navy);color:#ffffff;">
-            <div class="row-between">
+          <div class="card nfl-admin-hero-card" style="background:var(--navy);color:#ffffff;">
+            <div class="nfl-admin-hero-top">
               <div>
                 <span class="badge" style="background:rgba(245,158,11,0.22);color:#fde68a;">OWNER VERIFIED • ADMIN STUDIO</span>
                 <h2 style="margin:5px 0 0;font-size:17px;font-weight:900;">Owner Admin Studio</h2>
               </div>
-              <div class="row" style="gap:6px;">
+              <div id="nflAdminTopActions" class="nfl-admin-top-actions">
                 <button type="button" data-action="jump-supabase-panel" class="btn btn-sm btn-emerald" title="Supabase Cloud Sync">☁️ Supabase</button>
                 <button type="button" data-action="lock-admin" class="btn btn-sm btn-danger">🔒 Lock</button>
               </div>
@@ -3000,11 +3037,7 @@
 
           <!-- Admin Sub-Tab 5: Super-Admin App Builder & Controls -->
           <div id="admPane5" class="hidden stack">
-          <div class="card stack-sm">
-              <strong style="font-size:14.5px;">🎛️ Show / Hide Built-in App Tabs &amp; Sections</strong>
-              <div style="font-size:11.5px;color:var(--muted);">Turn any tab or section ON/OFF across the entire app &amp; website:</div>
-              <div id="admFeatureTogglesList" class="stack-sm"></div>
-            </div>
+          <!-- Removed Show/Hide Built-in App Tabs & Sections per user request -->
 
           <div class="card stack-sm">
               <div class="row-between">
@@ -3076,14 +3109,7 @@
               <button type="button" data-action="save-how-to-use" class="btn btn-emerald">💾 Save Video &amp; Instructions Live</button>
             </div>
 
-          <div class="card stack-sm">
-              <div class="row-between">
-                <strong style="font-size:14.5px;">🛡️ Student Screenshot Permission Control</strong>
-                <span class="badge badge-navy">ADMIN CONTROL</span>
-              </div>
-              <div style="font-size:11.5px;color:var(--muted);">Choose which sections block student screenshots (<b>🔒 Blocked</b>) and which allow screenshots (<b>✅ Allowed</b>):</div>
-              <div id="admScreenshotRulesList" class="stack-sm"></div>
-            </div>
+          <!-- Removed Student Screenshot Permission Control per user request -->
         </div>
         </div>
       </div>
@@ -3340,7 +3366,14 @@
       }
       function safeSet(k, v) {
         MEM[k] = String(v);
-        try { window.localStorage.setItem(k, String(v)); } catch (e) { console.warn('[NFL]', e); }
+        try {
+          window.localStorage.setItem(k, String(v));
+        } catch (e) {
+          console.warn('[NFL Storage]', k, e);
+          if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+            try { if (typeof toast === 'function') toast('⚠️ Browser storage full! Clear old cache or use smaller images.', 'error'); } catch (e2) {}
+          }
+        }
       }
       function safeJsonGet(k, def) {
         try {
@@ -3969,7 +4002,7 @@
           }
         ]),
         liveNoteFilter: 'All',
-        socials: safeJsonGet(K.SOCIALS, { website: 'https://nursingdue.netlify.app', youtube: 'https://www.youtube.com/@Rahul_NursingOfficer', telegram: '', instagram: '' }),
+        socials: safeJsonGet(K.SOCIALS, { website: 'https://nursing-first-live-nfl.vercel.app', youtube: 'https://www.youtube.com/@Rahul_NursingOfficer', telegram: '', instagram: '' }),
         brand: safeJsonGet(K.BRAND, { title: 'Nursing First Live', sub: 'NORCET • PGIMER • RRB' }),
         parsedTestQs: [],
         draftPdfDataUrl: '',
@@ -4182,6 +4215,7 @@
         safeJsonSet(K.NOTIFS, STATE.notifications);
         updateNotifBadgeUI();
         showAndroidHeadsUp(title, body);
+        try { if (typeof window.playNflMessageTune === 'function') window.playNflMessageTune(); } catch (e) {}
 
         // 1. Native Android WebView Bridge (if wrapped in APK)
         try {
@@ -4238,7 +4272,10 @@
                 body: JSON.stringify({
                   title: String(title || 'Nursing First Live'),
                   message: String(body || 'New update on Nursing First Live!'),
-                  url: 'https://nursing-first-live-nfl.vercel.app'
+                  url: 'https://nursing-first-live-nfl.vercel.app',
+                  sound: 'default',
+                  android_sound: 'default',
+                  ios_sound: 'default'
                 })
               }).then(function (r) {
                 if (r.ok) { toast('📲 Push notification sent to students.', 'success'); return; }
@@ -7213,7 +7250,7 @@
             '<div class="row-between" style="gap:5px;">' +
               '<div style="min-width:0;flex:1;"><b>' + esc(t.title) + '</b><div style="margin-top:3px;"><span class="badge badge-navy">' + esc(mTag) + '</span> <span class="badge badge-emerald">' + qCnt + ' Qs • ' + t.duration + 'm' + secTag + '</span></div></div>' +
               '<div class="row" style="gap:4px;flex-shrink:0;">' + annBtn +
-                '<button type="button" data-action="share-test" data-val="' + esc(getTestUniqueId(t, i)) + '" class="btn btn-sm btn-soft" title="Share Test"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>' +
+                
                 '<button type="button" data-action="edit-published-test" data-val="' + i + '" class="btn btn-sm btn-navy" title="Edit Test & Questions">✏️ Edit</button>' +
                 '<button type="button" data-action="delete-published-test" data-val="' + i + '" class="btn btn-sm btn-danger" title="Delete Test">🗑️</button>' +
               '</div>' +
@@ -8046,7 +8083,7 @@
                   '<span class="badge badge-emerald">VERIFIED APP</span>' +
                 '</div>' +
                 '<h2 style="margin:4px 0;font-size:17.5px;font-weight:900;color:var(--navy);">Privacy Policy &amp; Terms of Use — Nursing First Live (NFL)</h2>' +
-                '<div style="font-size:11.5px;color:var(--muted);">Effective Date: November 2026 • Operated by <b>Nursing First Live (NFL) Admin Team</b> • Official Portal: <b>nursingdue.netlify.app</b></div>' +
+                '<div style="font-size:11.5px;color:var(--muted);">Effective Date: November 2026 • Operated by <b>Nursing First Live (NFL) Admin Team</b> • Official Portal: <b>nursing-first-live-nfl.vercel.app</b></div>' +
 
                 '<div style="padding:10px;border-radius:10px;background:var(--soft);border-left:4px solid var(--navy);">' +
                   '<b>1. Information We Collect &amp; Purpose:</b> When you register as a student on Nursing First Live (NFL), we collect only your <b>Full Name</b>, <b>Academic Course/Year</b>, <b>10-Digit Mobile Number</b>, and <b>Test Performance Scores</b>. This information is used exclusively to generate your Digital Student ID Card, save your CBT test answer keys, and synchronize your learning progress across devices.' +
@@ -10610,7 +10647,7 @@
             } else if (manual) nflReport('✅ Everything is live', lines.concat(['The student app pulls all these sections from the cloud.']));
             else toast('✅ Confirmed in the cloud: students are receiving it.', 'success');
           })
-          .catch(function (e) { nflReport('Cloud check fail', ['Error: ' + (e && e.message ? e.message : 'network'), 'Project: ' + host, 'Check your internet, the Supabase project (paused?) and the key. Open this file in Chrome or your Netlify link, not in the Claude preview.']); });
+          .catch(function (e) { nflReport('Cloud check fail', ['Error: ' + (e && e.message ? e.message : 'network'), 'Project: ' + host, 'Check your internet, the Supabase project (paused?) and the key. Open this file in Chrome or your live website link.']); });
       }
       (function nflCheckUi() {
         setInterval(function () {
@@ -11274,12 +11311,12 @@
           { key: 'qbank', label: '📚 QBank Study Tab' },
           { key: 'community', label: '💬 Student Community Tab' },
           { key: 'buy', label: '🛒 Book Store (Buy) Tab' },
-          { key: 'homeSlider', label: '🖼️ Home Banner Slider' },
-          { key: 'homeSocials', label: '📣 Home Social Links Bar' },
-          { key: 'homeNotes', label: '📚 Home Quick Revision Notes' },
-          { key: 'homeNews', label: '📰 Home Latest News' },
-          { key: 'qotd', label: '❓ Question of the Day' },
           { key: 'tests', label: '📝 Tests Tab' },
+          { key: 'homeSlider', label: '🖼️ Home Banner Slider' },
+          { key: 'homeUpcoming', label: '🗓️ Home: Upcoming Exam Card' },
+          { key: 'homeLatestNews', label: '📰 Home: Latest News Card' },
+          { key: 'homePearls', label: '🩺 Home: Clinical Pearls Card' },
+          { key: 'qotd', label: '❓ Question of the Day' },
         ];
         var tBox = document.getElementById('admFeatureTogglesList');
         if (tBox) {
@@ -11532,7 +11569,7 @@
         if (/^https?:\/\//i.test(siteUrl)) {
           return siteUrl.replace(/\/+$/, '') + '/?install=1';
         }
-        return 'https://nursingdue.netlify.app/?install=1';
+        return 'https://nursing-first-live-nfl.vercel.app/?install=1';
       }
 
       function startAppDownloadWithPermissions(customApkUrl) {
@@ -13412,7 +13449,7 @@ try { (function nflV8() {
   setInterval(function () { if (!STATE.adminUnlocked) OWNER = ''; }, 4000);
   function paint() {
     var s = $('v8Stat'); if (s) { s.textContent = SRV ? '✅ Owner Lock is ACTIVE. Only your owner password can open the admin portal and change app settings.' : '⚠️ Owner Lock is NOT active. Until you run the setup below, anyone can open the admin portal on their own device.'; s.style.color = SRV ? '#0f766e' : '#b45309'; }
-    var dg = $('v8Diag'); if (dg) { var M = { ok: '✅ Server check passed.', missing: '❌ Supabase answered, but the Owner Lock functions were not found. Run the SQL (step 2), then tap Re-check.', offline: '🌐 Could not reach Supabase from here. If this file is open inside Claude or another preview, open it in Chrome or on your Netlify link instead, then tap Re-check.', '': 'Tap Re-check to test the connection.' }; dg.textContent = M[DIAG] || ('⚠️ Supabase replied with ' + DIAG.replace('http', 'HTTP ') + '. Check the Supabase URL and key.'); dg.style.color = DIAG === 'ok' ? '#0f766e' : '#b45309'; }
+    var dg = $('v8Diag'); if (dg) { var M = { ok: '✅ Server check passed.', missing: '❌ Supabase answered, but the Owner Lock functions were not found. Run the SQL (step 2), then tap Re-check.', offline: '🌐 Could not reach Supabase from here. If this file is open inside Claude or another preview, open it in Chrome or on your Website link instead, then tap Re-check.', '': 'Tap Re-check to test the connection.' }; dg.textContent = M[DIAG] || ('⚠️ Supabase replied with ' + DIAG.replace('http', 'HTTP ') + '. Check the Supabase URL and key.'); dg.style.color = DIAG === 'ok' ? '#0f766e' : '#b45309'; }
     var ap = $('adminPassInput'), g = $('v8Gate'); if (ap && !g && ap.parentNode) { g = document.createElement('div'); g.id = 'v8Gate'; g.style.cssText = 'font-size:11px;font-weight:700;margin:4px 0'; ap.parentNode.insertAdjacentElement('afterend', g); }
     if (g) { g.textContent = SRV ? '🔒 Owner password is verified by the server' : '⚠️ Owner Lock is not set up yet (Admin > Owner Lock)'; g.style.color = SRV ? '#0f766e' : '#b45309'; }
   }
@@ -14626,10 +14663,9 @@ try { (function nflV15() {
     };
   }
   function inject() {
-    var host = $('admFeatureTogglesList'); if (!host || $('v15Site')) return;
-    var card = host.closest('.card'); if (!card) return;
+    var pane = $('admPane5'); if (!pane || $('v15Site')) return;
     var tx = toText();
-    card.insertAdjacentHTML('beforebegin',
+    pane.insertAdjacentHTML('afterbegin',
       '<div id="v15Site" class="card stack-sm">' +
       '<strong style="font-size:14.5px;">🧩 Student App Content (live)</strong>' +
       '<div style="font-size:11.5px;color:var(--muted);">Blank chhodoge to app ka built-in default dikhega.</div>' +
@@ -14812,5 +14848,588 @@ try { (function nflColorfulSync() {
   } catch (e) { }
 })();
 </script>
+
+<script id="nflAdminSuperControlsV16">
+/* ===== NFL v16: Complete Admin Controls for All Student Page Features ===== */
+try {
+  (function nflAdminSuperControls() {
+    var $ = function (id) { return document.getElementById(id); };
+    var escH = function (s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+
+    function saveSiteAndPush(msg) {
+      try {
+        if (typeof safeJsonSet === 'function') safeJsonSet('nfl_v15_site', STATE.siteContent || {});
+        else localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent || {}));
+      } catch (e) {}
+      try { if (typeof window.__nflApplySite === 'function') window.__nflApplySite(); } catch (e) {}
+      try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) { console.warn('[NFL v16]', e); }
+      if (msg && typeof toast === 'function') toast(msg, 'success');
+    }
+
+    function getSupa() {
+      if (typeof getSupaConfig === 'function') {
+        var c = getSupaConfig();
+        if (c && c.url && c.key) return c;
+      }
+      var u = (localStorage.getItem('nfl_v8_supa_url') || '').trim().replace(/\/$/, '');
+      var k = (localStorage.getItem('nfl_v8_supa_key') || '').trim();
+      return (u && k) ? { url: u, key: k } : null;
+    }
+
+    function renderNotifManagerList() {
+      var listEl = $('v16NotifList');
+      if (!listEl) return;
+      var arr = (typeof STATE !== 'undefined' && Array.isArray(STATE.notifications)) ? STATE.notifications : [];
+      var cntEl = $('v16NotifCount');
+      if (cntEl) cntEl.textContent = arr.length + ' ITEMS';
+      if (!arr.length) {
+        listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px;">No notifications in bell history.</div>';
+        return;
+      }
+      listEl.innerHTML = arr.map(function (n, idx) {
+        return '<div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);gap:8px;align-items:flex-start;">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-size:10px;font-weight:800;color:var(--emerald-dark);">' + escH(n.tag || 'UPDATE') + ' • ' + escH(n.time || '') + '</div>' +
+            '<div style="font-size:12.5px;font-weight:800;margin-top:2px;">' + escH(n.title || '') + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-top:1px;">' + escH(n.body || '') + '</div>' +
+          '</div>' +
+          '<button type="button" data-v16-del-ntf="' + idx + '" class="btn btn-sm btn-danger" style="min-height:28px;padding:3px 9px;flex-shrink:0;" title="Delete Notification">🗑️</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function loadReportedQuestions() {
+      var box = $('v16ReportsList');
+      var badge = $('v16ReportsBadge');
+      if (!box) return;
+      var cfg = getSupa();
+      if (!cfg) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--muted);">Supabase connection configure karein reported questions dekhne ke liye.</div>';
+        return;
+      }
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted);">⏳ Loading student reported questions...</div>';
+      fetch(cfg.url + '/rest/v1/nfl_question_reports?select=*&order=ts.desc&limit=100', {
+        headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+      }).then(function (r) {
+        if (r.status === 404 || r.status === 400) {
+          var sql = "create table if not exists public.nfl_question_reports (\n  id bigserial primary key,\n  testTitle text,\n  qNum text,\n  qText text,\n  reason text,\n  note text,\n  student text,\n  ts timestamptz default now()\n);\nalter table public.nfl_question_reports enable row level security;\ncreate policy \"allow_all_reports\" on public.nfl_question_reports for all using (true) with check (true);";
+          box.innerHTML = '<div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:10px;">' +
+            '<b>⚠️ Supabase table <code>nfl_question_reports</code> abhi create nahi hui hai.</b><br/>Supabase SQL Editor mein yeh SQL run karein:' +
+            '<textarea readonly class="textarea" rows="5" style="margin-top:6px;font-family:monospace;font-size:11px;">' + escH(sql) + '</textarea>' +
+            '<button type="button" id="v16CopyRepSql" class="btn btn-sm btn-navy" style="margin-top:6px;">📋 Copy SQL</button>' +
+          '</div>';
+          var cp = $('v16CopyRepSql');
+          if (cp) cp.onclick = function () {
+            try { navigator.clipboard.writeText(sql); toast('SQL copied! Paste in Supabase SQL Editor.', 'success'); } catch (e) {}
+          };
+          if (badge) badge.textContent = 'SETUP NEEDED';
+          return null;
+        }
+        return r.json();
+      }).then(function (rows) {
+        if (!rows) return;
+        if (!Array.isArray(rows)) rows = [];
+        if (badge) badge.textContent = rows.length + ' REPORTS';
+        if (!rows.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--emerald-dark);font-weight:700;padding:8px;">✅ No pending reported questions!</div>';
+          return;
+        }
+        box.innerHTML = rows.map(function (row) {
+          var rid = row.id != null ? String(row.id) : '';
+          var dt = row.ts ? new Date(row.ts).toLocaleString() : '';
+          return '<div style="padding:10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);display:grid;gap:4px;">' +
+            '<div class="row-between" style="gap:6px;">' +
+              '<span class="badge badge-danger">' + escH(row.reason || 'Issue') + '</span>' +
+              '<span style="font-size:10.5px;color:var(--muted);">' + escH(dt) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px;font-weight:800;">📝 ' + escH(row.testTitle || row.testtitle || 'Test') + ' — Q.' + escH(row.qNum || row.qnum || '?') + '</div>' +
+            '<div style="font-size:11.5px;color:var(--ink);">' + escH(row.qText || row.qtext || '') + '</div>' +
+            (row.note ? '<div style="font-size:11.5px;color:var(--navy);background:#e0f2fe;padding:5px 8px;border-radius:8px;">💬 Student Note: ' + escH(row.note) + '</div>' : '') +
+            '<div class="row-between" style="margin-top:4px;">' +
+              '<span style="font-size:11px;color:var(--muted);">👤 ' + escH(row.student || 'Student') + '</span>' +
+              (rid ? '<button type="button" data-v16-del-rep="' + escH(rid) + '" class="btn btn-sm btn-emerald" style="min-height:26px;padding:3px 10px;">✅ Resolve &amp; Delete</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }).catch(function (err) {
+        console.warn('[NFL v16 Reports]', err);
+        box.innerHTML = '<div style="font-size:12px;color:#dc2626;">Could not load reports. Check internet / Supabase key.</div>';
+      });
+    }
+
+    function populateLeaderboardTests() {
+      var sel = $('v16LbTestSelect');
+      if (!sel) return;
+      var tests = (typeof STATE !== 'undefined' && Array.isArray(STATE.tests)) ? STATE.tests : [];
+      var cur = sel.value;
+      sel.innerHTML = '<option value="">-- Select Test to Inspect Leaderboard --</option>' +
+        tests.map(function (t) {
+          var key = t.id || t.title;
+          return '<option value="' + escH(key) + '">' + escH(t.title || key) + '</option>';
+        }).join('');
+      if (cur) sel.value = cur;
+    }
+
+    function loadTestLeaderboard() {
+      var sel = $('v16LbTestSelect');
+      var box = $('v16LbResultBox');
+      if (!sel || !box) return;
+      var tKey = (sel.value || '').trim();
+      if (!tKey) { if (typeof toast === 'function') toast('Pehle koi test select karein.', 'error'); return; }
+      var cfg = getSupa();
+      if (!cfg) { box.innerHTML = '<div style="font-size:12px;color:#dc2626;">Supabase not configured.</div>'; return; }
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted);">⏳ Loading leaderboard...</div>';
+      fetch(cfg.url + '/rest/v1/rpc/nfl_test_rank', {
+        method: 'POST',
+        headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_email: 'admin@nfl.local', p_key: tKey })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        var top = (d && Array.isArray(d.top)) ? d.top : [];
+        if (!top.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px;">Is test par abhi koi cloud attempt record nahi mila (Total: ' + escH(d && d.total || 0) + ').</div>';
+          return;
+        }
+        box.innerHTML = '<div style="font-size:11.5px;font-weight:800;margin-bottom:6px;color:var(--emerald-dark);">Total Attempts: ' + escH(d.total || top.length) + ' • Top ' + top.length + ' Ranks</div>' +
+          top.map(function (row) {
+            return '<div class="row-between" style="padding:7px 10px;border-radius:9px;background:var(--soft);border:1px solid var(--border);font-size:12px;margin-bottom:4px;">' +
+              '<div><b>#' + escH(row.rank || row.rk || '') + '</b> ' + escH(row.name || 'Student') + '</div>' +
+              '<span class="badge badge-navy">' + escH(row.score) + ' / ' + escH(row.max_score || row.max || '') + '</span>' +
+            '</div>';
+          }).join('');
+      }).catch(function () {
+        box.innerHTML = '<div style="font-size:12px;color:#dc2626;">Leaderboard load nahi hua. Supabase connection check karein.</div>';
+      });
+    }
+
+    function hydrateInputs() {
+      var sc = (typeof STATE !== 'undefined' && STATE.siteContent) ? STATE.siteContent : {};
+      var maint = sc.maintenance || {};
+      if ($('v16MaintOn')) $('v16MaintOn').checked = maint.enabled === true;
+      if ($('v16MaintTitle')) $('v16MaintTitle').value = maint.title || 'App Under Maintenance';
+      if ($('v16MaintMsg')) $('v16MaintMsg').value = maint.message || 'We are upgrading Nursing First Live with new tests & features. Please check back in 15 minutes.';
+      if ($('v16MinVer')) $('v16MinVer').value = sc.minVersion || '';
+      if ($('v16UpdMsg')) $('v16UpdMsg').value = sc.updateMsg || 'A newer version of Nursing First Live is available. Please update to continue.';
+      if ($('v16UpdUrl')) $('v16UpdUrl').value = sc.updateUrl || 'https://nursing-first-live-nfl.vercel.app';
+      if ($('v16DefTheme')) $('v16DefTheme').value = sc.defaultTheme || 'light';
+      if ($('v16ForceTheme')) $('v16ForceTheme').checked = sc.forceTheme === true;
+      if ($('v16AuthTitle')) $('v16AuthTitle').value = sc.authTitle || '';
+      if ($('v16AuthSub')) $('v16AuthSub').value = sc.authSub || '';
+      if ($('v16DisableOtp')) $('v16DisableOtp').checked = sc.disableOtp === true;
+      if ($('v16PinnedComm')) $('v16PinnedComm').value = sc.pinnedAnnouncement || '';
+      if ($('v16MutedEmails')) $('v16MutedEmails').value = Array.isArray(sc.mutedEmails) ? sc.mutedEmails.join(', ') : (sc.mutedEmails || '');
+      if ($('v16BadWords')) $('v16BadWords').value = Array.isArray(sc.badWords) ? sc.badWords.join(', ') : (sc.badWords || '');
+      renderNotifManagerList();
+      populateLeaderboardTests();
+    }
+
+    function injectAdminPanels() {
+      var pane5 = $('admPane5');
+      if (!pane5 || $('v16SuperControlsRoot')) return;
+
+      var html = '' +
+        '<div id="v16SuperControlsRoot" class="stack">' +
+
+        /* 1. Custom Broadcast Push & Notification Center Manager */
+        '<div class="card stack-sm">' +
+          '<div class="row-between">' +
+            '<strong style="font-size:14.5px;">📲 Push Notification Broadcaster &amp; Bell Manager</strong>' +
+            '<span id="v16NotifCount" class="badge badge-emerald">0 ITEMS</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);">Kisi bhi waqt sabhi students ko custom push notification bhejein ya bell icon se purane notifications delete karein.</div>' +
+          '<div class="row" style="gap:6px;">' +
+            '<input type="text" id="v16PushTitle" class="input" placeholder="Notification Title (e.g. 🔥 NORCET Live Mock at 8 PM)" style="flex:1;" />' +
+            '<select id="v16PushTag" class="select" style="width:130px;flex-shrink:0;">' +
+              '<option value="APP UPDATE">APP UPDATE</option>' +
+              '<option value="LIVE NOW">LIVE NOW</option>' +
+              '<option value="NEW TEST">NEW TEST</option>' +
+              '<option value="NURSING NEWS">NURSING NEWS</option>' +
+              '<option value="BOOK STORE">BOOK STORE</option>' +
+            '</select>' +
+          '</div>' +
+          '<textarea id="v16PushBody" class="textarea" rows="2" placeholder="Notification message for all students..."></textarea>' +
+          '<input type="url" id="v16PushUrl" class="input" placeholder="Optional Target Link (default: https://nursing-first-live-nfl.vercel.app)" />' +
+          '<div class="row-between" style="gap:8px;">' +
+            '<button type="button" id="v16SendPushBtn" class="btn btn-emerald">🚀 Send Broadcast Push</button>' +
+            '<button type="button" id="v16ClearNotifsBtn" class="btn btn-sm btn-danger">🗑️ Clear All Bell History</button>' +
+          '</div>' +
+          '<details style="margin-top:4px;">' +
+            '<summary style="font-size:12px;font-weight:800;cursor:pointer;color:var(--navy);">🔔 Manage Current Student Bell Notifications</summary>' +
+            '<div id="v16NotifList" class="stack-sm" style="margin-top:8px;max-height:240px;overflow-y:auto;"></div>' +
+          '</details>' +
+        '</div>' +
+
+        /* 2. Reported Questions Inbox */
+        '<div class="card stack-sm">' +
+          '<div class="row-between">' +
+            '<strong style="font-size:14.5px;">🚩 Student Reported Questions Inbox</strong>' +
+            '<span id="v16ReportsBadge" class="badge badge-gold">READY</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);">CBT test ke andar students jo wrong answer key ya typo report karte hain, woh yahan dikhenge.</div>' +
+          '<button type="button" id="v16LoadReportsBtn" class="btn btn-sm btn-navy" style="align-self:flex-start;">🔄 Load / Refresh Reported Questions</button>' +
+          '<div id="v16ReportsList" class="stack-sm" style="max-height:300px;overflow-y:auto;"></div>' +
+        '</div>' +
+
+        /* 3. Maintenance Mode & Force App Update */
+        '<div class="card stack-sm">' +
+          '<strong style="font-size:14.5px;">🚧 Maintenance Mode &amp; Force App Update</strong>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);cursor:pointer;">' +
+            '<input type="checkbox" id="v16MaintOn" style="width:18px;height:18px;" />' +
+            '<span>Enable Full-Screen Maintenance Lock on Student App</span>' +
+          '</label>' +
+          '<input type="text" id="v16MaintTitle" class="input" placeholder="Maintenance Heading (e.g. App Under Maintenance)" />' +
+          '<textarea id="v16MaintMsg" class="textarea" rows="2" placeholder="Message shown to students during maintenance..."></textarea>' +
+          '<div style="font-size:12px;font-weight:800;margin-top:4px;">📲 Minimum App Version / Force Update (Current Student Ver: 15.0)</div>' +
+          '<div class="row" style="gap:6px;">' +
+            '<input type="text" id="v16MinVer" class="input" placeholder="e.g. 15.0 (blank = off)" style="width:140px;flex-shrink:0;" />' +
+            '<input type="url" id="v16UpdUrl" class="input" placeholder="Update URL (https://nursing-first-live-nfl.vercel.app)" style="flex:1;" />' +
+          '</div>' +
+          '<input type="text" id="v16UpdMsg" class="input" placeholder="Update prompt message..." />' +
+          '<button type="button" id="v16SaveMaintBtn" class="btn btn-emerald">💾 Save Maintenance &amp; Update Settings</button>' +
+        '</div>' +
+
+        /* 4. Default Theme, Login Banner & OTP Toggle */
+        '<div class="card stack-sm">' +
+          '<strong style="font-size:14.5px;">🎨 Default Theme, Login Banner &amp; Email OTP Control</strong>' +
+          '<div class="row" style="gap:8px;align-items:center;">' +
+            '<label style="font-size:12px;font-weight:800;white-space:nowrap;">Default Theme:</label>' +
+            '<select id="v16DefTheme" class="select" style="flex:1;">' +
+              '<option value="light">🏛️ Navy Light (Default)</option>' +
+              '<option value="mint">🌿 Teal Mint</option>' +
+              '<option value="dark">🌙 Dark Mode</option>' +
+            '</select>' +
+          '</div>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">' +
+            '<input type="checkbox" id="v16ForceTheme" style="width:16px;height:16px;" />' +
+            '<span>Force this theme for all students (overrides their saved theme)</span>' +
+          '</label>' +
+          '<input type="text" id="v16AuthTitle" class="input" placeholder="Login/Register Banner Title (blank = Welcome Back, Future Nursing Officer)" />' +
+          '<input type="text" id="v16AuthSub" class="input" placeholder="Login/Register Subtitle (blank = AIIMS NORCET • PGIMER • RRB • ESIC • CHO)" />' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--border);cursor:pointer;">' +
+            '<input type="checkbox" id="v16DisableOtp" style="width:18px;height:18px;" />' +
+            '<span>Temporarily Disable Email OTP on Registration (use if EmailJS limit is full)</span>' +
+          '</label>' +
+          '<button type="button" id="v16SaveThemeAuthBtn" class="btn btn-emerald">💾 Save Theme, Banner &amp; OTP Control</button>' +
+        '</div>' +
+
+        /* 5. Community Pin, Chat-Only Mute & Auto-Moderation */
+        '<div class="card stack-sm">' +
+          '<strong style="font-size:14.5px;">💬 Community Moderation (Pin, Chat Mute &amp; Bad Words)</strong>' +
+          '<label style="font-size:12px;font-weight:800;">📌 Pinned Announcement Banner (blank = hide)</label>' +
+          '<textarea id="v16PinnedComm" class="textarea" rows="2" placeholder="Important pinned announcement shown at top of Student Community..."></textarea>' +
+          '<label style="font-size:12px;font-weight:800;">🔇 Chat-Muted Student Emails (comma separated — can still attempt tests)</label>' +
+          '<input type="text" id="v16MutedEmails" class="input" placeholder="e.g. spammer@gmail.com, user2@gmail.com" />' +
+          '<label style="font-size:12px;font-weight:800;">🛡️ Extra Blocked Words for Auto-Moderator (comma separated)</label>' +
+          '<input type="text" id="v16BadWords" class="input" placeholder="e.g. telegram link, free pdf scam, promo" />' +
+          '<button type="button" id="v16SaveCommModBtn" class="btn btn-emerald">💾 Save Community Moderation</button>' +
+        '</div>' +
+
+        /* 6. Test Leaderboard Inspector */
+        '<div class="card stack-sm">' +
+          '<strong style="font-size:14.5px;">🏆 Test Leaderboard Inspector</strong>' +
+          '<div style="font-size:11.5px;color:var(--muted);">Kisi bhi test ka live cloud Top-Rank Leaderboard aur total attempts yahan inspect karein.</div>' +
+          '<div class="row" style="gap:6px;">' +
+            '<select id="v16LbTestSelect" class="select" style="flex:1;"></select>' +
+            '<button type="button" id="v16LoadLbBtn" class="btn btn-sm btn-navy">🔍 Load</button>' +
+          '</div>' +
+          '<div id="v16LbResultBox" style="max-height:260px;overflow-y:auto;"></div>' +
+        '</div>' +
+
+        '</div>';
+
+      pane5.insertAdjacentHTML('beforeend', html);
+      hydrateInputs();
+
+      // Bind Custom Push Broadcast
+      $('v16SendPushBtn').addEventListener('click', function () {
+        var title = ($('v16PushTitle').value || '').trim();
+        var body = ($('v16PushBody').value || '').trim();
+        var tag = ($('v16PushTag').value || 'APP UPDATE').trim();
+        var url = ($('v16PushUrl').value || '').trim() || 'https://nursing-first-live-nfl.vercel.app';
+        if (!title || !body) { if (typeof toast === 'function') toast('Title aur message dono likhein.', 'error'); return; }
+        var item = {
+          id: 'ntf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          tag: tag,
+          title: title,
+          body: body,
+          url: url,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' • ' + new Date().toLocaleDateString()
+        };
+        if (typeof STATE !== 'undefined') {
+          if (!Array.isArray(STATE.notifications)) STATE.notifications = [];
+          STATE.notifications.unshift(item);
+          if (STATE.notifications.length > 40) STATE.notifications.length = 40;
+          try { if (typeof safeJsonSet === 'function' && typeof K !== 'undefined') safeJsonSet(K.NOTIFS, STATE.notifications); } catch (e) {}
+          try { if (typeof updateNotifBadgeUI === 'function') updateNotifBadgeUI(); } catch (e) {}
+          try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+        }
+        var cfg = getSupa();
+        if (cfg) {
+          fetch(cfg.url + '/functions/v1/send-nfl-push', {
+            method: 'POST',
+            headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: title, message: body, url: url, sound: 'default', android_sound: 'default', ios_sound: 'default' })
+          }).then(function (r) {
+            if (r.ok) toast('🚀 Broadcast Push & Bell Notification sent live!', 'success');
+            else toast('🔔 Saved to Bell History (Push edge function returned ' + r.status + ').', 'info');
+          }).catch(function () {
+            toast('🔔 Saved to Bell History & Cloud Synced.', 'info');
+          });
+        } else {
+          toast('🔔 Saved to Bell History & Cloud Synced!', 'success');
+        }
+        $('v16PushTitle').value = '';
+        $('v16PushBody').value = '';
+        renderNotifManagerList();
+      });
+
+      // Bind Clear All Bell Notifications
+      $('v16ClearNotifsBtn').addEventListener('click', function () {
+        if (!confirm('Clear all notifications from student bell history?')) return;
+        if (typeof STATE !== 'undefined') {
+          STATE.notifications = [];
+          try { if (typeof safeJsonSet === 'function' && typeof K !== 'undefined') safeJsonSet(K.NOTIFS, []); } catch (e) {}
+          try { if (typeof updateNotifBadgeUI === 'function') updateNotifBadgeUI(); } catch (e) {}
+          try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+        }
+        renderNotifManagerList();
+        toast('🗑️ All bell notifications cleared & synced live!', 'success');
+      });
+
+      // Delegate single notification delete & report delete
+      $('v16SuperControlsRoot').addEventListener('click', function (ev) {
+        var delN = ev.target.closest('[data-v16-del-ntf]');
+        if (delN) {
+          var idx = parseInt(delN.getAttribute('data-v16-del-ntf'), 10);
+          if (!isNaN(idx) && typeof STATE !== 'undefined' && Array.isArray(STATE.notifications)) {
+            STATE.notifications.splice(idx, 1);
+            try { if (typeof safeJsonSet === 'function' && typeof K !== 'undefined') safeJsonSet(K.NOTIFS, STATE.notifications); } catch (e) {}
+            try { if (typeof updateNotifBadgeUI === 'function') updateNotifBadgeUI(); } catch (e) {}
+            try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+            renderNotifManagerList();
+            toast('Notification deleted & synced.', 'success');
+          }
+          return;
+        }
+        var delR = ev.target.closest('[data-v16-del-rep]');
+        if (delR) {
+          var rid = delR.getAttribute('data-v16-del-rep');
+          var cfg = getSupa();
+          if (!cfg || !rid) return;
+          fetch(cfg.url + '/rest/v1/nfl_question_reports?id=eq.' + encodeURIComponent(rid), {
+            method: 'DELETE',
+            headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+          }).then(function () {
+            toast('✅ Report marked resolved & removed.', 'success');
+            loadReportedQuestions();
+          }).catch(function () {
+            toast('Could not delete report.', 'error');
+          });
+        }
+      });
+
+      $('v16LoadReportsBtn').addEventListener('click', loadReportedQuestions);
+      $('v16LoadLbBtn').addEventListener('click', loadTestLeaderboard);
+
+      // Save Maintenance & Force Update
+      $('v16SaveMaintBtn').addEventListener('click', function () {
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {}, {
+          maintenance: {
+            enabled: !!$('v16MaintOn').checked,
+            title: ($('v16MaintTitle').value || '').trim() || 'App Under Maintenance',
+            message: ($('v16MaintMsg').value || '').trim() || 'Please check back shortly.'
+          },
+          minVersion: ($('v16MinVer').value || '').trim(),
+          updateMsg: ($('v16UpdMsg').value || '').trim(),
+          updateUrl: ($('v16UpdUrl').value || '').trim() || 'https://nursing-first-live-nfl.vercel.app'
+        });
+        saveSiteAndPush('🚧 Maintenance & Force Update settings pushed live!');
+      });
+
+      // Save Theme, Auth Banner & OTP
+      $('v16SaveThemeAuthBtn').addEventListener('click', function () {
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {}, {
+          defaultTheme: $('v16DefTheme').value || 'light',
+          forceTheme: !!$('v16ForceTheme').checked,
+          authTitle: ($('v16AuthTitle').value || '').trim(),
+          authSub: ($('v16AuthSub').value || '').trim(),
+          disableOtp: !!$('v16DisableOtp').checked
+        });
+        saveSiteAndPush('🎨 Theme, Login Banner & OTP settings pushed live!');
+      });
+
+      // Save Community Moderation
+      $('v16SaveCommModBtn').addEventListener('click', function () {
+        var muted = ($('v16MutedEmails').value || '').split(/[\s,;]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+        var words = ($('v16BadWords').value || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {}, {
+          pinnedAnnouncement: ($('v16PinnedComm').value || '').trim(),
+          mutedEmails: muted,
+          badWords: words
+        });
+        saveSiteAndPush('💬 Community Moderation settings pushed live!');
+      });
+    }
+
+    injectAdminPanels();
+    setTimeout(injectAdminPanels, 900);
+    setTimeout(hydrateInputs, 1600);
+    document.addEventListener('click', function (ev) {
+      var tabBtn = ev.target && ev.target.closest && ev.target.closest('[data-action="admin-sub-tab"]');
+      if (tabBtn && tabBtn.getAttribute('data-val') === '5') {
+        setTimeout(function () { injectAdminPanels(); hydrateInputs(); }, 80);
+      }
+    });
+  })();
+} catch (err) { console.warn('[NFL v16 Admin]', err); }
+</script>
+
+
+<script id="nflAdminMotivationAndTuneV17">
+/* ===== NFL v17: Daily Motivation Admin Editor + App Notification Message Tune ===== */
+try {
+  (function nflAdminMessageTune() {
+    var ctx = null;
+    var lastTs = 0;
+    function getCtx() {
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        if (!ctx) ctx = new C();
+        if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+        return ctx;
+      } catch (e) { return null; }
+    }
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function unlock() {
+        getCtx();
+        window.removeEventListener(ev, unlock);
+      }, { passive: true });
+    });
+    window.playNflMessageTune = function () {
+      var now = Date.now();
+      if (now - lastTs < 650) return;
+      lastTs = now;
+      var c = getCtx();
+      if (!c) return;
+      try {
+        var t = c.currentTime + 0.01;
+        [
+          { f: 659.25, s: 0.00, d: 0.14, g: 0.18 },
+          { f: 880.00, s: 0.11, d: 0.24, g: 0.20 }
+        ].forEach(function (n) {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(n.f, t + n.s);
+          g.gain.setValueAtTime(0.0001, t + n.s);
+          g.gain.exponentialRampToValueAtTime(n.g, t + n.s + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + n.s + n.d);
+          o.connect(g); g.connect(c.destination);
+          o.start(t + n.s); o.stop(t + n.s + n.d + 0.02);
+        });
+      } catch (e) {}
+    };
+  })();
+
+  (function nflAdminMotivationEditor() {
+    var $ = function (id) { return document.getElementById(id); };
+    function hydrateMv() {
+      var m = (typeof STATE !== 'undefined' && STATE.siteContent && STATE.siteContent.motivation) ? STATE.siteContent.motivation : {};
+      if ($('v17MvOn')) $('v17MvOn').checked = m.on !== false;
+      if ($('v17MvAuto')) $('v17MvAuto').checked = m.auto !== false;
+      if ($('v17MvImg')) $('v17MvImg').value = m.img || '';
+      if ($('v17MvLines')) {
+        var lines = Array.isArray(m.lines) ? m.lines.map(function (ln) {
+          if (typeof ln === 'string') return ln;
+          return ln.img ? (ln.t + ' | ' + ln.img) : (ln.t || '');
+        }).filter(Boolean).join('\n') : '';
+        $('v17MvLines').value = lines;
+      }
+    }
+
+    function injectMv() {
+      var root = $('v16SuperControlsRoot') || $('admPane5');
+      if (!root || $('v17MotivationCard')) return;
+      root.insertAdjacentHTML('afterbegin',
+        '<div id="v17MotivationCard" class="card stack-sm">' +
+          '<strong style="font-size:14.5px;">💡 Daily Motivation Editor (Student Portal)</strong>' +
+          '<div style="font-size:11.5px;color:var(--muted);">Student Home page par dikhne wale Daily Motivation quotes yahan se add/edit karein. Blank chhodne par built-in 30 quotes chalenge.</div>' +
+          '<div class="row" style="gap:10px;flex-wrap:wrap;">' +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;cursor:pointer;">' +
+              '<input type="checkbox" id="v17MvOn" checked style="width:16px;height:16px;" />' +
+              '<span>Show Motivation Card</span>' +
+            '</label>' +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;cursor:pointer;">' +
+              '<input type="checkbox" id="v17MvAuto" checked style="width:16px;height:16px;" />' +
+              '<span>Auto-Change Daily</span>' +
+            '</label>' +
+          '</div>' +
+          '<label style="font-size:12px;font-weight:800;">Motivation Lines (1 line = 1 day; optional: Quote | https://image-link)</label>' +
+          '<textarea id="v17MvLines" class="textarea" rows="5" placeholder="Small steps every day lead to big results.\nHard work today, a white coat tomorrow."></textarea>' +
+          '<input type="url" id="v17MvImg" class="input" placeholder="Optional Default Background Image URL (https://...)" />' +
+          '<div class="row-between" style="gap:8px;">' +
+            '<button type="button" id="v17MvSaveBtn" class="btn btn-emerald">💾 Save &amp; Push Motivation</button>' +
+            '<button type="button" id="v17MvResetBtn" class="btn btn-soft">↺ Reset Default</button>' +
+          '</div>' +
+        '</div>'
+      );
+      hydrateMv();
+
+      $('v17MvSaveBtn').addEventListener('click', function () {
+        var isOn = !!$('v17MvOn').checked;
+        var isAuto = !!$('v17MvAuto').checked;
+        var defImg = ($('v17MvImg').value || '').trim();
+        var rawLines = ($('v17MvLines').value || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+        var parsed = rawLines.map(function (ln) {
+          var sep = ln.indexOf('|');
+          if (sep > 0) {
+            var txt = ln.slice(0, sep).trim();
+            var im = ln.slice(sep + 1).trim();
+            return /^https?:\/\//i.test(im) ? { t: txt, img: im } : { t: ln };
+          }
+          return { t: ln };
+        });
+        var mvObj = { on: isOn, auto: isAuto, img: /^https?:\/\//i.test(defImg) ? defImg : '', lines: parsed, upd: Date.now() };
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { motivation: mvObj });
+        try {
+          if (typeof safeJsonSet === 'function') safeJsonSet('nfl_v15_site', STATE.siteContent);
+          else localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent));
+        } catch (e) {}
+        try { if (typeof window.__nflApplySite === 'function') window.__nflApplySite(); } catch (e) {}
+        try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+        try { if (typeof window.playNflMessageTune === 'function') window.playNflMessageTune(); } catch (e) {}
+        if (typeof toast === 'function') toast('💡 Daily Motivation saved & pushed live (' + parsed.length + ' lines)!', 'success');
+      });
+
+      $('v17MvResetBtn').addEventListener('click', function () {
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {});
+        delete STATE.siteContent.motivation;
+        try {
+          if (typeof safeJsonSet === 'function') safeJsonSet('nfl_v15_site', STATE.siteContent);
+          else localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent));
+        } catch (e) {}
+        try { if (typeof window.__nflApplySite === 'function') window.__nflApplySite(); } catch (e) {}
+        try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+        hydrateMv();
+        if (typeof toast === 'function') toast('↺ Built-in 30 motivation quotes restored!', 'success');
+      });
+    }
+
+    injectMv();
+    setTimeout(injectMv, 1100);
+    setTimeout(hydrateMv, 1800);
+    document.addEventListener('click', function (ev) {
+      var tabBtn = ev.target && ev.target.closest && ev.target.closest('[data-action="admin-sub-tab"]');
+      if (tabBtn && tabBtn.getAttribute('data-val') === '5') {
+        setTimeout(function () { injectMv(); hydrateMv(); }, 100);
+      }
+    });
+  })();
+} catch (err) { console.warn('[NFL v17 Admin]', err); }
+</script>
+
 </body>
 </html>
