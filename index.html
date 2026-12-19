@@ -9704,8 +9704,9 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             return;
           }
           if (/^(www\.)?t\.me/i.test(stripped)) {
-            var tgIntent = 'intent://' + stripped + '#Intent;scheme=https;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
-            window.location.href = tgIntent;
+            var tgWin = null;
+            try { tgWin = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+            if (!tgWin) window.location.href = url;
             return;
           }
           if (/^(www\.|api\.)?(whatsapp\.com|wa\.me)/i.test(stripped)) {
@@ -10722,7 +10723,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
               '<div style="font-size:12.5px;color:#e2e8f0;margin-top:8px;">Tap <b>Download App</b> to grant permissions and download the app directly to your device.</div>' +
             '</div>' +
             '<button type="button" data-action="download-shared-apk" data-val="' + esc(apkLink) + '" class="btn btn-emerald" style="width:100%;font-size:15px;min-height:48px;">📲 Download App</button>' +
-            '<button type="button" data-action="continue-to-web" class="btn btn-soft" style="width:100%;min-height:44px;">🌐 Continue in browser</button>' +
+            
           '</div>',
           ''
         );
@@ -13533,16 +13534,29 @@ try { (function nflV14AnalyticsAndImageMcqs() {
 /* ===== NFL ADD ===== */
 try {
 window.__nflGo = function (href) {
-  try { var a = document.createElement('a'); a.href = href; a.target = '_self'; a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800); }
-  catch (e) { window.location.href = href; }
+  try {
+    var isExt = /^https?:\/\//i.test(href) && href.indexOf(window.location.origin) !== 0;
+    var a = document.createElement('a');
+    a.href = href;
+    a.target = isExt ? '_blank' : '_self';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+  } catch (e) {
+    try { window.open(href, '_blank', 'noopener,noreferrer'); } catch (e2) { window.location.href = href; }
+  }
 };
 window.__nflLink = function (params) { return 'https://nursing-first-live-nfl.vercel.app/' + (params ? '?' + params : ''); };
 window.__nflOpenTelegramShare = function (url, text) {
-  var q = 'url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text || '');
+  var cleanUrl = String(url || 'https://nursing-first-live-nfl.vercel.app/').trim();
+  var cleanText = String(text || '').trim();
+  var q = 'url=' + encodeURIComponent(cleanUrl) + (cleanText ? '&text=' + encodeURIComponent(cleanText) : '');
   var web = 'https://t.me/share/url?' + q;
-  if (/Android/i.test(navigator.userAgent || '')) {
-    window.__nflGo('intent://t.me/share/url?' + q + '#Intent;scheme=https;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(web) + ';end');
-  } else { window.__nflGo(web); }
+  var win = null;
+  try { win = window.open(web, '_blank', 'noopener,noreferrer'); } catch (e) {}
+  if (!win) { window.__nflGo(web); }
 };
 window.__nflShare = function (title, text, url) {
   var full = text + '\n' + url;
@@ -15547,22 +15561,40 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <script>
-/* ===== NFL ADD: browser gate for test links + paste-link card in app ===== */
+/* ===== NFL ADD: mandatory browser app-download gate for all shared & portal links ===== */
 (function () {
   'use strict';
   if (typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin') return;
 
-  var ua = navigator.userAgent || '';
-  var inApp = /NFLAndroidApp|; wv\)/i.test(ua) || !!window.Android || !!window.AndroidApp || !!window.NFLApp ||
-    !!window.navigator.standalone || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-    /^android-app:/i.test(document.referrer || '');
-
-  function testIdFrom(raw) {
-    var s = String(raw || '').trim();
-    var m = s.match(/[?&]t=([^&#\s]+)/i);
-    if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return ''; } }
-    return /^tst_\S+$/i.test(s) ? s : '';
+  var qs = new URLSearchParams(window.location.search || '');
+  var ownerParam = qs.get('owner_preview') === 'nfl_admin';
+  if (ownerParam) {
+    try { sessionStorage.setItem('nfl_owner_web_bypass', '1'); } catch (e) {}
+    try { localStorage.setItem('nfl_owner_web_bypass', '1'); } catch (e) {}
+    try {
+      qs.delete('owner_preview');
+      var cleanSearch = qs.toString();
+      var cleanUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + (window.location.hash || '');
+      if (window.history && window.history.replaceState) window.history.replaceState({}, '', cleanUrl);
+    } catch (e) {}
   }
+
+  var isOwnerBypass = ownerParam;
+  try {
+    if (sessionStorage.getItem('nfl_owner_web_bypass') === '1' || localStorage.getItem('nfl_owner_web_bypass') === '1') {
+      isOwnerBypass = true;
+    }
+  } catch (e) {}
+
+  var ua = navigator.userAgent || '';
+  var host = (window.location.hostname || '').toLowerCase();
+  var inApp = /NFLAndroidApp|; wv\)/i.test(ua) || !!window.Android || !!window.AndroidApp || !!window.NFLApp ||
+    !!window.Capacitor ||
+    !!window.navigator.standalone || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    /^android-app:/i.test(document.referrer || '') ||
+    window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1';
+
+  if (inApp || isOwnerBypass) return;
 
   function el(tag, css, text) {
     var n = document.createElement(tag);
@@ -15571,58 +15603,31 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return n;
   }
 
-  function copy(text) {
-    function manual() {
-      var ta = el('textarea', 'position:fixed;opacity:0');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch (e) { }
-      ta.remove();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(manual);
-    else manual();
-  }
+  var tid = qs.get('t') || '';
+  var isNote = !!(qs.get('subject') || qs.get('note') || qs.get('n') || qs.get('pdf'));
+  var heading = tid ? 'Download NFL App to Attempt Test' : (isNote ? 'Download NFL App to Read Notes' : 'Download Nursing First Live (NFL) App');
+  var subtext = 'Attempt AIIMS NORCET Live Tests, Notes, QBank & All-India Rank exclusively inside the official NFL App.';
+  var OFFICIAL_DL_SITE = 'https://nursingdada2026.github.io/nfl-website/';
 
-  var tid = new URLSearchParams(window.location.search || '').get('t');
+  var gate = el('div', 'position:fixed;inset:0;z-index:100010;background:rgba(7,19,36,.97);display:flex;align-items:center;justify-content:center;padding:16px');
+  var box = el('div', 'width:100%;max-width:390px;background:#fff;color:#0f172a;border-radius:20px;padding:24px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.45)');
+  box.appendChild(el('strong', 'font-size:18px;color:#0b2545;line-height:1.3', heading));
+  box.appendChild(el('div', 'font-size:13px;color:#475569;line-height:1.45', subtext));
 
-  if (tid && !inApp && /Android/i.test(ua)) {
-    var gate = el('div', 'position:fixed;inset:0;z-index:100010;background:rgba(7,19,36,.96);display:flex;align-items:center;justify-content:center;padding:16px');
-    var box = el('div', 'width:100%;max-width:400px;background:#fff;color:#0f172a;border-radius:18px;padding:20px 16px;text-align:center;display:flex;flex-direction:column;gap:10px');
-    box.appendChild(el('strong', 'font-size:18px;color:#0b2545', 'Open this test in the NFL App'));
-    box.appendChild(el('div', 'font-size:13px;color:#475569', 'Download the app, log in, then paste this test link on the Home screen.'));
-    var status = el('div', 'font-size:12px;font-weight:800;color:#059669');
-    var btnCss = 'display:block;padding:12px;border-radius:12px;border:0;font-weight:800;font-size:14px;text-decoration:none;color:#fff;cursor:pointer;background:';
+  var dl = el('button', 'display:block;width:100%;padding:14px;border-radius:12px;border:0;font-weight:800;font-size:15px;color:#fff;cursor:pointer;text-align:center;background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 8px 20px rgba(5,150,105,0.32)', '⬇️ Download NFL App');
+  dl.type = 'button';
+  dl.onclick = function () {
+    var target = OFFICIAL_DL_SITE;
+    try {
+      var saved = (localStorage.getItem('nfl_v9_apk_url') || '').trim();
+      if (/^https?:\/\//i.test(saved) && saved.indexOf('Nursing-First-Live-App.html') === -1) target = saved;
+    } catch (e) {}
+    window.location.href = target;
+  };
 
-    var dl = el('button', btnCss + '#059669', '⬇️ Download NFL App');
-    dl.type = 'button';
-    dl.onclick = function () {
-      copy(window.location.href);
-      var apk = '';
-      try { apk = (localStorage.getItem('nfl_v9_apk_url') || '').trim(); } catch (e) { }
-      if (/^https?:\/\//i.test(apk)) {
-        status.textContent = 'Test link copied. Starting download…';
-        window.location.href = apk;
-      } else {
-        status.textContent = 'Test link copied. The download link is still loading, please tap again in a few seconds.';
-      }
-    };
-
-    var open = el('a', btnCss + '#0b2545', '🚀 Already installed? Open in App');
-    open.href = 'intent://' + window.location.host + window.location.pathname + '?t=' + encodeURIComponent(tid) +
-      '#Intent;scheme=https;package=nursing.firstlive;S.browser_fallback_url=' + encodeURIComponent(window.location.href) + ';end';
-
-    var cp = el('button', btnCss + '#475569', '📋 Copy Test Link');
-    cp.type = 'button';
-    cp.onclick = function () { copy(window.location.href); status.textContent = 'Test link copied.'; };
-
-    [dl, open, cp, status].forEach(function (n) { box.appendChild(n); });
-    gate.appendChild(box);
-    document.body.appendChild(gate);
-    return;
-  }
-
-  if (!inApp) return;
-
-  /* Home paste-test-link card removed per user request */
+  box.appendChild(dl);
+  gate.appendChild(box);
+  document.body.appendChild(gate);
 })();
 </script>
 
