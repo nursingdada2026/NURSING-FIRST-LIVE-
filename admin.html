@@ -3353,26 +3353,94 @@
       'use strict';
       var APP_ROLE = 'admin';
 
-      // Safe Try/Catch Storage + IndexedDB Wrappers
+      // Safe Try/Catch Storage + Unlimited IndexedDB Overflow Wrappers (NFL Big-Storage Fix)
       var MEM = {};
       var PDF_MEM = {};
+      var NFL_IDB_KV_PROMISE = null;
+      function nflOpenKvDb() {
+        if (NFL_IDB_KV_PROMISE) return NFL_IDB_KV_PROMISE;
+        NFL_IDB_KV_PROMISE = new Promise(function (resolve, reject) {
+          try {
+            if (!window.indexedDB) { reject(new Error('No IndexedDB')); return; }
+            var req = window.indexedDB.open('NFL_BIG_STORAGE_DB', 1);
+            req.onupgradeneeded = function (up) {
+              var db = up.target.result;
+              if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+            };
+            req.onsuccess = function (ok) { resolve(ok.target.result); };
+            req.onerror = function (err) { NFL_IDB_KV_PROMISE = null; reject(err); };
+          } catch (e) { NFL_IDB_KV_PROMISE = null; reject(e); }
+        });
+        return NFL_IDB_KV_PROMISE;
+      }
+      function idbKvSet(k, val) {
+        return nflOpenKvDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            try {
+              var tx = db.transaction('kv', 'readwrite');
+              tx.objectStore('kv').put(String(val), k);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function (e) { reject(e); };
+            } catch (e) { reject(e); }
+          });
+        });
+      }
+      function idbKvGet(k) {
+        return nflOpenKvDb().then(function (db) {
+          return new Promise(function (resolve) {
+            try {
+              var tx = db.transaction('kv', 'readonly');
+              var g = tx.objectStore('kv').get(k);
+              g.onsuccess = function () { resolve(g.result !== undefined ? g.result : null); };
+              g.onerror = function () { resolve(null); };
+            } catch (e) { resolve(null); }
+          });
+        }).catch(function () { return null; });
+      }
+      function idbKvDel(k) {
+        return nflOpenKvDb().then(function (db) {
+          try {
+            var tx = db.transaction('kv', 'readwrite');
+            tx.objectStore('kv').delete(k);
+          } catch (e) {}
+        }).catch(function () {});
+      }
       function safeGet(k, def) {
+        if (Object.prototype.hasOwnProperty.call(MEM, k)) return MEM[k];
         try {
           var v = window.localStorage.getItem(k);
-          return v !== null ? v : (Object.prototype.hasOwnProperty.call(MEM, k) ? MEM[k] : def);
-        } catch (e) {
-          return Object.prototype.hasOwnProperty.call(MEM, k) ? MEM[k] : def;
-        }
+          if (v !== null) return v;
+        } catch (e) {}
+        return def;
       }
       function safeSet(k, v) {
-        MEM[k] = String(v);
+        var str = String(v);
+        MEM[k] = str;
+        // Large payloads (>900 KB, e.g. 20+ tests with charts) go straight to IndexedDB so localStorage never fills up
+        if (str.length > 900000) {
+          try { window.localStorage.removeItem(k); } catch (e0) {}
+          idbKvSet(k, str).catch(function (idbErr) {
+            console.warn('[NFL IDB Storage]', k, idbErr);
+          });
+          return;
+        }
         try {
-          window.localStorage.setItem(k, String(v));
+          window.localStorage.setItem(k, str);
+          idbKvDel(k);
         } catch (e) {
-          console.warn('[NFL Storage]', k, e);
-          if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
-            try { if (typeof toast === 'function') toast('⚠️ Browser storage full! Clear old cache or use smaller images.', 'error'); } catch (e2) {}
-          }
+          console.warn('[NFL Storage -> IDB overflow]', k, e);
+          try {
+            ['nfl_v9_news_cache', 'nfl_v10_cache', 'nfl_cache_news'].forEach(function (ck) {
+              if (ck !== k) window.localStorage.removeItem(ck);
+            });
+            window.localStorage.removeItem(k);
+          } catch (eClean) {}
+          idbKvSet(k, str).catch(function (idbErr) {
+            console.warn('[NFL IDB Storage failed]', k, idbErr);
+            if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+              try { if (typeof toast === 'function') toast('⚠️ Device storage full! Please free some phone storage.', 'error'); } catch (e2) {}
+            }
+          });
         }
       }
       function safeJsonGet(k, def) {
@@ -3386,6 +3454,41 @@
       function safeJsonSet(k, obj) {
         try { safeSet(k, JSON.stringify(obj)); } catch (e) { console.warn('[NFL]', e); }
       }
+      // Hydrate any large keys stored in IndexedDB on startup (offline-safe & instant)
+      setTimeout(function () {
+        var bigMap = [
+          ['nfl_v7_tests', 'tests'],
+          ['nfl_v7_qbank', 'subjects'],
+          ['nfl_v7_books', 'books'],
+          ['nfl_v8_live_notes', 'liveNotes'],
+          ['nfl_v7_posts', 'posts'],
+          ['nfl_v7_students', 'students']
+        ];
+        Promise.all(bigMap.map(function (pair) {
+          return idbKvGet(pair[0]).then(function (raw) {
+            if (!raw || typeof STATE === 'undefined') return false;
+            try {
+              var arr = JSON.parse(raw);
+              if (Array.isArray(arr) && arr.length > 0) {
+                var cur = STATE[pair[1]];
+                if (!Array.isArray(cur) || cur.length === 0) {
+                  MEM[pair[0]] = raw;
+                  STATE[pair[1]] = arr;
+                  return true;
+                }
+              }
+            } catch (e) {}
+            return false;
+          });
+        })).then(function (changed) {
+          if (changed.some(Boolean)) {
+            try { if (typeof renderAdminPublishedTests === 'function') renderAdminPublishedTests(); } catch (e) {}
+            try { if (typeof renderTests === 'function') renderTests(); } catch (e) {}
+            try { if (typeof renderAll === 'function') renderAll(); } catch (e) {}
+            try { if (typeof renderBooksStore === 'function') renderBooksStore(); } catch (e) {}
+          }
+        }).catch(function () {});
+      }, 60);
 
       function savePdfBlob(pdfId, dataUrl, cb) {
         PDF_MEM[pdfId] = dataUrl;
