@@ -1,6 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <script id="nflHeadBrowserLock">
+  (function () {
+    try {
+      var qs = new URLSearchParams(window.location.search || '');
+      var ownerParam = qs.get('owner_preview') === 'nfl_admin';
+      if (ownerParam) {
+        try { sessionStorage.setItem('nfl_owner_web_bypass', '1'); } catch (e) {}
+        try { localStorage.setItem('nfl_owner_web_bypass', '1'); } catch (e) {}
+        try {
+          qs.delete('owner_preview');
+          var cs = qs.toString();
+          var cu = window.location.pathname + (cs ? '?' + cs : '') + (window.location.hash || '');
+          if (window.history && window.history.replaceState) window.history.replaceState({}, '', cu);
+        } catch (e) {}
+      }
+      var isOwner = ownerParam;
+      try {
+        if (sessionStorage.getItem('nfl_owner_web_bypass') === '1' || localStorage.getItem('nfl_owner_web_bypass') === '1') isOwner = true;
+      } catch (e) {}
+      var ua = navigator.userAgent || '';
+      var host = (window.location.hostname || '').toLowerCase();
+      var inApp = /NFLAndroidApp|; wv\)/i.test(ua) || !!window.Android || !!window.AndroidApp || !!window.NFLApp ||
+        !!window.Capacitor ||
+        !!window.navigator.standalone || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        /^android-app:/i.test(document.referrer || '') ||
+        window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1';
+      if (!inApp && !isOwner) {
+        window.location.replace('https://nursingdada2026.github.io/nfl-website/' + (window.location.search || ''));
+      }
+    } catch (e) {}
+  })();
+  </script>
+
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.onesignal.com https://onesignal.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss: data: blob:; media-src 'self' data: blob: https:; frame-src https: blob: data:; worker-src blob: https: 'self'; object-src 'none'; base-uri 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
@@ -7845,6 +7879,23 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             var t = STATE.tests[tIdx];
             if (!t) break;
             var nflNow = Date.now();
+            var nflNotStarted = (t.liveStartAt && nflNow < Number(t.liveStartAt)) || (t.status === 'Upcoming' && (!t.liveStartAt || nflNow < Number(t.liveStartAt)));
+            if (nflNotStarted) {
+              var nflStartTxt = t.liveStartAt
+                ? new Date(Number(t.liveStartAt)).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })
+                : (t.date || 'Scheduled Time');
+              openModal('⏳ Test Not Started Yet',
+                '<div class="stack-sm" style="text-align:center;padding:8px 0;">' +
+                  '<div style="font-size:38px;line-height:1;">⏰</div>' +
+                  '<strong style="font-size:16px;color:var(--navy);">' + esc(t.title || 'Live Test') + '</strong>' +
+                  '<div style="font-size:13px;color:var(--muted);">This scheduled test is locked and will open automatically at its scheduled start time:</div>' +
+                  '<div style="padding:10px 14px;border-radius:12px;background:var(--soft);border:1.5px solid var(--border);font-weight:800;font-size:14px;color:var(--navy);">📅 ' + esc(nflStartTxt) + '</div>' +
+                '</div>',
+                '<button type="button" data-action="close-modal" class="btn btn-navy">OK, Got It</button>'
+              );
+              toast('⏳ Test starts at ' + nflStartTxt, 'info');
+              break;
+            }
             var nflAnn = (t.testMode === 'Live' || t.testMode === 'Mock') && t.status !== 'None' && (t.status === 'Past' || !!t.resultAnnounced || (t.resultAt && nflNow >= Number(t.resultAt)) || (t.liveEndAt && nflNow >= Number(t.liveEndAt)));
             if (nflAnn && !STATE.solvedTests[getSolvedTestKey(t.title)]) {
               openConfirmModal({
@@ -13548,7 +13599,7 @@ window.__nflGo = function (href) {
     try { window.open(href, '_blank', 'noopener,noreferrer'); } catch (e2) { window.location.href = href; }
   }
 };
-window.__nflLink = function (params) { return 'https://nursing-first-live-nfl.vercel.app/' + (params ? '?' + params : ''); };
+window.__nflLink = function (params) { return 'https://nursingdada2026.github.io/nfl-website/' + (params ? '?' + params : ''); };
 window.__nflOpenTelegramShare = function (url, text) {
   var cleanUrl = String(url || 'https://nursing-first-live-nfl.vercel.app/').trim();
   var cleanText = String(text || '').trim();

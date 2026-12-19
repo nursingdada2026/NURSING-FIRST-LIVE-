@@ -15324,6 +15324,68 @@ try { (function nflColorfulSync() {
       };
       grid.appendChild(pCard);
     }
+    if (!document.getElementById('nflWebsiteMgrCard')) {
+      var wCard = document.createElement('button');
+      wCard.id = 'nflWebsiteMgrCard';
+      wCard.type = 'button';
+      wCard.className = 'card';
+      wCard.style.cssText = 'cursor:pointer;border:1.5px solid #38bdf8;background:linear-gradient(135deg,#0c4a6e 0%,#0369a1 100%);color:#ffffff;text-align:left;';
+      wCard.innerHTML =
+        '<div style="font-size:24px;margin-bottom:4px;">🌐</div>' +
+        '<div style="font-weight:900;font-size:14px;color:#bae6fd;">Website Live Editor</div>' +
+        '<div style="font-size:11.5px;color:#e0f2fe;margin-top:2px;">Update nfl-website banner, APK link &amp; notice live</div>' +
+        '<div style="font-size:11px;font-weight:800;color:#fde68a;margin-top:4px;">GitHub Website • Live Sync</div>';
+      wCard.onclick = function () { openWebsiteLiveEditor(); };
+      grid.appendChild(wCard);
+    }
+  }
+
+  function openWebsiteLiveEditor() {
+    if (typeof STATE === 'undefined' || !STATE.adminUnlocked) { if (typeof toast === 'function') toast('Pehle Owner Admin unlock karein.', 'error'); return; }
+    var sc = (STATE.siteContent && typeof STATE.siteContent === 'object') ? STATE.siteContent : {};
+    var wc = (sc.websiteCfg && typeof sc.websiteCfg === 'object') ? sc.websiteCfg : {};
+    var curApk = wc.apkUrl || STATE.apkUrl || 'https://github.com/nursingdada2026/nfl-app/releases/latest/download/Nursing-First-Live.apk';
+    openModal('🌐 Website Live Editor (nfl-website)',
+      '<div class="stack-sm">' +
+        '<div style="padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--border);font-size:12px;color:var(--muted);">Yahan se save karte hi aapki website <b>nursingdada2026.github.io/nfl-website</b> par live update ho jayega.</div>' +
+        '<label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;"><input type="checkbox" id="wmBannerOn" ' + (wc.bannerOn !== false ? 'checked' : '') + ' /> Show Top Live Announcement Bar</label>' +
+        '<div><label class="label">TOP ANNOUNCEMENT TEXT</label><input type="text" id="wmBannerText" class="input" value="' + esc(wc.bannerText || '🔥 AIIMS NORCET 12 Pre-Board 100Q Live Test is LIVE inside NFL App — Download Free!') + '" /></div>' +
+        '<div><label class="label">HERO HEADLINE (OPTIONAL OVERRIDE)</label><input type="text" id="wmHeroTitle" class="input" placeholder="Leave blank to keep default headline" value="' + esc(wc.heroTitle || '') + '" /></div>' +
+        '<div><label class="label">HERO SUBTITLE (OPTIONAL OVERRIDE)</label><input type="text" id="wmHeroSub" class="input" placeholder="Leave blank to keep default subtitle" value="' + esc(wc.heroSub || '') + '" /></div>' +
+        '<div><label class="label">DIRECT ANDROID APK DOWNLOAD URL</label><input type="url" id="wmApkUrl" class="input" value="' + esc(curApk) + '" /></div>' +
+        '<label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;"><input type="checkbox" id="wmNoticeOn" ' + (wc.noticeOn ? 'checked' : '') + ' /> Show Live Update / Exam Notice Card</label>' +
+        '<div><label class="label">NOTICE CARD TITLE</label><input type="text" id="wmNoticeTitle" class="input" placeholder="e.g. Saturday-Sunday All-India Live Test" value="' + esc(wc.noticeTitle || '') + '" /></div>' +
+        '<div><label class="label">NOTICE CARD DETAILS</label><textarea id="wmNoticeBody" class="textarea" rows="3" placeholder="e.g. 100 MCQs • 90 Mins • Free All-India Rank inside NFL App">' + esc(wc.noticeBody || '') + '</textarea></div>' +
+        '<button type="button" id="wmSaveBtn" class="btn btn-emerald" style="width:100%;min-height:46px;">💾 Save &amp; Push Live to Website</button>' +
+      '</div>',
+      '<button type="button" data-action="close-modal" class="btn btn-soft">Close</button>'
+    );
+    setTimeout(function () {
+      var btn = document.getElementById('wmSaveBtn');
+      if (!btn) return;
+      btn.onclick = function () {
+        var newWc = {
+          bannerOn: !!document.getElementById('wmBannerOn').checked,
+          bannerText: (document.getElementById('wmBannerText').value || '').trim(),
+          heroTitle: (document.getElementById('wmHeroTitle').value || '').trim(),
+          heroSub: (document.getElementById('wmHeroSub').value || '').trim(),
+          apkUrl: (document.getElementById('wmApkUrl').value || '').trim(),
+          noticeOn: !!document.getElementById('wmNoticeOn').checked,
+          noticeTitle: (document.getElementById('wmNoticeTitle').value || '').trim(),
+          noticeBody: (document.getElementById('wmNoticeBody').value || '').trim(),
+          updatedAt: Date.now()
+        };
+        STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { websiteCfg: newWc });
+        if (/^https?:\/\//i.test(newWc.apkUrl)) STATE.apkUrl = newWc.apkUrl;
+        try {
+          if (typeof safeJsonSet === 'function') safeJsonSet('nfl_v15_site', STATE.siteContent);
+          else localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent));
+        } catch (e) {}
+        try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+        if (typeof toast === 'function') toast('🌐 Website updated & synced live!', 'success');
+        if (typeof closeModal === 'function') closeModal();
+      };
+    }, 60);
   }
 
   var qzList = [], fcList = [], lkList = [];
