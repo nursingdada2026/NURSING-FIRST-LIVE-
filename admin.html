@@ -15117,9 +15117,9 @@ try { (function nflColorfulSync() {
       '#nfc-ov button.x{border:1px solid #0b2545;background:#fff;color:#0b2545;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:700;cursor:pointer}#nfc-ov button.p{background:#0b2545;color:#f6e7bf;border-color:#b8892b}' +
       '#nfc-ov .r{display:flex;gap:8px;flex-wrap:wrap}#nfc-ov .r>*{flex:1}#nfc-ov .sv{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-top:1px solid var(--border,#ddd)}#nfc-ov .n{font-size:12px;opacity:.75;margin:0 0 8px}#nfc-ov .lk{display:flex;gap:6px;align-items:center;margin-bottom:6px}#nfc-ov .lk input{margin:0}';
     document.head.appendChild(st);
-    var fab = document.createElement('button'); fab.id = 'nfc-fab'; fab.textContent = '🎛 Control'; document.body.appendChild(fab);
+    var fab = document.createElement('button'); fab.id = 'nfc-fab'; fab.textContent = '🎛 Control'; fab.style.display = 'none'; document.body.appendChild(fab); window.__nflOpenControlCenter = function () { if (typeof STATE === 'undefined' || !STATE.adminUnlocked) return; render(); ov.classList.add('on'); };
     var ov = document.createElement('div'); ov.id = 'nfc-ov'; document.body.appendChild(ov);
-    fab.onclick = function () { render(); ov.classList.add('on'); };
+    fab.onclick = function () { window.__nflOpenControlCenter(); };
     function toastIt(m, t) { try { if (typeof toast === 'function') toast(m, t || 'success'); else alert(m); } catch (e) {} }
     var armed = 0;
     function render() {
@@ -15259,6 +15259,7 @@ try { (function nflColorfulSync() {
   fab.id = 'nflUiMgrBtn';
   fab.type = 'button';
   fab.innerHTML = '🎛 App &amp; UI Editor';
+  fab.style.display = 'none';
   document.body.appendChild(fab);
 
   var ov = document.createElement('div');
@@ -15266,26 +15267,51 @@ try { (function nflColorfulSync() {
   document.body.appendChild(ov);
 
   function addStudioCard() {
-    if (document.getElementById('nflUiStudioCard')) return;
+    var unlocked = (typeof STATE !== 'undefined' && !!STATE.adminUnlocked);
+    var ctlFab = document.getElementById('nfc-fab');
+    if (ctlFab) ctlFab.style.display = 'none';
+    if (fab) fab.style.display = 'none';
+    if (!unlocked) return;
+
     var grid = document.querySelector('.nflGrid') || document.querySelector('.adm-studio-grid');
     if (!grid) return;
-    var card = document.createElement('button');
-    card.id = 'nflUiStudioCard';
-    card.type = 'button';
-    card.className = 'nflCard';
-    card.style.cssText = 'border:2px solid #d9b45e;background:linear-gradient(135deg,#0b2545 0%,#163e73 100%);color:#ffffff;text-align:left;';
-    card.innerHTML =
-      '<div style="font-size:24px;margin-bottom:4px;">🎛</div>' +
-      '<div style="font-weight:900;font-size:14px;color:#fde68a;">Full App &amp; UI Editor</div>' +
-      '<div style="font-size:11.5px;color:#e2e8f0;margin-top:2px;">Edit / ON-OFF / Delete every student option</div>' +
-      '<div style="font-size:11px;font-weight:800;color:#6ee7b7;margin-top:4px;">6 Sections • Live Sync</div>';
-    card.onclick = function () { openMgr(); };
-    grid.appendChild(card);
+
+    if (!document.getElementById('nflCtlStudioCard')) {
+      var cCard = document.createElement('button');
+      cCard.id = 'nflCtlStudioCard';
+      cCard.type = 'button';
+      cCard.className = 'nflCard';
+      cCard.innerHTML =
+        '<div style="font-size:24px;margin-bottom:4px;">⚙️</div>' +
+        '<div style="font-weight:900;font-size:14px;color:var(--navy,#0b2545);">Control Center</div>' +
+        '<div style="font-size:11.5px;color:var(--muted,#64748b);margin-top:2px;">Announcement, maintenance, updates, links</div>' +
+        '<div style="font-size:11px;font-weight:800;color:#059669;margin-top:4px;">Live Sync</div>';
+      cCard.onclick = function () {
+        if (typeof window.__nflOpenControlCenter === 'function') window.__nflOpenControlCenter();
+      };
+      grid.appendChild(cCard);
+    }
+
+    if (!document.getElementById('nflUiStudioCard')) {
+      var card = document.createElement('button');
+      card.id = 'nflUiStudioCard';
+      card.type = 'button';
+      card.className = 'nflCard';
+      card.style.cssText = 'border:1.5px solid #d9b45e;background:linear-gradient(135deg,#0b2545 0%,#163e73 100%);color:#ffffff;text-align:left;';
+      card.innerHTML =
+        '<div style="font-size:24px;margin-bottom:4px;">🎛</div>' +
+        '<div style="font-weight:900;font-size:14px;color:#fde68a;">Full App &amp; UI Editor</div>' +
+        '<div style="font-size:11.5px;color:#e2e8f0;margin-top:2px;">Edit / ON-OFF / Delete every student option</div>' +
+        '<div style="font-size:11px;font-weight:800;color:#6ee7b7;margin-top:4px;">7 Sections • Live Sync</div>';
+      card.onclick = function () { openMgr(); };
+      grid.appendChild(card);
+    }
   }
 
   var qzList = [], fcList = [], lkList = [];
 
   function openMgr() {
+    if (typeof STATE === 'undefined' || !STATE.adminUnlocked) { if (typeof toast === 'function') toast('Pehle Owner Admin unlock karein.', 'error'); return; }
     var c = getCtl();
     var ui = c.ui || {};
     var tk = c.tk || {};
