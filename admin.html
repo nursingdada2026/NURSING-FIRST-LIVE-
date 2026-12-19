@@ -15685,7 +15685,7 @@ try {
 
 
 <script id="nfl-control">
-/* NFL Control: remote config from admin, share-link tools, announcement, maintenance, forced update. */
+/* NFL Control: remote config from admin, share-link tools, announcement, maintenance, forced update, practice content. */
 (function () {
   if (window.__nflCtl) return; window.__nflCtl = 1;
   var DEF_BASE = 'https://nursing-first-live-nfl.vercel.app';
@@ -15698,17 +15698,6 @@ try {
   function base() { var b = okUrl(ctl().base) || DEF_BASE; return b.replace(/\/+$/, ''); }
   window.__nflBase = base;
   window.__nflLink = function (params) { return base() + '/' + (params ? '?' + params : ''); };
-
-  /* custom links also appear in the existing Important Links list */
-  (function () {
-    var orig = window.__nflLinksHtml;
-    window.__nflLinksHtml = function () {
-      var h = typeof orig === 'function' ? orig() : '', L = (ctl().links || []).filter(function (x) { return x && x.t && okUrl(x.u); });
-      if (!L.length) return h;
-      var extra = L.map(function (x) { return '<a href="' + esc(okUrl(x.u)) + '" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="justify-content:space-between;"><span>' + esc(x.t) + '</span><span>↗</span></a>'; }).join('');
-      return h ? h.replace(/<\/div>\s*$/, extra + '</div>') : '<div class="stack-sm">' + extra + '</div>';
-    };
-  })();
 
   function box(id, css, html) { var d = document.getElementById(id); if (!d) { d = document.createElement('div'); d.id = id; document.body.appendChild(d); } d.style.cssText = css; d.innerHTML = html; return d; }
 
@@ -15756,39 +15745,65 @@ try {
 
   /* ================= admin side ================= */
   var TK = [['quiz', 'Daily Quiz'], ['cards', 'Flashcards'], ['mist', 'Mistake Book'], ['calc', 'Calculators'], ['drugs', 'Drug Guide'], ['emerg', 'Emergency protocols'], ['skills', 'Nursing Skills'], ['labs', 'Normal Values'], ['notes', 'Mnemonics'], ['ref', 'Quick Tables'], ['plan', 'Study Planner'], ['focus', 'Study Timer'], ['badge', 'Achievements']];
+  function titles() { try { return (STATE.tests || []).map(function (t) { return t && t.title; }).filter(Boolean); } catch (e) { return []; } }
+  function syncTitles() {
+    var c = ctl(); if (!c.strict) return;
+    var t = titles(); if (JSON.stringify(t) === JSON.stringify(c.tests || [])) return;
+    try { STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: Object.assign({}, c, { tests: t }) }); localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent)); if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+  }
+  function qzToText(a) { return (a || []).map(function (x) { return [x.q].concat(x.o, ['ABCD'[x.a]], [x.r || '']).join(' | '); }).join('\n'); }
+  function parseQz(t) {
+    var out = [], bad = 0;
+    String(t || '').split('\n').forEach(function (l) {
+      l = l.trim(); if (!l) return; var p = l.split('|').map(function (x) { return x.trim(); }), a = 'ABCD'.indexOf((p[5] || '').toUpperCase());
+      if (p.length < 6 || !p[0] || !p[1] || !p[2] || !p[3] || !p[4] || a < 0 || (p[5] || '').length !== 1) { bad++; return; }
+      out.push({ q: p[0].slice(0, 300), o: [p[1], p[2], p[3], p[4]].map(function (x) { return x.slice(0, 160); }), a: a, r: (p.slice(6).join(' / ') || '').slice(0, 400) });
+    });
+    return { items: out.slice(0, 300), bad: bad };
+  }
+  function fcToText(a) { return (a || []).map(function (x) { return x[0] + ' | ' + x[1]; }).join('\n'); }
+  function parseFc(t) {
+    var out = [], bad = 0;
+    String(t || '').split('\n').forEach(function (l) { l = l.trim(); if (!l) return; var i = l.indexOf('|'); if (i < 1 || !l.slice(i + 1).trim()) { bad++; return; } out.push([l.slice(0, i).trim().slice(0, 200), l.slice(i + 1).trim().replace(/\|/g, '/').slice(0, 400)]); });
+    return { items: out.slice(0, 300), bad: bad };
+  }
   function adminUI() {
     var st = document.createElement('style');
     st.textContent = '@keyframes nfcIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}#nfc-fab{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:90;height:48px;padding:0 16px;border-radius:24px;border:2px solid #d9b45e;background:#0b2545;color:#f6e7bf;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px rgba(11,37,69,.35);cursor:pointer}' +
       '#nfc-ov{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#f7f2e8);color:var(--text,#1d2433);display:none;flex-direction:column;font:15px/1.45 system-ui,sans-serif}#nfc-ov.on{display:flex;animation:nfcIn .3s}' +
       '#nfc-ov .t{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0b2545;color:#f6e7bf;border-bottom:3px solid #b8892b}#nfc-ov .t h2{flex:1;margin:0;font:700 19px Georgia,serif}' +
       '#nfc-ov .b{flex:1;overflow:auto;padding:14px 14px 90px}#nfc-ov .w{max-width:640px;margin:0 auto}' +
-      '#nfc-ov .k{background:var(--card,#fff);border:1px solid var(--border,#e3d7bd);border-radius:12px;padding:14px;margin-bottom:12px}#nfc-ov h3{margin:0 0 8px;font:700 16px Georgia,serif;color:var(--navy,#0b2545)}' +
-      '#nfc-ov input[type=text],#nfc-ov input[type=url],#nfc-ov input[type=number],#nfc-ov input[type=date],#nfc-ov textarea,#nfc-ov select{width:100%;padding:11px;border:1px solid var(--border,#cfd8e6);border-radius:8px;background:var(--bg,#fff);color:inherit;font:16px system-ui,sans-serif;margin:4px 0 8px}' +
+      '#nfc-ov details.k{background:var(--card,#fff);border:1px solid var(--border,#e3d7bd);border-radius:12px;margin-bottom:10px}#nfc-ov summary{padding:14px;font:700 16px Georgia,serif;color:var(--navy,#0b2545);cursor:pointer}#nfc-ov .in{padding:0 14px 14px}' +
+      '#nfc-ov input[type=text],#nfc-ov input[type=url],#nfc-ov input[type=number],#nfc-ov textarea,#nfc-ov select{width:100%;padding:11px;border:1px solid var(--border,#cfd8e6);border-radius:8px;background:var(--bg,#fff);color:inherit;font:16px system-ui,sans-serif;margin:4px 0 8px}#nfc-ov textarea{min-height:140px;font-size:14px}' +
       '#nfc-ov label{font-weight:700;font-size:13px;display:block;margin-top:4px}#nfc-ov .sw{display:flex;align-items:center;gap:10px;font-weight:600;margin:6px 0}#nfc-ov .sw input{width:22px;height:22px}' +
       '#nfc-ov button.x{border:1px solid #0b2545;background:#fff;color:#0b2545;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:700;cursor:pointer}#nfc-ov button.p{background:#0b2545;color:#f6e7bf;border-color:#b8892b}' +
-      '#nfc-ov .r{display:flex;gap:8px}#nfc-ov .r>*{flex:1}#nfc-ov .sv{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-top:1px solid var(--border,#ddd)}#nfc-ov .n{font-size:12px;opacity:.7}#nfc-ov .lk{display:flex;gap:6px;align-items:center;margin-bottom:6px}#nfc-ov .lk input{margin:0}';
+      '#nfc-ov .r{display:flex;gap:8px;flex-wrap:wrap}#nfc-ov .r>*{flex:1}#nfc-ov .sv{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-top:1px solid var(--border,#ddd)}#nfc-ov .n{font-size:12px;opacity:.75;margin:0 0 8px}#nfc-ov .lk{display:flex;gap:6px;align-items:center;margin-bottom:6px}#nfc-ov .lk input{margin:0}';
     document.head.appendChild(st);
     var fab = document.createElement('button'); fab.id = 'nfc-fab'; fab.textContent = '🎛 Control'; document.body.appendChild(fab);
     var ov = document.createElement('div'); ov.id = 'nfc-ov'; document.body.appendChild(ov);
     fab.onclick = function () { render(); ov.classList.add('on'); };
     function toastIt(m, t) { try { if (typeof toast === 'function') toast(m, t || 'success'); else alert(m); } catch (e) {} }
+    var armed = 0;
     function render() {
-      var c = ctl(), a = c.ann || {}, m = c.maint || {}, u = c.upd || {}, ex = c.exam || {}, tk = c.tk || {}, L = (c.links || []);
-      var apk = u.apk || (window.STATE && STATE.apkUrl) || '';
+      var c = ctl(), a = c.ann || {}, m = c.maint || {}, u = c.upd || {}, tk = c.tk || {}, apk = u.apk || (window.STATE && STATE.apkUrl) || '', saved = c.saved ? new Date(c.saved).toLocaleString('en-IN') : 'not yet';
+      var L = ((STATE.siteContent || {}).links || []).map(function (x) { return Object.assign({}, x); });
+      (c.links || []).forEach(function (x) { if (x && okUrl(x.u) && !L.some(function (y) { return y.u === x.u; })) L.push({ t: x.t, u: x.u }); });
       ov.innerHTML = '<div class="t"><button class="x" id="nfc-cl" aria-label="Close" style="min-width:44px">✕</button><h2>App Control Center</h2></div><div class="b"><div class="w">' +
-        '<div class="k"><h3>Share links</h3><p class="n">App base link. All share buttons in the student app use this. Leave it as it is unless you move to a new domain.</p><label>Base link</label><input type="url" id="nfc-base" value="' + esc(c.base || DEF_BASE) + '">' +
+        '<details class="k" open><summary>Share links</summary><div class="in"><p class="n">All share buttons in the student app use this base link. Change it only if you move to a new domain.</p><label>Base link</label><input type="url" id="nfc-base" value="' + esc(c.base || DEF_BASE) + '">' +
         '<label>Link builder</label><select id="nfc-lt"><option value="go=home">Home</option><option value="go=qbank">QBank</option><option value="go=tests">Tests</option><option value="go=buy">Buy</option><option value="exam=">Exam portal (type exam name)</option><option value="subject=">Subject tests (type subject name)</option><option value="install=1">Install page</option></select><input type="text" id="nfc-lv" placeholder="Exam or subject name" style="display:none">' +
-        '<input type="text" id="nfc-lo" readonly><div class="r"><button class="x" id="nfc-cp">Copy</button><button class="x" id="nfc-wa">WhatsApp</button><button class="x" id="nfc-tg">Telegram</button></div></div>' +
-        '<div class="k"><h3>My links</h3><p class="n">Add any link you want. They show in the student app under Important Links and in the toolkit.</p><div id="nfc-ll"></div><button class="x" id="nfc-al">+ Add link</button></div>' +
-        '<div class="k"><h3>Announcement bar</h3><div class="sw"><input type="checkbox" id="nfc-an"' + (a.on ? ' checked' : '') + '><span>Show on students\' screens</span></div><label>Message</label><input type="text" id="nfc-at" value="' + esc(a.text) + '"><label>Link (optional)</label><input type="url" id="nfc-au" value="' + esc(a.url) + '"></div>' +
-        '<div class="k"><h3>NORCET 12 countdown</h3><p class="n">Defaults: 10 April 2027 and 30 April 2027 (AIIMS calendar). Change if AIIMS revises the dates.</p><label>Stage I date</label><input type="date" id="nfc-e1" value="' + esc(ex.s1 || '2027-04-10') + '"><label>Stage II date</label><input type="date" id="nfc-e2" value="' + esc(ex.s2 || '2027-04-30') + '"></div>' +
-        '<div class="k"><h3>Toolkit switches</h3>' + TK.map(function (x) { return '<div class="sw"><input type="checkbox" data-tk="' + x[0] + '"' + (tk[x[0]] === false ? '' : ' checked') + '><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
-        '<div class="k"><h3>Tests students can see</h3><p class="n">Switch this on to show students only the ' + titles().length + ' tests that exist in this admin app. Old or ghost tests (for example one that keeps coming back) will be hidden. New tests you publish are added automatically.</p><div class="sw"><input type="checkbox" id="nfc-st"' + (c.strict ? ' checked' : '') + '><span>Only show tests that exist in admin</span></div></div>' +
-        '<div class="k"><h3>Maintenance mode</h3><div class="sw"><input type="checkbox" id="nfc-mn"' + (m.on ? ' checked' : '') + '><span>Block the student app</span></div><label>Message</label><input type="text" id="nfc-mm" value="' + esc(m.msg) + '"></div>' +
-        '<div class="k"><h3>Force update (installed app)</h3><p class="n">Apps with a build number lower than this will be asked to update. Current build is shown in Bitrise as the version code. Leave 0 to switch off.</p><label>Minimum build number</label><input type="number" id="nfc-um" value="' + esc(u.min || 0) + '"><label>Message</label><input type="text" id="nfc-ut" value="' + esc(u.msg) + '"><label>APK download link</label><input type="url" id="nfc-ua" value="' + esc(apk) + '"></div>' +
+        '<input type="text" id="nfc-lo" readonly><div class="r"><button class="x" id="nfc-cp">Copy</button><button class="x" id="nfc-wa">WhatsApp</button><button class="x" id="nfc-tg">Telegram</button></div></div></details>' +
+        '<details class="k"><summary>My links (Important Links)</summary><div class="in"><p class="n">This is the same Important Links list that students already see. Add, change or remove links here.</p><div id="nfc-ll"></div><button class="x" id="nfc-al">+ Add link</button></div></details>' +
+        '<details class="k"><summary>Announcement bar</summary><div class="in"><div class="sw"><input type="checkbox" id="nfc-an"' + (a.on ? ' checked' : '') + '><span>Show on students\' screens</span></div><label>Message</label><input type="text" id="nfc-at" value="' + esc(a.text) + '"><label>Link (optional)</label><input type="url" id="nfc-au" value="' + esc(a.url) + '"></div></details>' +
+        '<details class="k"><summary>Practice content for students</summary><div class="in"><p class="n">Questions added here join the toolkit Daily Quiz. One per line: Question | A | B | C | D | Correct letter | Explanation</p><textarea id="nfc-qz" placeholder="Which drug reverses opioid overdose? | Naloxone | Flumazenil | Atropine | Protamine | A | Naloxone blocks opioid receptors.">' + esc(qzToText(c.qz)) + '</textarea><div class="n" id="nfc-qs"></div>' +
+        '<p class="n">Flashcards join the toolkit Flashcards. One per line: Front | Back</p><textarea id="nfc-fc" placeholder="Antidote for heparin | Protamine sulphate">' + esc(fcToText(c.fc)) + '</textarea><div class="n" id="nfc-fs"></div></div></details>' +
+        '<details class="k"><summary>Toolkit switches</summary><div class="in">' + TK.map(function (x) { return '<div class="sw"><input type="checkbox" data-tk="' + x[0] + '"' + (tk[x[0]] === false ? '' : ' checked') + '><span>' + x[1] + '</span></div>'; }).join('') + '<p class="n">The NORCET 12 countdown follows the date in your Upcoming Exam list. Edit the date there.</p></div></details>' +
+        '<details class="k"><summary>Tests students can see</summary><div class="in"><p class="n">Switch this on to show students only the ' + titles().length + ' tests that exist in this admin app. Old or ghost tests will be hidden. New tests you publish are added automatically.</p><div class="sw"><input type="checkbox" id="nfc-st"' + (c.strict ? ' checked' : '') + '><span>Only show tests that exist in admin</span></div></div></details>' +
+        '<details class="k"><summary>Maintenance and updates</summary><div class="in"><div class="sw"><input type="checkbox" id="nfc-mn"' + (m.on ? ' checked' : '') + '><span>Block the student app (maintenance)</span></div><label>Maintenance message</label><input type="text" id="nfc-mm" value="' + esc(m.msg) + '">' +
+        '<label>Minimum app build number (0 = off)</label><input type="number" id="nfc-um" value="' + esc(u.min || 0) + '"><label>Update message</label><input type="text" id="nfc-ut" value="' + esc(u.msg) + '"><label>APK download link</label><input type="url" id="nfc-ua" value="' + esc(apk) + '"></div></details>' +
+        '<details class="k"><summary>Backup and reset</summary><div class="in"><p class="n">Last published: ' + esc(saved) + '. Copy your settings to keep a backup, or paste a backup to bring it back.</p><textarea id="nfc-js" placeholder="Settings backup appears here"></textarea><div class="r"><button class="x" id="nfc-ex">Show and copy backup</button><button class="x" id="nfc-im">Load pasted backup</button><button class="x" id="nfc-rs">Reset all settings</button></div></div></details>' +
         '</div></div><div class="sv"><div class="w r" style="max-width:640px;margin:0 auto"><button class="x p" id="nfc-sv">Save and publish to students</button></div></div>';
       $('#nfc-cl').onclick = function () { ov.classList.remove('on'); };
-      var rows = L.slice();
+      var rows = L;
       function drawL() { $('#nfc-ll').innerHTML = rows.map(function (x, i) { return '<div class="lk"><input type="text" data-lt="' + i + '" placeholder="Title" value="' + esc(x.t) + '"><input type="url" data-lu="' + i + '" placeholder="https://" value="' + esc(x.u) + '"><button class="x" data-ld="' + i + '" aria-label="Remove">✕</button></div>'; }).join(''); }
       function syncL() { [].forEach.call(ov.querySelectorAll('[data-lt]'), function (e) { rows[+e.dataset.lt].t = e.value; }); [].forEach.call(ov.querySelectorAll('[data-lu]'), function (e) { rows[+e.dataset.lu].u = e.value; }); }
       drawL();
@@ -15799,32 +15814,39 @@ try {
       $('#nfc-cp').onclick = function () { try { navigator.clipboard.writeText($('#nfc-lo').value).then(function () { toastIt('Link copied'); }); } catch (e) { $('#nfc-lo').select(); } };
       $('#nfc-wa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent('Nursing First Live: ' + $('#nfc-lo').value), '_blank'); };
       $('#nfc-tg').onclick = function () { window.open('https://t.me/share/url?url=' + encodeURIComponent($('#nfc-lo').value), '_blank'); };
-      $('#nfc-sv').onclick = function () {
+      function counts() { var q = parseQz($('#nfc-qz').value), f = parseFc($('#nfc-fc').value); $('#nfc-qs').textContent = q.items.length + ' questions ready' + (q.bad ? ', ' + q.bad + ' lines skipped (check the format)' : ''); $('#nfc-fs').textContent = f.items.length + ' flashcards ready' + (f.bad ? ', ' + f.bad + ' lines skipped' : ''); }
+      $('#nfc-qz').oninput = counts; $('#nfc-fc').oninput = counts; counts();
+      function collect() {
         syncL(); var tkv = {}; [].forEach.call(ov.querySelectorAll('[data-tk]'), function (e) { tkv[e.dataset.tk] = e.checked; });
-        var n = {
-          base: okUrl($('#nfc-base').value) || DEF_BASE,
-          links: rows.filter(function (x) { return x.t.trim() && okUrl(x.u); }).map(function (x) { return { t: x.t.trim(), u: okUrl(x.u) }; }),
+        return {
+          base: okUrl($('#nfc-base').value) || DEF_BASE, tk: tkv, strict: $('#nfc-st').checked, tests: titles(), saved: Date.now(),
           ann: { on: $('#nfc-an').checked, text: $('#nfc-at').value.trim(), url: okUrl($('#nfc-au').value) },
-          exam: { s1: $('#nfc-e1').value, s2: $('#nfc-e2').value }, tk: tkv,
+          qz: parseQz($('#nfc-qz').value).items, fc: parseFc($('#nfc-fc').value).items,
           maint: { on: $('#nfc-mn').checked, msg: $('#nfc-mm').value.trim() },
-          strict: $('#nfc-st').checked, tests: titles(),
           upd: { min: parseInt($('#nfc-um').value, 10) || 0, msg: $('#nfc-ut').value.trim(), apk: okUrl($('#nfc-ua').value) }
         };
-        try { STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: n }); } catch (e) { toastIt('Could not save', 'error'); return; }
-        try { localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent)); } catch (e) {}
-        try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) { console.warn(e); }
-        toastIt('Saved. Students get the changes automatically.'); ov.classList.remove('on');
+      }
+      $('#nfc-ex').onclick = function () { var j = JSON.stringify(collect()); $('#nfc-js').value = j; try { navigator.clipboard.writeText(j).then(function () { toastIt('Backup copied'); }); } catch (e) { $('#nfc-js').select(); } };
+      $('#nfc-im').onclick = function () {
+        try { var o = JSON.parse($('#nfc-js').value); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; delete o.links; STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: o }); render(); toastIt('Backup loaded. Press Save to publish it.'); }
+        catch (e) { toastIt('That backup text is not valid', 'error'); }
       };
+      $('#nfc-rs').onclick = function () {
+        if (!armed) { armed = 1; this.textContent = 'Tap again to reset'; setTimeout(function () { armed = 0; var b = $('#nfc-rs'); if (b) b.textContent = 'Reset all settings'; }, 4000); return; }
+        armed = 0; STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: {} }); persist(); toastIt('Settings reset'); render();
+      };
+      $('#nfc-sv').onclick = function () {
+        var n = collect(), links = rows.filter(function (x) { return String(x.t || '').trim() && okUrl(x.u); }).map(function (x) { return Object.assign({}, x, { t: String(x.t).trim(), u: okUrl(x.u) }); });
+        try { STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: n, links: links }); } catch (e) { toastIt('Could not save', 'error'); return; }
+        persist(); toastIt('Saved. Students get the changes automatically.'); ov.classList.remove('on');
+      };
+    }
+    function persist() {
+      try { localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent)); } catch (e) {}
+      try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) { console.warn(e); }
     }
   }
 
-  function titles() { try { return (STATE.tests || []).map(function (t) { return t && t.title; }).filter(Boolean); } catch (e) { return []; } }
-  function syncTitles() {
-    var c = ctl(); if (!c.strict) return;
-    var t = titles(); if (JSON.stringify(t) === JSON.stringify(c.tests || [])) return;
-    var n = Object.assign({}, c, { tests: t });
-    try { STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: n }); localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent)); if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
-  }
   var tm = setInterval(function () { try { if (typeof STATE !== 'undefined' && STATE) { clearInterval(tm); init(); } } catch (e) {} }, 400);
   function init() { if (ADMIN) { adminUI(); setInterval(syncTitles, 15000); } else { applyStudent(); strictFilter(); setInterval(function () { applyStudent(); strictFilter(); }, 4000); } }
 })();
