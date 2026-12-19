@@ -10603,9 +10603,21 @@
         bx.style.cssText = 'background:#fff;color:#0b1b34;border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto;font-size:13px;line-height:1.55';
         var h = document.createElement('div'); h.style.cssText = 'font-weight:900;font-size:15px;margin-bottom:8px'; h.textContent = title; bx.appendChild(h);
         lines.forEach(function (l) { var p = document.createElement('div'); p.style.margin = '3px 0'; p.textContent = l; bx.appendChild(p); });
-        var x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-navy'; x.style.marginTop = '10px'; x.textContent = 'Close';
+        var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
+        if (String(title || '').indexOf('❌') >= 0 && typeof window.__nflForceSaveContent === 'function') {
+          var syncBtn = document.createElement('button'); syncBtn.type = 'button'; syncBtn.className = 'btn btn-emerald'; syncBtn.textContent = '☁️ Sync Protected Content Now';
+          syncBtn.addEventListener('click', function () {
+            syncBtn.disabled = true; syncBtn.textContent = '⏳ Syncing...';
+            window.__nflForceSaveContent(function (ok) {
+              if (ok) { if (d.parentNode) d.parentNode.removeChild(d); setTimeout(function () { nflVerifyCloud(null, true); }, 600); }
+              else { syncBtn.disabled = false; syncBtn.textContent = '🔄 Retry Sync'; }
+            });
+          });
+          row.appendChild(syncBtn);
+        }
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-navy'; x.textContent = 'Close';
         x.addEventListener('click', function () { if (d.parentNode) d.parentNode.removeChild(d); });
-        bx.appendChild(x); d.appendChild(bx); document.body.appendChild(d);
+        row.appendChild(x); bx.appendChild(row); d.appendChild(bx); document.body.appendChild(d);
       }
       function nflCount(v) { if (Array.isArray(v)) return v.length; if (v && typeof v === 'object') return Object.keys(v).length; return v ? 1 : 0; }
       function nflVerifyCloud(ids, manual) {
@@ -10934,7 +10946,7 @@
               'Content-Type': 'application/json',
               'Prefer': 'resolution=merge-duplicates,return=minimal'
             }),
-            body: JSON.stringify({ id: 'main', payload: (window.__nflSplit ? window.__nflSplit(payload) : payload), updated_at: new Date().toISOString() })
+            body: JSON.stringify({ id: 'main', payload: (window.__nflSplit ? window.__nflSplit(payload, manual) : payload), updated_at: new Date().toISOString() })
           })
             .then(function (r) {
               if (r.ok) {
@@ -12577,7 +12589,7 @@ try { (function nflV2() {
       opts = (opts || []).map(function (o) { return String(o == null ? '' : o).trim(); }); while (opts.length && !opts[opts.length - 1]) opts.pop();
       q = String(q || '').trim(); var ai = ansIdx(a, opts);
       if (!q) errs.push('Q' + n + ': the question is empty'); else if (opts.length < 2 || opts.some(function (o) { return !o; })) errs.push('Q' + n + ': at least 2 complete options are required'); else if (ai < 0 || ai >= opts.length) errs.push('Q' + n + ': the answer does not match any option');
-      else qs.push({ q: q, opts: opts, ans: ai, exp: ex ? String(ex).trim() : '', explanation: ex ? String(ex).trim() : '', rat: ex ? String(ex).trim() : '', img: img ? String(img).trim() : '' });
+      else { var _rx = ex ? String(ex).trim() : '', _im = img ? String(img).trim() : ''; var _qo = { q: q, opts: opts, ans: ai }; if (_rx) _qo.rat = _rx; if (_im) _qo.img = _im; qs.push(_qo); }
     }
     if (/^[\[{]/.test(text)) {
       try { var j = JSON.parse(text); if (!Array.isArray(j)) j = j.questions || j.qs || []; j.forEach(function (it, i) { add(it.q || it.question, it.opts || it.options || [it.a || it.A || it.option_a, it.b || it.B || it.option_b, it.c || it.C || it.option_c, it.d || it.D || it.option_d], it.ans != null ? it.ans : (it.answer != null ? it.answer : it.correct), it.exp || it.explanation || it.rationale || it.rat, i + 1, it.img || it.image); }); } catch (e) { errs.push('Invalid JSON: ' + e.message); }
@@ -13070,7 +13082,7 @@ try { (function nflV8() {
     "  return false;",
     "end $$;",
     "",
-    "create or replace function public.nfl_owner_save(p_pass text, p_id text, p_payload jsonb) returns boolean language plpgsql security definer set search_path = public, extensions as $$",
+    "create or replace function public.nfl_owner_save(p_pass text, p_id text, p_payload jsonb) returns boolean language plpgsql security definer set search_path = public, extensions set statement_timeout = '30s' as $$",
     "begin",
     "  if p_id = 'main' or not public.nfl_owner_check(p_pass) then return false; end if;",
     "  insert into public.nfl_app_state (id, payload, updated_at) values (p_id, p_payload, now()) on conflict (id) do update set payload = excluded.payload, updated_at = now();",
@@ -13384,7 +13396,7 @@ try { (function nflV8() {
     "grant execute on function public.nfl_otp_refund(text) to service_role;",
     "notify pgrst, 'reload schema';"
   ].join('\n');
-  var SRV = false, OWNER = ''; try { SRV = localStorage.getItem('nfl_srv') === '1'; } catch (e) { console.warn('[NFL]', e); }
+  var SRV = false, OWNER = ''; try { SRV = localStorage.getItem('nfl_srv') === '1'; OWNER = sessionStorage.getItem('nfl_owner_sess') || ''; } catch (e) { console.warn('[NFL]', e); }
   function H(x) { return buildSupaHeaders(getSupaConfig().key, x || {}); }
   function rpc(n, b) { return fetch(getSupaConfig().url + '/rest/v1/rpc/' + n, { method: 'POST', headers: H({ 'Content-Type': 'application/json' }), body: JSON.stringify(b) }).then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error('HTTP ' + r.status); e.status = r.status; e.detail = String((j && j.message) || '').slice(0, 160); throw e; }); return r.json(); }); }
   var DIAG = '';
@@ -13445,9 +13457,9 @@ try { (function nflV8() {
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-action="direct-owner-unlock"],[data-action="send-tg-otp"]'); if (!b || !SRV || window.__v8Re) return;
     e.preventDefault(); e.stopImmediatePropagation(); var inp = $('adminPassInput'), p = inp ? inp.value : ''; if (!p) { toast('Enter the owner password.', 'error'); return; }
-    rpc('nfl_owner_check', { p_pass: p }).then(function (ok) { if (!ok) { toast('Incorrect owner password, or too many attempts. Try again in 10 minutes.', 'error'); return; } OWNER = p; window.__v8Re = true; b.click(); setTimeout(function () { window.__v8Re = false; }, 400); }).catch(function () { toast('Could not reach the server. Check your internet connection.', 'error'); });
+    rpc('nfl_owner_check', { p_pass: p }).then(function (ok) { if (!ok) { toast('Incorrect owner password, or too many attempts. Try again in 10 minutes.', 'error'); return; } OWNER = p; try { sessionStorage.setItem('nfl_owner_sess', p); } catch (ex) { } window.__v8Re = true; b.click(); setTimeout(function () { window.__v8Re = false; }, 400); }).catch(function () { toast('Could not reach the server. Check your internet connection.', 'error'); });
   }, true);
-  setInterval(function () { if (!STATE.adminUnlocked) OWNER = ''; }, 4000);
+  setInterval(function () { if (!STATE.adminUnlocked) { OWNER = ''; try { sessionStorage.removeItem('nfl_owner_sess'); } catch (ex) { } } }, 4000);
   function paint() {
     var s = $('v8Stat'); if (s) { s.textContent = SRV ? '✅ Owner Lock is ACTIVE. Only your owner password can open the admin portal and change app settings.' : '⚠️ Owner Lock is NOT active. Until you run the setup below, anyone can open the admin portal on their own device.'; s.style.color = SRV ? '#0f766e' : '#b45309'; }
     var dg = $('v8Diag'); if (dg) { var M = { ok: '✅ Server check passed.', missing: '❌ Supabase answered, but the Owner Lock functions were not found. Run the SQL (step 2), then tap Re-check.', offline: '🌐 Could not reach Supabase from here. If this file is open inside Claude or another preview, open it in Chrome or on your Website link instead, then tap Re-check.', '': 'Tap Re-check to test the connection.' }; dg.textContent = M[DIAG] || ('⚠️ Supabase replied with ' + DIAG.replace('http', 'HTTP ') + '. Check the Supabase URL and key.'); dg.style.color = DIAG === 'ok' ? '#0f766e' : '#b45309'; }
@@ -13463,20 +13475,155 @@ try { (function nflV8() {
   }
   var CK = ["emailjsConfig", "examPortals", "tests", "liveClasses", "liveNotes", "socials", "brand", "slides", "alerts", "subjects", "books", "careEmail", "howToUse", "testTypeInstructions", "customTabs", "featureFlags", "screenshotRules", "apkUrl", "siteContent"], CONTENT_OK = false, MIGRATE = false, lastC = '';
   window.__nflJoin = function (rows) { rows = rows || []; var m = rows.filter(function (r) { return r.id === 'main'; })[0], c = rows.filter(function (r) { return r.id === 'content'; })[0]; if (c && c.payload && c.payload.siteContent) window.__nflSiteInContent = 1; if (c && c.payload && !CONTENT_OK) { CONTENT_OK = true; paint2(); } if (!m) return []; return [{ payload: Object.assign({}, m.payload, c && c.payload ? c.payload : {}) }]; };
-  window.__nflSplit = function (p) {
-    if (!SRV) return p; var admin = STATE.adminUnlocked && OWNER;
-    if (!admin && !window.__nflWarnOwner) { window.__nflWarnOwner = 1; setTimeout(function () { window.__nflWarnOwner = 0; }, 20000); toast('Owner Lock is ON: tests/content will not be saved to the cloud. Log out of admin, log in again with the owner password, then publish.', 'error'); }
-    if (!CONTENT_OK) { if (admin) { MIGRATE = true; saveContent(p, true); } return p; }
-    var c = {}, m = {}; Object.keys(p).forEach(function (k) { (CK.indexOf(k) >= 0 && !(k === 'siteContent' && !admin && !window.__nflSiteInContent) ? c : m)[k] = p[k]; });
-    if (sa()) delete m.students; if (admin) saveContent(c, false); return m;
-  };
-  function saveContent(p, first) {
-    var c = {}; Object.keys(p).forEach(function (k) { if (CK.indexOf(k) >= 0) c[k] = p[k]; }); var sj = JSON.stringify(c); if (sj.length > 9e6) { toast('Content is over 9 MB and cannot be saved. Remove some note images first.', 'error'); return; } if (sj.length > 3e6 && !window.__bigWarn) { window.__bigWarn = 1; toast('Content is getting large (' + (sj.length / 1e6).toFixed(1) + ' MB). Remove unused note images to keep the app fast.', 'info'); } if (sj === lastC && !first) return; lastC = sj;
-    rpc('nfl_owner_save', { p_pass: OWNER, p_id: 'content', p_payload: c }).then(function (ok) { if (ok) { if (first) { CONTENT_OK = true; MIGRATE = false; paint2(); toast('Content moved to protected storage.', 'success'); setTimeout(function () { pushCloudState(false); }, 400); } } else { lastC = ''; toast('The server rejected the owner password. Content was not saved.', 'error'); } }).catch(function () { lastC = ''; toast('Could not save protected content. Check your connection.', 'error'); });
+  var _scBusy = false, _scPending = null;
+  function compactContentObj(c) {
+    try {
+      if (Array.isArray(c.tests)) {
+        c.tests = c.tests.map(function (t) {
+          if (!t || !Array.isArray(t.qs)) return t;
+          var copy = Object.assign({}, t);
+          copy.qs = t.qs.map(function (q) {
+            if (!q || typeof q !== 'object') return q;
+            var nq = Object.assign({}, q);
+            var r = nq.rat || nq.exp || nq.explanation || '';
+            if (r) { nq.rat = r; delete nq.exp; delete nq.explanation; }
+            if (nq.img === '') delete nq.img;
+            return nq;
+          });
+          return copy;
+        });
+      }
+    } catch (e) { console.warn('[NFL compact]', e); }
+    return c;
   }
+  function setSupaContentStatus(ok, msg) {
+    var b = document.getElementById('supaStatusBadge'), m = document.getElementById('supaStatusMsg');
+    if (ok) {
+      if (b) { b.textContent = 'SYNCED LIVE'; b.className = 'badge badge-emerald'; }
+      if (m) m.innerHTML = '✅ <b>Live Synced with Supabase (Protected Content)</b> (' + new Date().toLocaleTimeString() + ')';
+    } else {
+      if (b) { b.textContent = 'CONTENT ERR'; b.className = 'badge badge-gold'; }
+      if (m) m.innerHTML = '⚠️ <b>Protected Content Sync Failed:</b> ' + esc(String(msg || 'Check connection'));
+    }
+  }
+  window.__nflSplit = function (p, manual) {
+    if (!SRV) return p;
+    if (!OWNER && STATE.adminUnlocked) { try { OWNER = sessionStorage.getItem('nfl_owner_sess') || ''; } catch (ex) { } }
+    var admin = STATE.adminUnlocked && OWNER;
+    if (!admin && !window.__nflWarnOwner) { window.__nflWarnOwner = 1; setTimeout(function () { window.__nflWarnOwner = 0; }, 20000); toast('Owner Lock is ON: tests/content will not be saved to the cloud. Log out of admin, log in again with the owner password, then publish.', 'error'); }
+    if (!CONTENT_OK) { if (admin) { MIGRATE = true; saveContent(p, true, true); } return p; }
+    var c = {}, m = {}; Object.keys(p).forEach(function (k) { (CK.indexOf(k) >= 0 && !(k === 'siteContent' && !admin && !window.__nflSiteInContent) ? c : m)[k] = p[k]; });
+    if (sa()) delete m.students;
+    if (admin) saveContent(c, false, !!manual);
+    return m;
+  };
+  function saveContent(p, first, force, cb) {
+    var c = {}; Object.keys(p).forEach(function (k) { if (CK.indexOf(k) >= 0) c[k] = p[k]; });
+    c = compactContentObj(c);
+    var sj = JSON.stringify(c);
+    var sizeMb = (sj.length / 1e6).toFixed(2);
+    if (sj.length > 9e6) {
+      var bigMsg = 'Content is ' + sizeMb + ' MB (limit 9 MB). Remove some note/test images first.';
+      setSupaContentStatus(false, bigMsg);
+      toast(bigMsg, 'error');
+      if (cb) cb(false, bigMsg);
+      return;
+    }
+    if (sj.length > 3e6 && !window.__bigWarn) {
+      window.__bigWarn = 1;
+      toast('Content is getting large (' + sizeMb + ' MB). Remove unused note images to keep syncing fast.', 'info');
+    }
+    if (sj === lastC && !first && !force) { if (cb) cb(true); return; }
+    if (_scBusy) { _scPending = { p: p, first: !!first, force: !!force, cb: cb }; return; }
+    _scBusy = true;
+    lastC = sj;
+    function done(ok, errTxt) {
+      _scBusy = false;
+      if (cb) { try { cb(ok, errTxt); } catch (e) { } }
+      if (_scPending) {
+        var nx = _scPending; _scPending = null;
+        setTimeout(function () { saveContent(nx.p, nx.first, nx.force, nx.cb); }, 150);
+      }
+    }
+    function runTry(attempt) {
+      rpc('nfl_owner_save', { p_pass: OWNER, p_id: 'content', p_payload: c }).then(function (ok) {
+        if (ok) {
+          setSupaContentStatus(true);
+          if (first) {
+            CONTENT_OK = true; MIGRATE = false; paint2();
+            toast('Content moved to protected storage (' + sizeMb + ' MB).', 'success');
+            setTimeout(function () { pushCloudState(false); }, 400);
+          } else if (force) {
+            toast('✅ Protected content synced to cloud (' + sizeMb + ' MB).', 'success');
+          }
+          done(true);
+        } else {
+          lastC = '';
+          var rej = 'The server rejected the owner password. Lock and log in again with your owner password.';
+          setSupaContentStatus(false, rej);
+          toast(rej, 'error');
+          done(false, rej);
+        }
+      }).catch(function (e) {
+        var st = e && e.status ? e.status : 0;
+        var det = e && e.detail ? e.detail : (e && e.message ? e.message : 'Network error');
+        var retryable = (!st || st === 408 || st === 429 || st >= 500);
+        if (retryable && attempt < 3) {
+          setTimeout(function () { runTry(attempt + 1); }, attempt * 1500);
+          return;
+        }
+        lastC = '';
+        var hint = '';
+        if (/statement timeout|canceling statement/i.test(det)) hint = ' (Supabase 3s timeout — run the updated Owner Lock SQL in Supabase SQL Editor)';
+        else if (st === 413) hint = ' (Payload ' + sizeMb + ' MB too large)';
+        var fullErr = 'Could not save protected content (' + (st ? 'HTTP ' + st + ': ' : '') + det + ')' + hint;
+        setSupaContentStatus(false, fullErr);
+        toast(fullErr, 'error');
+        done(false, fullErr);
+      });
+    }
+    runTry(1);
+  }
+  window.__nflForceSaveContent = function (cb) {
+    if (!SRV) { pushCloudState(true); if (cb) cb(true); return; }
+    if (!OWNER && STATE.adminUnlocked) { try { OWNER = sessionStorage.getItem('nfl_owner_sess') || ''; } catch (ex) { } }
+    if (!STATE.adminUnlocked || !OWNER) {
+      toast('Log in to Admin with your Owner Password first.', 'error');
+      if (cb) cb(false, 'Not logged in');
+      return;
+    }
+    lastC = '';
+    var full = {
+      examPortals: getExamPortals(),
+      tests: STATE.tests.filter(function (t) { return !t.isPdfPaper || !!t.pdfUrl || (t.pdfDataUrl && t.pdfDataUrl.length <= 2600000); }),
+      liveClasses: STATE.liveClasses,
+      liveNotes: STATE.liveNotes,
+      socials: STATE.socials,
+      brand: STATE.brand,
+      slides: STATE.slides,
+      alerts: STATE.alerts,
+      subjects: STATE.subjects,
+      books: STATE.books,
+      careEmail: STATE.careEmail,
+      emailjsConfig: {
+        serviceId: (STATE.emailjsServiceId || EMAILJS_SERVICE_ID).trim(),
+        templateId: (STATE.emailjsTemplateId || EMAILJS_TEMPLATE_ID).trim(),
+        publicKey: (STATE.emailjsPublicKey || EMAILJS_PUBLIC_KEY).trim()
+      },
+      howToUse: STATE.howToUse,
+      testTypeInstructions: STATE.testTypeInstructions || getDefaultTestTypeInstructionsMap(),
+      customTabs: STATE.customTabs,
+      siteContent: STATE.siteContent || {},
+      featureFlags: STATE.featureFlags,
+      screenshotRules: STATE.screenshotRules,
+      apkUrl: STATE.apkUrl
+    };
+    toast('☁️ Syncing protected content to cloud...', 'info');
+    saveContent(full, !CONTENT_OK, true, cb);
+  };
   function paint2() { var e = $('v8Cont'); if (e) { e.textContent = !SRV ? '' : CONTENT_OK ? '✅ Test papers and app content are stored in the protected, owner-only row.' : '⚠️ Content is still in the shared row. Log in as admin with the owner password, then tap "Move content".'; e.style.color = CONTENT_OK ? '#0f766e' : '#b45309'; } }
   function wire() {
-    var mg = $('v8Mig'); if (mg && !mg.__w) { mg.__w = 1; mg.addEventListener('click', function () { if (!SRV) { toast('Activate Owner Lock first (steps above).', 'error'); return; } if (!STATE.adminUnlocked || !OWNER) { toast('Log in to the admin portal with your owner password first.', 'error'); return; } MIGRATE = true; toast('Moving content to protected storage...', 'info'); pushCloudState(false); }); }
+    var mg = $('v8Mig'); if (mg && !mg.__w) { mg.__w = 1; mg.addEventListener('click', function () { if (!SRV) { toast('Activate Owner Lock first (steps above).', 'error'); return; } if (!STATE.adminUnlocked || !OWNER) { toast('Log in to the admin portal with your owner password first.', 'error'); return; } MIGRATE = true; window.__nflForceSaveContent(); }); }
     var bk = $('v8Bk'); if (bk && !bk.__w) { bk.__w = 1; bk.addEventListener('click', function () { if (!SRV || !STATE.adminUnlocked || !OWNER) { toast('Log in to the admin portal with your owner password first.', 'error'); return; } rpc('nfl_owner_backups', { p_pass: OWNER }).then(function (l) { var el = $('v8BkList'); if (!l || !l.length) { el.textContent = 'No backups yet. The server keeps one every 10 minutes while the app is in use.'; return; } el.innerHTML = l.slice(0, 10).map(function (b) { return '<div class="row-between" style="font-size:12px;padding:4px 0;border-top:1px solid var(--border)"><span>' + esc(new Date(b.at).toLocaleString()) + '</span><button type="button" class="btn btn-sm btn-soft" data-v8r="' + b.id + '">Restore</button></div>'; }).join(''); }).catch(function () { toast('Could not load backups. Is the SQL installed?', 'error'); }); }); $('v8BkList').addEventListener('click', function (e) { var r = e.target.closest('[data-v8r]'); if (!r) return; dlg.confirm('Restore this backup of student, community and rating data? Newer changes will be replaced.', function () { rpc('nfl_owner_restore', { p_pass: OWNER, p_backup: Number(r.getAttribute('data-v8r')) }).then(function (ok) { toast(ok ? 'Backup restored.' : 'Restore failed.', ok ? 'success' : 'error'); if (ok) pullCloudState(true); }); }); }); }
   }
     var TOKEN = ''; try { TOKEN = localStorage.getItem('nfl_tok') || ''; } catch (e) { console.warn('[NFL]', e); }
