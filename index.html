@@ -1854,7 +1854,7 @@
     }
   </style>
   <!-- OneSignal Web Push SDK -->
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>(function(){var n=false;try{n=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}catch(e){}if(!n){var s=document.createElement('script');s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;document.head.appendChild(s);}})();</script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window._nflLastLinkedPushEmail = '';
@@ -3500,6 +3500,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         }, 4600);
       }
 
+      function nflOnce(k) { try { var x = 'nfl_ntf_' + k; if (localStorage.getItem(x)) return false; localStorage.setItem(x, '1'); return true; } catch (e) { return true; } }
       function triggerAppNotification(title, body, tag) {
         var item = {
           id: 'ntf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -4730,6 +4731,21 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         var qTextEl = document.getElementById('cbtQText');
         qNumEl.textContent = 'Question ' + localNum + '/' + secTotal;
         qTextEl.textContent = item.q;
+        var directImgSrc = (item && (item.img || item.image)) ? String(item.img || item.image).trim() : '';
+        var existingCbtImg = document.getElementById('nflCbtAutoImgBox');
+        if (directImgSrc) {
+          if (!existingCbtImg || existingCbtImg.getAttribute('data-src') !== directImgSrc) {
+            if (existingCbtImg) existingCbtImg.remove();
+            var cbtImgBox = document.createElement('div');
+            cbtImgBox.id = 'nflCbtAutoImgBox';
+            cbtImgBox.setAttribute('data-src', directImgSrc);
+            cbtImgBox.style.cssText = 'margin:8px 0 4px;border-radius:12px;overflow:hidden;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;';
+            cbtImgBox.innerHTML = '<img src="' + esc(directImgSrc) + '" alt="Clinical Question Diagram" style="max-width:100%;max-height:220px;display:block;margin:0 auto;object-fit:contain;" />';
+            qTextEl.insertAdjacentElement('afterend', cbtImgBox);
+          }
+        } else if (existingCbtImg) {
+          existingCbtImg.remove();
+        }
 
         if (animateSlide && qTextEl.parentNode) {
           qTextEl.parentNode.classList.remove('cbt-q-animate');
@@ -5354,7 +5370,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           if (t.liveStartAt && t.status === 'Upcoming' && now >= Number(t.liveStartAt)) {
             t.status = 'Live';
             changed = true;
-            triggerAppNotification('🔴 Live Test Started!', t.title + ' is now LIVE! Attempt before closing.', 'LIVE NOW');
+            if (nflOnce('live:' + t.title + ':' + t.liveStartAt)) triggerAppNotification('🔴 Live Test Started!', t.title + ' is now LIVE! Attempt before closing.', 'LIVE NOW');
           }
           if (t.testMode === 'Live' && !t.resultAnnounced && t.resultAt && now >= Number(t.resultAt)) {
             t.resultAnnounced = true;
@@ -5365,7 +5381,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
               STATE.solvedTests[sk].pendingResult = false;
               safeJsonSet(K.SOLVED, STATE.solvedTests);
             }
-            triggerAppNotification('🏆 Result Announced!', t.title + ' — Official Result & Answer Key are now live!', 'RESULT ANNOUNCED');
+            if (nflOnce('res:' + t.title + ':' + t.resultAt)) triggerAppNotification('🏆 Result Announced!', t.title + ' — Official Result & Answer Key are now live!', 'RESULT ANNOUNCED');
           }
         }
 
@@ -7093,7 +7109,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             renderTestsView();
             renderAdminPublishedTests();
             pushCloudState(false);
-            triggerAppNotification('🏆 Result Announced!', aTest.title + ' — Official Result & Answer Key are now live!', 'RESULT ANNOUNCED');
+            if (nflOnce('res:' + aTest.title + ':' + (aTest.resultAt||''))) triggerAppNotification('🏆 Result Announced!', aTest.title + ' — Official Result & Answer Key are now live!', 'RESULT ANNOUNCED');
             toast('Result announced live for "' + aTest.title + '"!', 'success');
             break;
           }
@@ -10421,7 +10437,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
 
       function getShareableLandingUrl() {
         try {
-          if (/^https?:\/\//i.test(window.location.href)) {
+          if (/^https?:\/\//i.test(window.location.href) && !/^https?:\/\/localhost/i.test(window.location.href)) {
             return window.location.href.split('?')[0].split('#')[0] + '?install=1';
           }
         } catch (e) { console.warn('[NFL]', e); }
@@ -13022,6 +13038,11 @@ try { (function nflV14AnalyticsAndImageMcqs() {
     }
   }
 
+  function getAutoQuestionImage(item) {
+    if (!item) return '';
+    return String(item.img || item.image || '').trim();
+  }
+
   // Track Marked Questions & Auto-Render Clinical Diagram inside Active CBT Question Screen
   var LAST_CAPTURED_MARKS = null;
   var LAST_CAPTURED_TITLE = '';
@@ -13208,7 +13229,7 @@ try { (function nflV14AnalyticsAndImageMcqs() {
     var imgSrc = getAutoQuestionImage(item);
     if (imgSrc) {
       var card = bodyEl.querySelector('.stack-sm > div');
-      if (card && card.children[1]) {
+      if (card && card.children[1] && !card.querySelector('img')) {
         var imgWrap = document.createElement('div');
         imgWrap.style.cssText = 'margin:6px 0;border-radius:10px;overflow:hidden;border:1.5px solid var(--border);background:#ffffff;text-align:center;';
         imgWrap.innerHTML = '<img src="' + esc(imgSrc) + '" alt="Clinical Diagram" style="max-width:100%;max-height:220px;display:block;margin:0 auto;"/>';
@@ -15109,5 +15130,629 @@ try {
 } catch (err) { console.warn('[NFL v16 Student Sync]', err); }
 </script>
 
+<script src="native-bridge.js" defer></script>
+
+
+
+
+
+
+
+<script id="nfl-plus">
+/* NFL Plus: NORCET 12 countdown, nursing toolkit, animations. Self-contained. */
+(function () {
+  if (window.__nflPlus) return; window.__nflPlus = 1;
+  var EXAM1 = new Date('2027-04-10T00:00:00+05:30'), EXAM2 = new Date('2027-04-30T00:00:00+05:30');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var rnd = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+  var dayKey = function (d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+
+  /* ---------- storage ---------- */
+  var S = { xp: 0, streak: 0, last: '', quizzes: 0, right: 0, asked: 0, known: {}, review: {}, sessions: 0, goalDay: '', goal: 0, wrong: {}, syl: {}, badges: {}, calcs: 0, perfect: 0, goalHit: 0 }, mem = null;
+  try { mem = JSON.parse(localStorage.getItem('nflp_v1') || 'null'); } catch (e) {}
+  if (mem) for (var k in mem) S[k] = mem[k];
+  function save() { try { checkBadges(); } catch (e) {} try { localStorage.setItem('nflp_v1', JSON.stringify(S)); } catch (e) {} }
+  function goalToday() { if (S.goalDay !== dayKey()) { S.goalDay = dayKey(); S.goal = 0; } return S.goal; }
+
+  /* ---------- icons (classic line style) ---------- */
+  var P = function (d) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var IC = {
+    links: P('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>'),
+    mist: P('<path d="M5 3v18M5 4h11l-2 4 2 4H5"/>'),
+    drugs: P('<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.500 8.500l6 6"/>'),
+    emerg: P('<path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.500v.5"/>'),
+    skills: P('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.500 12.500l2 2 4-4"/>'),
+    ref: P('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/>'),
+    plan: P('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'),
+    badge: P('<circle cx="12" cy="9" r="5"/><path d="M8.500 13.500L7 21l5-3 5 3-1.500-7.500"/>'),
+    quiz: P('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6"/>'),
+    cards: P('<rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3H20a1 1 0 0 1 1 1v11a1.5 1.5 0 0 1-1.5 1.5H17"/>'),
+    calc: P('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>'),
+    labs: P('<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/><path d="M8 15h8"/>'),
+    notes: P('<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>'),
+    focus: P('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'),
+    heart: P('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/><path d="M5 12h3l1.500-3 2.500 6 1.500-3H19"/>'),
+    close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
+    back: P('<path d="M15 5l-7 7 7 7"/>'),
+    flame: P('<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'),
+    star: P('<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/>')
+  };
+
+  /* ---------- content ---------- */
+  var QB = [
+    ['Which cranial nerve carries the motor part of the gag reflex?', ['Facial', 'Vagus', 'Hypoglossal', 'Accessory'], 1, 'The glossopharyngeal nerve is sensory and the vagus nerve is motor for the gag reflex.'],
+    ['Which is a late sign of raised intracranial pressure?', ['Restlessness', 'Widening pulse pressure with bradycardia', 'Mild headache', 'Nausea'], 1, 'Cushing triad: hypertension, bradycardia and irregular respiration.'],
+    ['Lack of which hormone causes diabetes insipidus?', ['Insulin', 'Aldosterone', 'ADH', 'Thyroxine'], 2, 'Low ADH gives large volumes of dilute urine and intense thirst.'],
+    ['Normal fetal heart rate is:', ['80 to 100', '100 to 120', '110 to 160', '170 to 200'], 2, 'Baseline of 110 to 160 beats per minute is normal.'],
+    ['Antidote for magnesium sulphate toxicity:', ['Calcium gluconate', 'Naloxone', 'Protamine', 'Vitamin K'], 0, 'Give calcium gluconate IV slowly. Watch reflexes and respiration.'],
+    ['First line drug for postpartum haemorrhage from uterine atony:', ['Oxytocin', 'Labetalol', 'Nifedipine', 'Salbutamol'], 0, 'Oxytocin contracts the uterus.'],
+    ['Koplik spots are seen in:', ['Rubella', 'Measles', 'Mumps', 'Chickenpox'], 1, 'Small white spots on the inner cheek are typical of measles.'],
+    ['Antidote for paracetamol poisoning:', ['N-acetylcysteine', 'Flumazenil', 'Atropine', 'Pralidoxime'], 0, 'N-acetylcysteine replenishes glutathione and protects the liver.'],
+    ['Antidote for heparin:', ['Vitamin K', 'Protamine sulphate', 'Naloxone', 'Atropine'], 1, 'Protamine sulphate neutralises heparin. Vitamin K is for warfarin.'],
+    ['Antidote for opioid overdose:', ['Flumazenil', 'Naloxone', 'Atropine', 'Digoxin Fab'], 1, 'Naloxone is an opioid antagonist.'],
+    ['Antidote for benzodiazepine overdose:', ['Naloxone', 'Flumazenil', 'Protamine', 'Calcium gluconate'], 1, 'Flumazenil reverses benzodiazepines.'],
+    ['Normal serum potassium:', ['2.5 to 3.0', '3.5 to 5.0', '5.5 to 6.5', '6.5 to 7.5'], 1, 'Normal range is 3.5 to 5.0 mEq/L.'],
+    ['Normal arterial blood pH:', ['7.00 to 7.20', '7.35 to 7.45', '7.50 to 7.60', '6.80 to 7.00'], 1, 'Arterial pH 7.35 to 7.45.'],
+    ['Hormone responsible for the milk ejection reflex:', ['Prolactin', 'Oxytocin', 'Estrogen', 'Progesterone'], 1, 'Prolactin makes milk and oxytocin ejects it.'],
+    ['Drug of choice in anaphylaxis:', ['Adrenaline IM', 'Hydrocortisone oral', 'Salbutamol oral', 'Paracetamol'], 0, 'Intramuscular adrenaline first, then supportive care.'],
+    ['Maximum score on the Glasgow Coma Scale:', ['10', '12', '15', '20'], 2, 'GCS ranges from 3 to 15.'],
+    ['Deficiency of which vitamin causes night blindness?', ['Vitamin A', 'Vitamin C', 'Vitamin D', 'Vitamin K'], 0, 'Vitamin A is needed for rhodopsin in the retina.'],
+    ['Normal adult respiratory rate per minute:', ['6 to 10', '12 to 20', '25 to 35', '40 to 50'], 1, 'Normal is 12 to 20 breaths per minute.'],
+    ['Chvostek and Trousseau signs indicate:', ['Hypocalcaemia', 'Hyperkalaemia', 'Hypernatraemia', 'Hypoglycaemia'], 0, 'Both signs show neuromuscular irritability in low calcium.'],
+    ['Which vaccine is given at birth under the Indian schedule?', ['MMR', 'BCG', 'DPT', 'Typhoid'], 1, 'BCG, OPV zero dose and Hepatitis B birth dose are given at birth.']
+  ];
+  var FC = [
+    ['Heparin antidote', 'Protamine sulphate'], ['Warfarin antidote', 'Vitamin K (phytonadione)'], ['Paracetamol antidote', 'N-acetylcysteine'],
+    ['Opioid antidote', 'Naloxone'], ['Benzodiazepine antidote', 'Flumazenil'], ['Digoxin toxicity antidote', 'Digoxin immune Fab'],
+    ['Organophosphate poisoning antidote', 'Atropine with pralidoxime'], ['Magnesium sulphate antidote', 'Calcium gluconate'],
+    ['Iron poisoning antidote', 'Deferoxamine'], ['Methotrexate antidote', 'Leucovorin (folinic acid)'],
+    ['Glasgow Coma Scale range', '3 to 15. Eye 4, Verbal 5, Motor 6'], ['Good APGAR score', '7 to 10'],
+    ['Normal ICP', '5 to 15 mmHg'], ['Normal CVP', '2 to 6 mmHg'], ['Normal serum sodium', '135 to 145 mEq/L'],
+    ['Normal serum calcium', '8.5 to 10.5 mg/dL'], ['Normal adult urine output', 'At least 0.5 mL/kg/hour'],
+    ['Four stages of labour', '1: onset to full dilation. 2: full dilation to birth. 3: placenta delivery. 4: first 1 to 2 hours recovery'],
+    ['Pairs of cranial nerves', '12'], ['Rule of nines, adult burns', 'Head 9, each arm 9, chest 18, back 18, each leg 18, perineum 1'],
+    ['Vaccines at birth (India)', 'BCG, OPV zero dose, Hepatitis B birth dose'], ['Beck triad (cardiac tamponade)', 'Hypotension, raised JVP, muffled heart sounds']
+  ];
+  var LABS = [
+    ['Heart rate (adult)', '60 to 100 /min'], ['Blood pressure (adult)', 'Below 120/80 mmHg'], ['Respiratory rate (adult)', '12 to 20 /min'],
+    ['Temperature', '36.5 to 37.5 C (97.7 to 99.5 F)'], ['SpO2', '95 to 100 %'], ['Newborn heart rate', '120 to 160 /min'], ['Newborn respiratory rate', '30 to 60 /min'],
+    ['Fetal heart rate', '110 to 160 /min'], ['pH (arterial)', '7.35 to 7.45'], ['PaCO2', '35 to 45 mmHg'], ['HCO3', '22 to 26 mEq/L'], ['PaO2', '80 to 100 mmHg'],
+    ['Sodium', '135 to 145 mEq/L'], ['Potassium', '3.5 to 5.0 mEq/L'], ['Calcium (total)', '8.5 to 10.5 mg/dL'], ['Magnesium', '1.5 to 2.5 mg/dL'], ['Chloride', '98 to 106 mEq/L'],
+    ['Haemoglobin male', '13 to 17 g/dL'], ['Haemoglobin female', '12 to 15 g/dL'], ['WBC count', '4,000 to 11,000 /uL'], ['Platelets', '1.5 to 4.0 lakh /uL'],
+    ['Fasting glucose', '70 to 100 mg/dL'], ['HbA1c (non diabetic)', 'Below 5.7 %'], ['Creatinine', '0.6 to 1.2 mg/dL'], ['Blood urea nitrogen', '7 to 20 mg/dL'],
+    ['Total bilirubin', '0.3 to 1.2 mg/dL'], ['INR (no anticoagulant)', 'About 1.0'], ['Intracranial pressure', '5 to 15 mmHg'], ['Central venous pressure', '2 to 6 mmHg'], ['CSF pressure', '70 to 180 mm H2O']
+  ];
+  var NOTES = [
+    ['MONA (chest pain)', 'Morphine, Oxygen if hypoxic, Nitroglycerin, Aspirin.'], ['FAST (stroke)', 'Face drooping, Arm weakness, Speech difficulty, Time to call for help.'],
+    ['RACE (fire)', 'Rescue, Alarm, Confine, Extinguish.'], ['PASS (extinguisher)', 'Pull, Aim, Squeeze, Sweep.'], ['APGAR', 'Appearance, Pulse, Grimace, Activity, Respiration. Each scores 0 to 2.'],
+    ['SBAR handover', 'Situation, Background, Assessment, Recommendation.'], ['ABCDE assessment', 'Airway, Breathing, Circulation, Disability, Exposure.'],
+    ['Five rights of medication', 'Right patient, drug, dose, route and time. Document after giving.'], ['TORCH infections', 'Toxoplasmosis, Other (syphilis, varicella), Rubella, Cytomegalovirus, Herpes.'],
+    ['Cushing triad', 'Hypertension with wide pulse pressure, bradycardia, irregular respirations. Raised ICP.'], ['6 Ps of compartment syndrome', 'Pain, Pallor, Paraesthesia, Paralysis, Pulselessness, Poikilothermia.'],
+    ['Adult CPR', '30 compressions to 2 breaths. Rate 100 to 120 per minute. Depth at least 5 cm. Allow full recoil.'], ['Pre-eclampsia', 'BP 140/90 or more after 20 weeks with proteinuria or organ involvement.'],
+    ['DOPE (ventilated patient worsens)', 'Displacement, Obstruction, Pneumothorax, Equipment failure.'], ['Signs of hypocalcaemia', 'Chvostek sign, Trousseau sign, tingling, tetany.'],
+    ['SOAPIE charting', 'Subjective, Objective, Assessment, Planning, Implementation, Evaluation.']
+  ];
+
+  var DRUGS = [
+    ['Paracetamol', 'Analgesic, antipyretic', 'Fever and mild pain', 'Adult maximum 4 g per day. Overdose damages the liver. Antidote: N-acetylcysteine.'],
+    ['Aspirin', 'Antiplatelet, NSAID', 'MI, stroke prevention, pain', 'Can cause gastric bleeding. Give with food. Avoid in children with viral illness (Reye syndrome).'],
+    ['Atropine', 'Anticholinergic', 'Bradycardia, organophosphate poisoning, pre-op', 'Dry mouth, fast pulse, urine retention, blurred vision. Avoid in glaucoma.'],
+    ['Adrenaline', 'Catecholamine', 'Anaphylaxis, cardiac arrest', 'In anaphylaxis give IM in the outer mid thigh. Watch pulse and BP. Extravasation can cause tissue death.'],
+    ['Furosemide', 'Loop diuretic', 'Oedema, heart failure', 'Watch for low potassium, low BP and dehydration. Weigh daily. Fast IV push can cause hearing loss.'],
+    ['Digoxin', 'Cardiac glycoside', 'Heart failure, atrial fibrillation', 'Count apical pulse for 1 full minute. Hold if pulse is below 60. Toxicity: nausea, vomiting, yellow-green halos. Keep potassium normal.'],
+    ['Regular insulin', 'Short acting insulin', 'High blood sugar, DKA', 'Only insulin that can be given IV. Rotate sites. Watch for hypoglycaemia: sweating, shaking, confusion.'],
+    ['Metformin', 'Biguanide', 'Type 2 diabetes', 'Take with meals. Risk of lactic acidosis. Hold before contrast scans and in kidney failure.'],
+    ['Heparin', 'Anticoagulant', 'DVT, PE, MI', 'Monitor aPTT. Watch for bleeding. Antidote: protamine sulphate.'],
+    ['Warfarin', 'Oral anticoagulant', 'Clot prevention', 'Monitor INR. Keep vitamin K intake steady. Antidote: vitamin K.'],
+    ['Morphine', 'Opioid analgesic', 'Severe pain, MI', 'Check respiratory rate first and hold if below 12. Causes constipation. Antidote: naloxone.'],
+    ['Diazepam', 'Benzodiazepine', 'Seizures, anxiety, alcohol withdrawal', 'Sedation and respiratory depression. Do not mix with other sedatives. Antidote: flumazenil.'],
+    ['Phenytoin', 'Antiepileptic', 'Seizures', 'Gum overgrowth. Therapeutic level 10 to 20 mcg/mL. IV: give slowly, flush with normal saline, not dextrose.'],
+    ['Magnesium sulphate', 'Anticonvulsant', 'Eclampsia, pre-eclampsia', 'Check knee jerk, respiratory rate (12 or more) and urine output (30 mL per hour or more). Antidote: calcium gluconate.'],
+    ['Oxytocin', 'Uterotonic', 'Labour induction, postpartum haemorrhage', 'Monitor contractions and fetal heart rate. Never give as rapid IV push. Risk of water intoxication.'],
+    ['Salbutamol', 'Short acting beta agonist', 'Asthma, COPD', 'Fast pulse, tremor and low potassium. Give it before a steroid inhaler.'],
+    ['Ceftriaxone', 'Cephalosporin antibiotic', 'Serious bacterial infections', 'Ask about penicillin allergy. Do not mix with calcium solutions in newborns.'],
+    ['Gentamicin', 'Aminoglycoside antibiotic', 'Gram negative infections', 'Toxic to kidneys and ears. Check creatinine and peak and trough levels. Keep well hydrated.'],
+    ['Amoxicillin', 'Penicillin antibiotic', 'Respiratory, ear and urinary infections', 'Ask about allergy first. Complete the full course. Rash or swelling needs immediate attention.'],
+    ['Omeprazole', 'Proton pump inhibitor', 'GERD, peptic ulcer', 'Give 30 minutes before breakfast. Long use can lower magnesium and vitamin B12.'],
+    ['Ondansetron', '5-HT3 antiemetic', 'Nausea and vomiting', 'Headache and constipation. Can prolong the QT interval.'],
+    ['Dexamethasone', 'Corticosteroid', 'Brain oedema, inflammation, fetal lung maturity', 'Raises blood sugar and infection risk. Never stop suddenly after long use.'],
+    ['Nifedipine', 'Calcium channel blocker', 'Hypertension, preterm labour', 'Headache, low BP, ankle swelling. Avoid grapefruit juice.'],
+    ['Labetalol', 'Alpha and beta blocker', 'Hypertension in pregnancy', 'Check pulse and BP before each dose. Hold if heart rate is low. Use caution in asthma.'],
+    ['Enalapril', 'ACE inhibitor', 'Hypertension, heart failure', 'Dry cough, high potassium, angioedema. Not safe in pregnancy.'],
+    ['Atenolol', 'Beta blocker', 'Hypertension, angina', 'Check pulse and BP before giving. Hold if pulse is below 60. Can hide signs of low blood sugar.'],
+    ['Nitroglycerin', 'Vasodilator', 'Angina', 'Sublingual dose: sit the patient down. Headache and low BP are common. Keep in the original dark glass bottle.'],
+    ['Spironolactone', 'Potassium sparing diuretic', 'Heart failure, ascites', 'Risk of high potassium. Avoid potassium supplements and salt substitutes.'],
+    ['Levothyroxine', 'Thyroid hormone', 'Hypothyroidism', 'Take on an empty stomach in the morning. Report palpitations, chest pain and weight loss.']
+  ];
+  var EMERG = [
+    ['Adult CPR (BLS)', ['Check that the scene is safe.', 'Tap the shoulders and shout. Is the person responding?', 'Shout for help. Check breathing and pulse for no more than 10 seconds.', 'Call emergency services (112) and send for an AED.', 'Start 30 chest compressions: centre of chest, 5 to 6 cm deep, 100 to 120 per minute, full recoil.', 'Give 2 rescue breaths of 1 second each if trained.', 'Attach the AED as soon as it arrives and follow its voice prompts.', 'Continue until help arrives or the person recovers.']],
+    ['Using an AED', ['Switch the AED on.', 'Bare the chest and dry it if wet.', 'Place pads: upper right chest and lower left side.', 'Let the AED analyse. Nobody should touch the person.', 'If a shock is advised, call clear and press the shock button.', 'Restart CPR straight away for 2 minutes, then follow the next prompt.']],
+    ['Choking adult', ['Ask: are you choking? If they cannot cough or speak, act now.', 'Give 5 firm back blows between the shoulder blades.', 'Give 5 abdominal thrusts (Heimlich) from behind.', 'Alternate back blows and thrusts.', 'If the person becomes unresponsive, call for help and start CPR.']],
+    ['Anaphylaxis', ['Remove the trigger and call for help.', 'Give adrenaline IM into the outer mid thigh. Adult dose is 0.5 mg (0.5 mL of 1 in 1000). Child dose is 0.01 mg per kg.', 'Lay the person flat with legs raised. Sit up if breathing is hard.', 'Give high flow oxygen and start IV fluids.', 'Repeat adrenaline after 5 minutes if there is no improvement.', 'Monitor airway, breathing and BP. Shift to hospital even if better.']],
+    ['Low blood sugar', ['Check blood glucose if possible.', 'If awake and able to swallow: give 15 g fast sugar (3 teaspoons sugar or glucose).', 'Recheck after 15 minutes. Repeat if still low.', 'Follow with a snack containing starch.', 'If unconscious: nothing by mouth. Give IV dextrose or IM glucagon as per protocol.', 'Record the event and inform the doctor.']],
+    ['Seizure', ['Note the time it started.', 'Protect the head and move hard objects away.', 'Do not hold the person down. Do not put anything in the mouth.', 'Loosen tight clothes around the neck.', 'When jerking stops, turn the person to the recovery position.', 'Give oxygen. Call emergency help if it lasts more than 5 minutes or repeats.', 'Give anticonvulsant as ordered. Record duration and type.']],
+    ['Burns first aid', ['Stop the burning process and remove from danger.', 'Cool the burn under running water for 20 minutes.', 'Remove rings, watches and loose clothing near the burn.', 'Cover loosely with a clean non fluffy cloth. No ice, butter or toothpaste.', 'Estimate the burn area with the rule of nines.', 'Start IV fluids if the burn is large. Shift to a burn centre.']],
+    ['Snake bite', ['Keep the person calm and still.', 'Keep the bitten limb at heart level and immobilise it.', 'Remove rings and tight clothing.', 'Do not cut, suck or apply a tourniquet.', 'Shift to hospital quickly for anti snake venom and monitoring.']]
+  ];
+  var SKILLS = [
+    ['Hand hygiene (WHO 5 moments)', ['Before touching a patient.', 'Before a clean or aseptic procedure.', 'After exposure to body fluid.', 'After touching a patient.', 'After touching patient surroundings.', 'Alcohol rub takes 20 to 30 seconds. Soap and water takes 40 to 60 seconds.']],
+    ['IV cannulation', ['Check the order and the patient identity. Explain the procedure.', 'Perform hand hygiene and collect all equipment.', 'Choose a vein, starting with the most distal site.', 'Apply the tourniquet 10 to 15 cm above the site.', 'Clean the skin and let it air dry.', 'Insert with bevel up at 15 to 30 degrees until flashback shows.', 'Advance the cannula, withdraw the needle, release the tourniquet.', 'Secure with a dressing and flush with normal saline.', 'Label with date and time. Document the procedure.']],
+    ['Urinary catheterisation (female)', ['Explain, provide privacy and take consent.', 'Position dorsal recumbent with knees bent.', 'Perform hand hygiene and prepare a sterile field.', 'Clean the meatus front to back with antiseptic.', 'Lubricate the catheter and insert gently about 5 to 7 cm until urine flows.', 'Advance 1 to 2 cm more and inflate the balloon as per the label.', 'Connect to a closed drainage bag and secure to the thigh.', 'Keep the bag below bladder level. Document colour and amount of urine.']],
+    ['Ryle tube insertion', ['Explain and position the patient in semi Fowler position.', 'Measure nose to ear to xiphoid process and mark the tube.', 'Lubricate the tip and pass through the nostril.', 'Ask the patient to swallow sips of water as you advance.', 'Check placement: aspirate stomach content and test pH (acidic).', 'X-ray is the gold standard when in doubt.', 'Secure the tube and record the length at the nostril.']],
+    ['Oxygen delivery devices', ['Nasal cannula: 1 to 6 L per minute, about 24 to 44 percent.', 'Simple face mask: 5 to 10 L per minute, about 40 to 60 percent.', 'Venturi mask: fixed 24 to 60 percent, used in COPD.', 'Non rebreather mask: 10 to 15 L per minute, about 60 to 90 percent.']],
+    ['Blood transfusion care', ['Verify the order and consent. Two nurses check the blood bag and patient identity.', 'Start within 30 minutes of collecting from the blood bank.', 'Use a blood set with a filter and only normal saline.', 'Take baseline vitals. Run slowly for the first 15 minutes and stay with the patient.', 'Complete the bag within 4 hours.', 'If fever, chills, rash or breathlessness occur: stop the transfusion, keep the vein open with saline and inform the doctor.']],
+    ['Intramuscular injection sites', ['Ventrogluteal: preferred site for adults, up to 3 mL.', 'Deltoid: small volumes only, up to 1 mL.', 'Vastus lateralis: preferred in infants and small children.', 'Avoid the dorsogluteal site because of sciatic nerve injury risk.', 'Needle angle is 90 degrees. Aspirate only if your protocol says so.']]
+  ];
+  var REF = {
+    'Bio-medical waste': [['Yellow bag', 'Human anatomical waste, soiled dressings, expired medicines, chemical waste'], ['Red bag', 'Contaminated recyclable plastic: IV sets, catheters, urine bags, syringes without needles, gloves'], ['White (translucent) container', 'Waste sharps: needles, blades. Puncture proof container'], ['Blue container', 'Glassware, vials, metallic body implants']],
+    'Immunisation (India)': [['Birth', 'BCG, OPV zero dose, Hepatitis B birth dose'], ['6 weeks', 'OPV 1, Pentavalent 1, Rotavirus 1, fIPV 1, PCV 1'], ['10 weeks', 'OPV 2, Pentavalent 2, Rotavirus 2'], ['14 weeks', 'OPV 3, Pentavalent 3, Rotavirus 3, fIPV 2, PCV 2'], ['9 to 12 months', 'MR 1, fIPV 3, PCV booster, JE 1 where advised, Vitamin A first dose'], ['16 to 24 months', 'MR 2, DPT booster 1, OPV booster, JE 2, Vitamin A every 6 months'], ['5 to 6 years', 'DPT booster 2'], ['10 and 16 years', 'Td'], ['Pregnancy', 'Td as per the schedule']],
+    'Milestones': [['Social smile', 'About 2 months'], ['Holds head steady', '3 to 4 months'], ['Reaches and grasps', '4 to 5 months'], ['Sits without support', '6 to 8 months'], ['Crawls', '8 to 10 months'], ['Stands with support', '9 to 10 months'], ['Walks alone', '12 to 15 months'], ['First words', '10 to 14 months'], ['Two word sentences', 'About 2 years'], ['Toilet training', '2 to 3 years']],
+    'Isolation': [['Airborne', 'TB, measles, chickenpox. N95 mask and negative pressure room'], ['Droplet', 'Influenza, mumps, pertussis, meningococcus. Surgical mask within 1 metre'], ['Contact', 'MRSA, scabies, C. difficile. Gloves and gown. Use soap and water for C. difficile']],
+    'Positions': [['Fowler', 'Head raised 45 to 60 degrees. Breathing difficulty, meals'], ['Semi Fowler', 'Head raised 30 to 45 degrees. Tube feeding, post surgery'], ['Trendelenburg', 'Head down. Hypotension, central line placement'], ['Sims', 'Left side with upper leg bent. Enema, rectal exam'], ['Lithotomy', 'Back with legs in stirrups. Pelvic exam, delivery'], ['Dorsal recumbent', 'Back with knees bent. Perineal care, catheterisation'], ['Knee chest', 'Kneeling with chest down. Rectal and pelvic exam'], ['Prone', 'Face down. Back wounds, hip extension']],
+    'Abbreviations': [['OD', 'Once a day'], ['BD', 'Twice a day'], ['TDS', 'Three times a day'], ['QID', 'Four times a day'], ['SOS or PRN', 'When needed'], ['STAT', 'Immediately'], ['HS', 'At bedtime'], ['AC', 'Before meals'], ['PC', 'After meals'], ['NPO', 'Nothing by mouth'], ['IV', 'Intravenous'], ['IM', 'Intramuscular'], ['SC', 'Subcutaneous'], ['PO', 'By mouth'], ['SL', 'Sublingual'], ['I and O', 'Intake and output'], ['ROM', 'Range of motion'], ['DNR', 'Do not resuscitate'], ['BMI', 'Body mass index'], ['TPR', 'Temperature, pulse, respiration']]
+  };
+  var SYL = [
+    ['Medical Surgical Nursing', ['Cardiovascular', 'Respiratory', 'Gastrointestinal', 'Renal and urinary', 'Neurological', 'Endocrine', 'Musculoskeletal', 'Blood and cancer', 'Burns and emergency']],
+    ['Obstetrics and Gynaecology', ['Antenatal care', 'Labour and delivery', 'Postnatal care', 'Pregnancy complications', 'Newborn care', 'Gynaecology and family planning']],
+    ['Paediatric Nursing', ['Growth and development', 'Newborn problems', 'Immunisation', 'Common childhood illness', 'Paediatric emergencies']],
+    ['Pharmacology', ['Autonomic drugs', 'Heart drugs', 'Antibiotics', 'CNS drugs', 'Hormone drugs', 'Drug calculation']],
+    ['Mental Health Nursing', ['Therapeutic communication', 'Mood disorders', 'Schizophrenia', 'Anxiety and OCD', 'Substance use', 'Psychiatric emergencies']],
+    ['Community Health Nursing', ['Epidemiology', 'National health programmes', 'Environmental health', 'Communicable diseases', 'Vital statistics']],
+    ['Nursing Foundations', ['Fundamentals and procedures', 'Nursing process', 'Infection control', 'Vital signs', 'First aid']],
+    ['Anatomy and Physiology', ['Heart and lungs', 'Nervous system', 'Digestive and endocrine', 'Muscles bones and skin']],
+    ['Management and Research', ['Nursing administration', 'Education methods', 'Research and statistics', 'Ethics and law']]
+  ];
+  var LEVELS = [[0, 'Student Nurse'], [150, 'Staff Nurse'], [400, 'Senior Staff Nurse'], [900, 'Nursing Officer'], [1800, 'Senior Nursing Officer'], [3500, 'Chief Nursing Officer']];
+  var BADGES = [
+    ['first', 'First Steps', 'Finish your first daily quiz', function (s) { return s.quizzes >= 1; }],
+    ['perfect', 'Perfect Five', 'Score full marks in a quiz', function (s) { return s.perfect >= 1; }],
+    ['s3', 'Three Day Streak', 'Practise 3 days in a row', function (s) { return s.streak >= 3; }],
+    ['s7', 'Week Warrior', 'Keep a 7 day streak', function (s) { return s.streak >= 7; }],
+    ['xp', 'Rising Star', 'Earn 500 XP', function (s) { return s.xp >= 500; }],
+    ['cards', 'Memory Master', 'Mark 15 flashcards as known', function (s) { return Object.keys(s.known).length >= 15; }],
+    ['focus', 'Deep Focus', 'Finish 5 study sessions', function (s) { return s.sessions >= 5; }],
+    ['goal', 'Goal Getter', 'Reach the 20 question daily goal', function (s) { return s.goalHit >= 1; }],
+    ['calc', 'Calculator Pro', 'Use the calculators 10 times', function (s) { return s.calcs >= 10; }],
+    ['syl', 'Syllabus Climber', 'Tick 20 syllabus topics', function (s) { return Object.keys(s.syl).length >= 20; }]
+  ];
+
+  /* ---------- styles ---------- */
+  var css = '\
+#nfp-strip{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;background:linear-gradient(100deg,#0b2545,#163e73,#0b2545);background-size:200% 100%;animation:nfpShine 8s linear infinite;color:#f6e7bf;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;letter-spacing:.2px}\
+#nfp-strip b{color:#fff;font-variant-numeric:tabular-nums}\
+@keyframes nfpShine{to{background-position:-200% 0}}\
+#nfp-fab{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:90;width:54px;height:54px;border-radius:50%;border:2px solid #d9b45e;background:#0b2545;color:#f6e7bf;display:grid;place-items:center;box-shadow:0 6px 18px rgba(11,37,69,.35);cursor:pointer;animation:nfpPulse 2.6s ease-in-out infinite}\
+body:not(.is-home-view) #nfp-fab,body:not(.is-home-view) #nfp-strip{display:none}\
+@keyframes nfpPulse{0%,100%{box-shadow:0 6px 18px rgba(11,37,69,.35),0 0 0 0 rgba(217,180,94,.55)}50%{box-shadow:0 6px 18px rgba(11,37,69,.35),0 0 0 12px rgba(217,180,94,0)}}\
+#nfp-ov{position:fixed;inset:0;z-index:2147483000;display:none;background:var(--nb);color:var(--ni);overflow:hidden;--nb:#f7f2e8;--nc:#fffdf8;--ni:#1d2433;--nm:#6b6556;--nl:#e3d7bd;--nn:#0b2545;--ng:#b8892b;--ok:#1d7a3a;--no:#b3261e;font:16px/1.5 Georgia,"Times New Roman",serif}\
+#nfp-ov[data-dark="1"]{--nb:#0e1726;--nc:#16233a;--ni:#f1ead7;--nm:#a9b4c6;--nl:#2b3d5c;--nn:#d9b45e;--ng:#d9b45e;--ok:#5fd08a;--no:#ff8a80}\
+#nfp-ov.on{display:flex;flex-direction:column;animation:nfpIn .35s ease both}\
+@keyframes nfpIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}\
+.nfp-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0b2545;color:#f6e7bf;border-bottom:3px solid #b8892b}\
+.nfp-top h2{margin:0;font:600 20px/1.2 "Playfair Display",Georgia,serif;flex:1;letter-spacing:.3px}\
+.nfp-top button{background:transparent;border:1px solid #b8892b;color:#f6e7bf;border-radius:8px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}\
+.nfp-body{flex:1;overflow:auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}\
+.nfp-wrap{max-width:640px;margin:0 auto}\
+.nfp-card{background:var(--nc);border:1px solid var(--nl);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 rgba(184,137,43,.25)}\
+.nfp-up{opacity:0;animation:nfpUp .5s ease forwards}\
+@keyframes nfpUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}\
+.nfp-h{font:600 18px/1.3 "Playfair Display",Georgia,serif;margin:0 0 8px;color:var(--nn)}\
+.nfp-sub{color:var(--nm);font:14px/1.4 system-ui,sans-serif;margin:0 0 10px}\
+.nfp-hero{background:linear-gradient(135deg,#0b2545,#163e73);color:#f6e7bf;border:1px solid #b8892b;text-align:center;position:relative;overflow:hidden}\
+.nfp-hero:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(217,180,94,.18),transparent 30%);animation:nfpSpin 9s linear infinite}\
+.nfp-hero>*{position:relative}@keyframes nfpSpin{to{transform:rotate(360deg)}}\
+.nfp-cd{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}\
+.nfp-cd div{min-width:62px;background:rgba(255,255,255,.08);border:1px solid rgba(217,180,94,.6);border-radius:10px;padding:8px 4px}\
+.nfp-cd b{display:block;font:700 26px/1.1 "Playfair Display",Georgia,serif;font-variant-numeric:tabular-nums;color:#fff}\
+.nfp-cd span{font:11px system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#e9d39a}\
+.nfp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}\
+.nfp-tile{background:var(--nc);border:1px solid var(--nl);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;color:var(--nn);transition:transform .18s,box-shadow .18s,border-color .18s;font:inherit}\
+.nfp-tile:active{transform:scale(.96)}.nfp-tile:hover{border-color:var(--ng);box-shadow:0 4px 14px rgba(184,137,43,.25)}\
+.nfp-tile div{font:600 15px/1.3 "Playfair Display",Georgia,serif;margin-top:6px;color:var(--ni)}.nfp-tile small{display:block;font:12px system-ui,sans-serif;color:var(--nm)}\
+.nfp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}\
+.nfp-stats b{display:block;font:700 22px "Playfair Display",Georgia,serif;color:var(--nn)}.nfp-stats span{font:12px system-ui,sans-serif;color:var(--nm)}\
+.nfp-btn{font:600 15px system-ui,sans-serif;border-radius:10px;padding:12px 16px;min-height:46px;border:1px solid var(--nn);background:var(--nc);color:var(--nn);cursor:pointer;transition:transform .15s}\
+.nfp-btn:active{transform:scale(.97)}.nfp-btn.pri{background:var(--nn);color:var(--nb);border-color:var(--ng)}\
+.nfp-row{display:flex;gap:8px;flex-wrap:wrap}.nfp-row>*{flex:1}\
+.nfp-opt{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border-radius:10px;border:1px solid var(--nl);background:var(--nc);color:var(--ni);font:15px/1.4 system-ui,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s}\
+.nfp-opt:active{transform:scale(.98)}.nfp-opt.ok{border-color:var(--ok);background:rgba(29,122,58,.12);animation:nfpPop .35s}.nfp-opt.no{border-color:var(--no);background:rgba(179,38,30,.1);animation:nfpShake .35s}\
+@keyframes nfpPop{50%{transform:scale(1.03)}}@keyframes nfpShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}\
+.nfp-bar{height:8px;border-radius:6px;background:var(--nl);overflow:hidden;margin:8px 0}.nfp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ng),var(--nn));width:0;transition:width .5s ease}\
+.nfp-in{width:100%;padding:11px;border:1px solid var(--nl);border-radius:8px;background:var(--nc);color:var(--ni);font:16px system-ui,sans-serif;margin:4px 0 8px}\
+.nfp-lbl{font:600 13px system-ui,sans-serif;color:var(--nm)}\
+.nfp-res{margin-top:10px;padding:12px;border-left:4px solid var(--ng);background:rgba(184,137,43,.1);border-radius:6px;font:600 16px/1.4 system-ui,sans-serif;animation:nfpUp .35s both}\
+.nfp-flip{perspective:900px;height:210px;margin-bottom:12px}.nfp-fi{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d;cursor:pointer}\
+.nfp-flip.f .nfp-fi{transform:rotateY(180deg)}\
+.nfp-fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid var(--ng);border-radius:14px;background:var(--nc);display:grid;place-items:center;padding:18px;text-align:center;font:600 20px/1.35 "Playfair Display",Georgia,serif}\
+.nfp-fc.bk{transform:rotateY(180deg);background:#0b2545;color:#f6e7bf}\
+.nfp-tabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px;padding-bottom:4px}.nfp-tabs button{flex:none;font:600 13px system-ui,sans-serif;padding:8px 12px;border-radius:20px;border:1px solid var(--nl);background:var(--nc);color:var(--ni);cursor:pointer}\
+.nfp-tabs button.a{background:var(--nn);color:var(--nb);border-color:var(--ng)}\
+.nfp-tr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--nl);font:15px/1.4 system-ui,sans-serif}.nfp-tr b{text-align:right;color:var(--nn)}\
+.nfp-ring{width:190px;height:190px;margin:6px auto;position:relative}.nfp-ring svg{transform:rotate(-90deg)}.nfp-ring div{position:absolute;inset:0;display:grid;place-items:center;font:700 40px "Playfair Display",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--nn)}\
+.nfp-note{font:12px/1.4 system-ui,sans-serif;color:var(--nm);margin-top:10px}\
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}\
+.nfp-sum{display:flex;justify-content:space-between;padding:14px 16px;cursor:pointer;font:600 16px "Playfair Display",Georgia,serif;color:var(--nn)}details[open] .nfp-sum{border-bottom:1px solid var(--nl);margin-bottom:8px}\
+.nfp-chk{display:flex;gap:12px;align-items:center;padding:10px 0;font:15px system-ui,sans-serif;cursor:pointer}.nfp-chk input{width:22px;height:22px;accent-color:var(--nn)}\
+.nfp-step{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin-bottom:8px;padding:12px;border:1px solid var(--nl);border-radius:10px;background:var(--nc);color:var(--ni);font:15px/1.45 system-ui,sans-serif;cursor:pointer;transition:background .25s,border-color .25s}\
+.nfp-no{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ng);display:grid;place-items:center;font:700 13px system-ui,sans-serif;color:var(--nn);transition:all .25s}\
+.nfp-step.d{border-color:var(--ok);background:rgba(29,122,58,.1);text-decoration:line-through;opacity:.8}.nfp-step.d .nfp-no{background:var(--ok);border-color:var(--ok);color:#fff}\
+@media (prefers-reduced-motion:reduce){#nfp-strip,#nfp-fab,.nfp-hero:before{animation:none}.nfp-up,#nfp-ov.on{animation:none;opacity:1}.nfp-fi{transition:none}}';
+  var st = document.createElement('style'); st.id = 'nfp-css'; st.textContent = css; document.head.appendChild(st);
+  try { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap'; document.head.appendChild(fl); } catch (e) {}
+
+  /* ---------- countdown ---------- */
+  function cfg() { try { return window.__nflCtlGet ? window.__nflCtlGet() : {}; } catch (e) { return {}; } }
+  function dates() { var x = cfg().exam || {}, a = x.s1 ? new Date(x.s1 + 'T00:00:00+05:30') : EXAM1, b = x.s2 ? new Date(x.s2 + 'T00:00:00+05:30') : EXAM2; return [isNaN(a) ? EXAM1 : a, isNaN(b) ? EXAM2 : b]; }
+  function target() { var d = dates(), n = new Date(); return n < d[0] ? { d: d[0], n: 'Stage I' } : { d: d[1], n: 'Stage II' }; }
+  function parts() { var t = target(), ms = Math.max(0, t.d - new Date()); return { t: t, dd: Math.floor(ms / 864e5), hh: Math.floor(ms / 36e5) % 24, mm: Math.floor(ms / 6e4) % 60, ss: Math.floor(ms / 1e3) % 60, done: ms === 0 }; }
+  var strip = document.createElement('div'); strip.id = 'nfp-strip'; strip.setAttribute('role', 'button'); strip.tabIndex = 0;
+  var hdr = $('#topHeaderBar'); if (hdr) hdr.appendChild(strip); else document.body.insertBefore(strip, document.body.firstChild);
+  function tickStrip() { var p = parts(); strip.innerHTML = p.done ? 'NORCET 12 exam day' : 'NORCET 12 · ' + p.t.n + ' in <b>' + p.dd + 'd ' + pad(p.hh) + 'h ' + pad(p.mm) + 'm ' + pad(p.ss) + 's</b>'; }
+  tickStrip(); setInterval(tickStrip, 1000);
+
+  /* ---------- overlay shell ---------- */
+  var ov = document.createElement('div'); ov.id = 'nfp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Nursing toolkit');
+  ov.innerHTML = '<div class="nfp-top"><button id="nfp-back" aria-label="Back">' + IC.back + '</button><h2 id="nfp-title">Nursing Toolkit</h2><button id="nfp-x" aria-label="Close">' + IC.close + '</button></div><div class="nfp-body"><div class="nfp-wrap" id="nfp-c"></div></div>';
+  document.body.appendChild(ov);
+  var fab = document.createElement('button'); fab.id = 'nfp-fab'; fab.setAttribute('aria-label', 'Open nursing toolkit'); fab.innerHTML = IC.heart; document.body.appendChild(fab);
+  var C = $('#nfp-c'), cdTimer = null, fcTimer = null, view = 'hub';
+  function isDark() { try { var c = getComputedStyle(document.body).backgroundColor.match(/\d+/g); return c && (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) < 90 ? 1 : 0; } catch (e) { return 0; } }
+  function open() { ov.dataset.dark = isDark(); ov.classList.add('on'); go('hub'); history.pushState({ nfp: 1 }, ''); }
+  function close() { ov.classList.remove('on'); clearInterval(cdTimer); clearInterval(fcTimer); try { if (history.state && history.state.nfp) history.back(); } catch (e) {} }
+  fab.onclick = open; strip.onclick = open; strip.onkeydown = function (e) { if (e.key === 'Enter') open(); };
+  $('#nfp-x').onclick = close; $('#nfp-back').onclick = function () { if (view === 'hub') close(); else go('hub'); };
+  window.addEventListener('popstate', function () { if (ov.classList.contains('on')) { if (view === 'hub') close(); else { go('hub'); history.pushState({ nfp: 1 }, ''); } } });
+  function up(i) { return 'nfp-up" style="animation-delay:' + (i * 70) + 'ms'; }
+  function countUp(el, to) { var t0 = performance.now(); (function f(t) { var p = Math.min(1, (t - t0) / 700); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0); }
+  function confetti() {
+    var cols = ['#b8892b', '#0b2545', '#d9b45e', '#1d7a3a', '#163e73'];
+    for (var i = 0; i < 46; i++) { var e = document.createElement('i'); e.style.cssText = 'position:fixed;top:-12px;left:' + Math.random() * 100 + 'vw;width:8px;height:12px;background:' + cols[i % 5] + ';z-index:2147483600;pointer-events:none'; document.body.appendChild(e);
+      if (e.animate) e.animate([{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (60 + Math.random() * 40) + 'vh) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0 }], { duration: 1600 + Math.random() * 1400, easing: 'ease-in' }).onfinish = (function (x) { return function () { x.remove(); }; })(e); else e.remove(); }
+  }
+  function title(t) { $('#nfp-title').textContent = t; $('.nfp-body').scrollTop = 0; }
+
+  /* ---------- views ---------- */
+  function go(v) { view = v; clearInterval(cdTimer); clearInterval(fcTimer); ({ hub: hub, quiz: quiz, cards: cards, calc: calc, labs: labs, notes: notes, focus: focus, links: links, drugs: drugs, emerg: emerg, skills: skills, ref: ref, plan: plan, badge: badge, mist: mist })[v](); }
+  function level() { var l = 0; for (var i = 0; i < LEVELS.length; i++) if (S.xp >= LEVELS[i][0]) l = i; var nx = LEVELS[l + 1]; return { n: LEVELS[l][1], i: l, next: nx, pct: nx ? Math.round((S.xp - LEVELS[l][0]) / (nx[0] - LEVELS[l][0]) * 100) : 100 }; }
+  function checkBadges() { BADGES.forEach(function (b) { if (!S.badges[b[0]] && b[3](S)) { S.badges[b[0]] = Date.now(); popBadge(b); } }); }
+  function popBadge(b) {
+    var d = document.createElement('div'); d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;background:#0b2545;color:#f6e7bf;border:2px solid #d9b45e;border-radius:14px;padding:12px 20px;font:600 14px system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:nfpUp .4s both';
+    d.innerHTML = 'Badge unlocked<br><b style="font:700 19px Georgia,serif">' + esc(b[1]) + '</b>'; document.body.appendChild(d); confetti(); setTimeout(function () { d.remove(); }, 3000);
+  }
+  function dayNum() { return Math.floor(Date.now() / 864e5); }
+  function mistList() { return QB.filter(function (q) { return S.wrong[q[0]]; }); }
+
+  function hub() {
+    title('Nursing Toolkit');
+    var p = parts(), g = goalToday(), acc = S.asked ? Math.round(S.right / S.asked * 100) : 0, lv = level(), fact = FC[dayNum() % FC.length], nm = mistList().length, tk = cfg().tk || {}, ix = 2;
+    var groups = [
+      ['Practice', [['quiz', 'Daily Quiz', '5 MCQs with rationale'], ['cards', 'Flashcards', 'Antidotes and key facts'], ['mist', 'Mistake Book', nm + ' to review']]],
+      ['Clinical tools', [['calc', 'Calculators', 'Dose, ABG, GCS, EDD'], ['drugs', 'Drug Guide', 'Uses and nursing points'], ['emerg', 'Emergency', 'Step by step protocols'], ['skills', 'Nursing Skills', 'Procedure checklists']]],
+      ['Quick reference', [['labs', 'Normal Values', 'Vitals, ABG, labs'], ['notes', 'Mnemonics', 'Quick revision notes'], ['ref', 'Quick Tables', 'Vaccines, waste, milestones']]],
+      ['Study', [['plan', 'Study Planner', 'Syllabus tracker'], ['focus', 'Study Timer', 'Focus sessions'], ['badge', 'Achievements', 'Levels and badges']]]
+    ];
+    if ((cfg().links || []).length) groups.push(['From the NFL team', [['links', 'Important Links', 'Notices and updates']]]);
+    var grid = groups.map(function (gr) {
+      var items = gr[1].filter(function (x) { return tk[x[0]] !== false; });
+      if (!items.length) return '';
+      return '<h3 class="nfp-h ' + up(ix++) + '" style="margin:16px 2px 8px">' + gr[0] + '</h3><div class="nfp-grid">' + items.map(function (x) { return '<button class="nfp-tile ' + up(ix++) + '" data-go="' + x[0] + '">' + IC[x[0]] + '<div>' + x[1] + '</div><small>' + esc(x[2]) + '</small></button>'; }).join('') + '</div>';
+    }).join('');
+    C.innerHTML = '<div class="nfp-card nfp-hero ' + up(0) + '"><div class="nfp-sub" style="color:#e9d39a;margin:0">NORCET 12 · ' + p.t.n + ' · ' + p.t.d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div><div class="nfp-cd" id="nfp-cd"></div><div class="nfp-sub" style="color:#e9d39a;margin:6px 0 0">Dates as published in the AIIMS 2027 calendar. Confirm in the official notice.</div></div>' +
+      '<div class="nfp-card ' + up(1) + '"><div class="nfp-row" style="align-items:center"><div><div class="nfp-lbl">Your rank</div><b class="nfp-h" style="font-size:20px;margin:0">' + lv.n + '</b></div><button class="nfp-btn" id="nfp-share" style="flex:none">Share progress</button></div>' +
+      '<div class="nfp-bar"><i id="nfp-lb"></i></div><div class="nfp-sub" style="margin:0">' + (lv.next ? (lv.next[0] - S.xp) + ' XP to become ' + lv.next[1] : 'Highest rank reached') + '</div>' +
+      '<div class="nfp-stats" style="margin-top:12px"><div><b id="n1">0</b><span>XP earned</span></div><div><b id="n2">0</b><span>Day streak</span></div><div><b id="n3">0</b><span>% accuracy</span></div></div>' +
+      '<div class="nfp-sub" style="margin:12px 0 0">Today\'s goal: ' + g + ' of 20 questions</div><div class="nfp-bar"><i id="nfp-gb"></i></div></div>' +
+      '<div class="nfp-card ' + up(1) + '" id="nfp-off"></div>' +
+      '<div class="nfp-card ' + up(2) + '"><div class="nfp-lbl">Fact of the day</div><h3 class="nfp-h" style="margin:4px 0">' + esc(fact[0]) + '</h3><div style="font:15px/1.5 system-ui,sans-serif">' + esc(fact[1]) + '</div></div>' + grid +
+      '<p class="nfp-note">For study and revision only. Follow your hospital protocol for patient care.</p>';
+    function cd() { var q = parts(), c = $('#nfp-cd'); if (!c) return; c.innerHTML = [[q.dd, 'Days'], [pad(q.hh), 'Hours'], [pad(q.mm), 'Mins'], [pad(q.ss), 'Secs']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join(''); }
+    function off() { var e = $('#nfp-off'); if (!e) return; var n = 0; try { n = (STATE.tests || []).length; } catch (x) {} var on = navigator.onLine !== false; e.innerHTML = '<div class="nfp-row" style="align-items:center"><div><b style="color:var(--nn)">' + (on ? 'Online' : 'Offline mode') + '</b><div class="nfp-sub" style="margin:2px 0 0">Saved on this phone: ' + n + ' tests. The toolkit works without internet.</div></div><span style="flex:none;width:12px;height:12px;border-radius:50%;background:' + (on ? 'var(--ok)' : 'var(--no)') + '"></span></div>'; }
+    off(); window.addEventListener('online', off); window.addEventListener('offline', off);
+    cd(); cdTimer = setInterval(cd, 1000);
+    countUp($('#n1'), S.xp); countUp($('#n2'), S.streak); countUp($('#n3'), acc);
+    setTimeout(function () { var b = $('#nfp-gb'); if (b) b.style.width = Math.min(100, g / 20 * 100) + '%'; b = $('#nfp-lb'); if (b) b.style.width = lv.pct + '%'; }, 120);
+    $('#nfp-share').onclick = function () {
+      var u = (window.__nflBase ? window.__nflBase() : 'https://nursing-first-live-nfl.vercel.app') + '/', t = 'I am a ' + lv.n + ' on Nursing First Live with a ' + S.streak + ' day streak and ' + S.xp + ' XP. Practise for NORCET with me: ' + u;
+      try { if (navigator.share) { navigator.share({ text: t }); return; } } catch (e) {}
+      window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+    };
+    [].forEach.call(C.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { go(b.dataset.go); }; });
+  }
+
+  function search(name, rows, ph, fmt) {
+    title(name);
+    C.innerHTML = '<input class="nfp-in" id="nfp-q" placeholder="' + ph + '" aria-label="Search"><div id="nfp-l"></div>';
+    function draw(q) { q = q.toLowerCase(); var r = rows.filter(function (d) { return !q || d.join(' ').toLowerCase().indexOf(q) > -1; }); $('#nfp-l').innerHTML = r.length ? r.map(function (d, i) { return '<div class="nfp-card nfp-up" style="animation-delay:' + Math.min(i, 8) * 40 + 'ms">' + fmt(d) + '</div>'; }).join('') : '<p class="nfp-sub">Nothing found.</p>'; }
+    draw(''); $('#nfp-q').oninput = function () { draw(this.value); };
+  }
+  function drugs() { search('Drug Guide', DRUGS, 'Search a drug, class or use...', function (d) { return '<h3 class="nfp-h" style="margin:0">' + esc(d[0]) + '</h3><div class="nfp-lbl">' + esc(d[1]) + ' · ' + esc(d[2]) + '</div><p style="margin:8px 0 0;font:15px/1.5 system-ui,sans-serif">' + esc(d[3]) + '</p>'; }); }
+
+  function proto(name, data) {
+    title(name);
+    C.innerHTML = data.map(function (d, i) { return '<button class="nfp-tile nfp-up" style="width:100%;text-align:left;margin-bottom:8px;animation-delay:' + i * 50 + 'ms" data-p="' + i + '"><div style="margin:0">' + esc(d[0]) + '</div><small>' + d[1].length + ' steps</small></button>'; }).join('') + '<p class="nfp-note">Follow your hospital protocol and the current guidelines. This is a revision aid.</p>';
+    [].forEach.call(C.querySelectorAll('[data-p]'), function (b) { b.onclick = function () { steps(data[+b.dataset.p], name, data); }; });
+  }
+  function steps(d, name, data) {
+    title(d[0]); var done = 0;
+    C.innerHTML = '<div class="nfp-bar"><i id="nfp-pb"></i></div><div class="nfp-sub" id="nfp-pc"></div><div id="nfp-st"></div><button class="nfp-btn" id="nfp-bk" style="width:100%;margin-top:8px">Back to list</button>';
+    function upd() { done = C.querySelectorAll('.nfp-step.d').length; $('#nfp-pb').style.width = done / d[1].length * 100 + '%'; $('#nfp-pc').textContent = done + ' of ' + d[1].length + ' steps done'; if (done === d[1].length) { confetti(); S.xp += 5; save(); } }
+    $('#nfp-st').innerHTML = d[1].map(function (s, i) { return '<button class="nfp-step nfp-up" style="animation-delay:' + i * 40 + 'ms"><span class="nfp-no">' + (i + 1) + '</span><span>' + esc(s) + '</span></button>'; }).join('');
+    [].forEach.call(C.querySelectorAll('.nfp-step'), function (b) { b.onclick = function () { b.classList.toggle('d'); upd(); }; });
+    $('#nfp-bk').onclick = function () { proto(name, data); }; upd();
+  }
+  function emerg() { proto('Emergency', EMERG); }
+  function skills() { proto('Nursing Skills', SKILLS); }
+
+  function ref() {
+    title('Quick Tables'); var keys = Object.keys(REF), cur = keys[0];
+    function draw() {
+      C.innerHTML = '<div class="nfp-tabs">' + keys.map(function (k) { return '<button data-k="' + k + '" class="' + (k === cur ? 'a' : '') + '">' + k + '</button>'; }).join('') + '</div><div class="nfp-card nfp-up">' + REF[cur].map(function (r) { return '<div class="nfp-tr"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div><p class="nfp-note">Check the latest national guidelines for schedules and rules.</p>';
+      [].forEach.call(C.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { cur = b.dataset.k; draw(); }; });
+    }
+    draw();
+  }
+
+  function plan() {
+    title('Study Planner');
+    var d = parts().dd, ph = d > 90 ? ['Foundation phase', 'Finish one subject at a time. Read first, then solve 40 to 50 MCQs a day. Make short notes.'] : d > 30 ? ['Revision phase', 'Revise every subject twice. Solve 80 to 100 MCQs a day and keep your mistake book updated.'] : d > 7 ? ['Mock test phase', 'Attempt a full 90 minute test every 2 days. Review every wrong answer on the same day.'] : d > 1 ? ['Final sprint', 'Revise only short notes, mnemonics, drugs and normal values. Sleep well.'] : ['Exam time', 'Keep your admit card and ID ready. Stay calm and trust your preparation.'];
+    var tot = 0, dn = 0; SYL.forEach(function (s, a) { s[1].forEach(function (t, b) { tot++; if (S.syl[a + '_' + b]) dn++; }); });
+    C.innerHTML = '<div class="nfp-card nfp-hero nfp-up"><div class="nfp-sub" style="color:#e9d39a;margin:0">' + d + ' days to NORCET 12</div><h3 class="nfp-h" style="color:#f6e7bf;font-size:22px;margin:4px 0">' + ph[0] + '</h3><div style="font:15px/1.5 system-ui,sans-serif">' + ph[1] + '</div></div>' +
+      '<div class="nfp-card nfp-up"><div class="nfp-lbl">Syllabus covered</div><div style="font:700 28px Georgia,serif;color:var(--nn)" id="nfp-sp">' + Math.round(dn / tot * 100) + '%</div><div class="nfp-bar"><i id="nfp-sb" style="width:' + dn / tot * 100 + '%"></i></div></div>' +
+      SYL.map(function (s, a) { var c = s[1].filter(function (t, b) { return S.syl[a + '_' + b]; }).length; return '<details class="nfp-card nfp-up" style="padding:0"><summary class="nfp-sum"><span>' + esc(s[0]) + '</span><b id="nfp-c' + a + '">' + c + '/' + s[1].length + '</b></summary><div style="padding:0 16px 12px">' + s[1].map(function (t, b) { return '<label class="nfp-chk"><input type="checkbox" data-s="' + a + '_' + b + '"' + (S.syl[a + '_' + b] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div></details>'; }).join('') +
+      '<p class="nfp-note">Tick a topic when you have finished reading it and solved questions on it.</p>';
+    [].forEach.call(C.querySelectorAll('[data-s]'), function (i) {
+      i.onchange = function () { if (i.checked) S.syl[i.dataset.s] = 1; else delete S.syl[i.dataset.s]; save();
+        var n = Object.keys(S.syl).length; $('#nfp-sp').textContent = Math.round(n / tot * 100) + '%'; $('#nfp-sb').style.width = n / tot * 100 + '%';
+        var a = +i.dataset.s.split('_')[0]; $('#nfp-c' + a).textContent = SYL[a][1].filter(function (t, b) { return S.syl[a + '_' + b]; }).length + '/' + SYL[a][1].length; };
+    });
+  }
+
+  function badge() {
+    title('Achievements'); var lv = level(), n = Object.keys(S.badges).length;
+    C.innerHTML = '<div class="nfp-card nfp-hero nfp-up" style="padding:22px"><div style="color:#d9b45e">' + IC.star + '</div><h3 class="nfp-h" style="color:#f6e7bf;font-size:24px;margin:4px 0">' + lv.n + '</h3><div class="nfp-sub" style="color:#e9d39a;margin:0">' + S.xp + ' XP · ' + n + ' of ' + BADGES.length + ' badges</div></div>' +
+      '<div class="nfp-grid">' + BADGES.map(function (b, i) { var on = !!S.badges[b[0]]; return '<div class="nfp-tile nfp-up" style="cursor:default;animation-delay:' + i * 50 + 'ms;' + (on ? 'border-color:var(--ng);' : 'opacity:.55;') + '">' + IC.star + '<div>' + esc(b[1]) + '</div><small>' + esc(b[2]) + '</small><small style="margin-top:4px;font-weight:700;color:' + (on ? 'var(--ok)' : 'var(--nm)') + '">' + (on ? 'Unlocked' : 'Locked') + '</small></div>'; }).join('') + '</div>' +
+      '<div class="nfp-card nfp-up" style="margin-top:12px"><h3 class="nfp-h">Ranks</h3>' + LEVELS.map(function (l, i) { return '<div class="nfp-tr"><span>' + (i <= lv.i ? '✓ ' : '') + l[1] + '</span><b>' + l[0] + ' XP</b></div>'; }).join('') + '</div>';
+  }
+
+  function mist() {
+    title('Mistake Book'); var m = mistList();
+    if (!m.length) { C.innerHTML = '<div class="nfp-card nfp-up" style="text-align:center"><div style="color:var(--ng)">' + IC.mist + '</div><h3 class="nfp-h">No mistakes saved</h3><p class="nfp-sub">Questions you answer wrongly in the Daily Quiz will be saved here so you can practise them again.</p><button class="nfp-btn pri" id="nfp-gq">Take a quiz</button></div>'; $('#nfp-gq').onclick = function () { go('quiz'); }; return; }
+    C.innerHTML = '<button class="nfp-btn pri" id="nfp-pm" style="width:100%;margin-bottom:12px">Practise these ' + m.length + ' questions</button>' + m.map(function (q, i) { return '<div class="nfp-card nfp-up" style="animation-delay:' + Math.min(i, 8) * 40 + 'ms"><h3 class="nfp-h" style="color:var(--ni)">' + esc(q[0]) + '</h3><div class="nfp-res" style="margin:0">Answer: ' + esc(q[1][q[2]]) + '<div style="font-weight:400;margin-top:4px">' + esc(q[3]) + '</div></div></div>'; }).join('');
+    $('#nfp-pm').onclick = function () { view = 'quiz'; quiz(m); };
+  }
+
+  function quiz(pool) {
+    title('Daily Quiz');
+    var qs = rnd(pool && pool.length ? pool : QB).slice(0, 5), i = 0, score = 0;
+    function show() {
+      var q = qs[i];
+      C.innerHTML = '<div class="nfp-card"><div class="nfp-sub">Question ' + (i + 1) + ' of ' + qs.length + ' · Score ' + score + '</div><div class="nfp-bar"><i style="width:' + (i / qs.length * 100) + '%"></i></div><h3 class="nfp-h" style="color:var(--ni)">' + esc(q[0]) + '</h3><div id="nfp-o"></div><div id="nfp-r"></div></div>';
+      var done = 0;
+      q[1].forEach(function (t, k) { var b = document.createElement('button'); b.className = 'nfp-opt'; b.textContent = 'ABCD'[k] + '.  ' + t;
+        b.onclick = function () { if (done) return; done = 1; S.asked++; S.goal++; var ok = k === q[2]; if (ok) { score++; S.right++; S.xp += 10; delete S.wrong[q[0]]; } else { S.wrong[q[0]] = 1; } b.classList.add(ok ? 'ok' : 'no'); if (!ok) $('#nfp-o').children[q[2]].classList.add('ok');
+          $('#nfp-r').innerHTML = '<div class="nfp-res">' + (ok ? 'Correct. ' : 'Not quite. ') + esc(q[3]) + '</div><button class="nfp-btn pri" style="width:100%;margin-top:12px" id="nfp-nx">' + (i < qs.length - 1 ? 'Next question' : 'See result') + '</button>'; save();
+          $('#nfp-nx').onclick = function () { i++; if (i < qs.length) show(); else end(); }; };
+        $('#nfp-o').appendChild(b); });
+    }
+    function end() {
+      var t = dayKey(), y = dayKey(new Date(Date.now() - 864e5)); S.quizzes++; if (S.last !== t) { S.streak = S.last === y ? S.streak + 1 : 1; S.last = t; } if (score === qs.length) S.perfect++; if (S.goal >= 20) S.goalHit = 1; if (score >= Math.ceil(qs.length * 0.8)) S.xp += 20; save();
+      C.innerHTML = '<div class="nfp-card nfp-hero nfp-up" style="padding:24px"><div style="color:#d9b45e">' + IC.star + '</div><h3 class="nfp-h" style="color:#f6e7bf;font-size:24px">' + (score >= Math.ceil(qs.length * 0.8) ? 'Excellent work' : score >= Math.ceil(qs.length * 0.4) ? 'Good effort' : 'Keep practising') + '</h3><div style="font:700 44px Georgia,serif;color:#fff">' + score + ' / ' + qs.length + '</div><p class="nfp-sub" style="color:#e9d39a">Streak ' + S.streak + ' day' + (S.streak === 1 ? '' : 's') + ' · ' + S.xp + ' XP</p></div><div class="nfp-row"><button class="nfp-btn pri" id="nfp-ag">Play again</button><button class="nfp-btn" id="nfp-hb">Back to toolkit</button></div>';
+      if (score >= Math.ceil(qs.length * 0.8)) confetti(); $('#nfp-ag').onclick = quiz; $('#nfp-hb').onclick = function () { go('hub'); };
+    }
+    show();
+  }
+
+  function cards() {
+    title('Flashcards');
+    var deck = rnd(FC), i = 0;
+    function show() {
+      var c = deck[i];
+      C.innerHTML = '<div class="nfp-sub">Card ' + (i + 1) + ' of ' + deck.length + ' · Known ' + Object.keys(S.known).length + '</div><div class="nfp-flip nfp-up" id="nfp-fl"><div class="nfp-fi"><div class="nfp-fc">' + esc(c[0]) + '</div><div class="nfp-fc bk">' + esc(c[1]) + '</div></div></div><p class="nfp-note" style="text-align:center;margin:-4px 0 12px">Tap the card to flip</p><div class="nfp-row"><button class="nfp-btn" id="nfp-rv">Review again</button><button class="nfp-btn pri" id="nfp-kn">I know this</button></div>';
+      $('#nfp-fl').onclick = function () { this.classList.toggle('f'); };
+      function nxt() { i = (i + 1) % deck.length; show(); }
+      $('#nfp-kn').onclick = function () { S.known[c[0]] = 1; delete S.review[c[0]]; S.xp += 2; save(); nxt(); };
+      $('#nfp-rv').onclick = function () { S.review[c[0]] = 1; delete S.known[c[0]]; save(); nxt(); };
+    }
+    show();
+  }
+
+  function calc() {
+    title('Calculators');
+    var T = {
+      drip: ['IV drip rate', [['Volume (mL)', 'v'], ['Time (minutes)', 't'], ['Drop factor (gtt/mL)', 'f', 15]], function (x) { var r = x.v * x.f / x.t; return r > 0 && isFinite(r) ? 'Drip rate: ' + Math.round(r) + ' drops per minute<br>Flow: ' + (x.v / (x.t / 60)).toFixed(1) + ' mL per hour' : null; }],
+      dose: ['Dose by weight', [['Weight (kg)', 'w'], ['Ordered dose (mg/kg)', 'd'], ['Concentration (mg/mL)', 'c']], function (x) { var m = x.w * x.d; return m > 0 && isFinite(m) ? 'Dose: ' + m.toFixed(2) + ' mg' + (x.c > 0 ? '<br>Volume to give: ' + (m / x.c).toFixed(2) + ' mL' : '') : null; }],
+      bmi: ['BMI', [['Weight (kg)', 'w'], ['Height (cm)', 'h']], function (x) { var b = x.w / Math.pow(x.h / 100, 2); return b > 0 && isFinite(b) ? 'BMI: ' + b.toFixed(1) + '<br>' + (b < 18.5 ? 'Underweight' : b < 25 ? 'Normal' : b < 30 ? 'Overweight' : 'Obese') : null; }],
+      fluid: ['Maintenance fluid (4-2-1)', [['Weight (kg)', 'w']], function (x) { var w = x.w, r = w <= 10 ? w * 4 : w <= 20 ? 40 + (w - 10) * 2 : 60 + (w - 20); return w > 0 ? 'Maintenance: ' + r.toFixed(0) + ' mL per hour<br>' + (r * 24).toFixed(0) + ' mL per 24 hours' : null; }],
+      edd: ['Due date (EDD)', [['First day of last period', 'l', '', 'date']], function (x) { if (!x.l) return null; var d = new Date(x.l + 'T00:00:00'), e = new Date(d.getTime() + 280 * 864e5), ga = Math.floor((Date.now() - d) / 864e5); return 'EDD: ' + e.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + (ga >= 0 && ga < 320 ? '<br>Gestation today: ' + Math.floor(ga / 7) + ' weeks ' + (ga % 7) + ' days' : ''); }],
+      gcs: ['Glasgow Coma Scale', [['Eye opening (1 to 4)', 'e'], ['Verbal (1 to 5)', 'v'], ['Motor (1 to 6)', 'm']], function (x) { if (!(x.e >= 1 && x.e <= 4 && x.v >= 1 && x.v <= 5 && x.m >= 1 && x.m <= 6)) return null; var s = x.e + x.v + x.m; return 'GCS: ' + s + ' of 15<br>' + (s >= 13 ? 'Mild' : s >= 9 ? 'Moderate' : 'Severe') + ' head injury range'; }],
+      apgar: ['APGAR score', [['Appearance (0 to 2)', 'a'], ['Pulse (0 to 2)', 'p'], ['Grimace (0 to 2)', 'g'], ['Activity (0 to 2)', 'c'], ['Respiration (0 to 2)', 'r']], function (x) { var k = ['a', 'p', 'g', 'c', 'r'], s = 0; for (var i = 0; i < 5; i++) { if (!(x[k[i]] >= 0 && x[k[i]] <= 2) || x[k[i]] === '') return null; s += +x[k[i]]; } return 'APGAR: ' + s + ' of 10<br>' + (s >= 7 ? 'Normal' : s >= 4 ? 'Moderately depressed' : 'Severely depressed'); }],
+      map: ['Mean arterial pressure', [['Systolic BP (mmHg)', 's'], ['Diastolic BP (mmHg)', 'd']], function (x) { var m = (x.s + 2 * x.d) / 3; return m > 0 && isFinite(m) ? 'MAP: ' + m.toFixed(0) + ' mmHg<br>' + (m >= 65 ? 'Adequate organ perfusion (65 or more)' : 'Low. Below 65 can reduce organ perfusion') : null; }],
+      burn: ['Parkland burn formula', [['Weight (kg)', 'w'], ['Burn area (% TBSA)', 'b']], function (x) { var t = 4 * x.w * x.b; return t > 0 && isFinite(t) ? 'Total fluid in 24 hours: ' + Math.round(t) + ' mL (Ringer lactate)<br>First 8 hours: ' + Math.round(t / 2) + ' mL (' + Math.round(t / 16) + ' mL per hour)<br>Next 16 hours: ' + Math.round(t / 2) + ' mL<br>Time counts from the burn, not from arrival' : null; }],
+      ibw: ['Ideal body weight', [['Height (cm)', 'h'], ['Sex (1 male, 2 female)', 'g']], function (x) { var i = x.h / 2.54 - 60; if (!(x.h > 100) || (x.g !== 1 && x.g !== 2)) return null; var w = (x.g === 1 ? 50 : 45.5) + 2.3 * i; return 'Ideal body weight: ' + w.toFixed(1) + ' kg'; }],
+      ag: ['Anion gap', [['Sodium (mEq/L)', 'n'], ['Chloride (mEq/L)', 'c'], ['Bicarbonate (mEq/L)', 'b']], function (x) { var a = x.n - (x.c + x.b); return isFinite(a) && x.n > 0 ? 'Anion gap: ' + a.toFixed(0) + ' mEq/L<br>' + (a > 12 ? 'Raised (normal is about 8 to 12). Think of DKA, lactic acidosis, kidney failure' : 'Normal range') : null; }],
+      abg: ['ABG interpreter', [['pH', 'p'], ['PaCO2 (mmHg)', 'c'], ['HCO3 (mEq/L)', 'h']], function (x) { if (!(x.p > 6.5 && x.p < 8 && x.c > 0 && x.h > 0)) return null; var acid = x.p < 7.35, alk = x.p > 7.45, r; if (!acid && !alk) { r = (x.c < 35 || x.c > 45 || x.h < 22 || x.h > 26) ? 'pH is normal but values are abnormal: a compensated disorder or a mixed disorder' : 'Normal ABG'; } else if (acid) { r = x.c > 45 && x.h >= 22 ? 'Respiratory acidosis' : x.h < 22 && x.c <= 45 ? 'Metabolic acidosis' : 'Mixed acidosis (CO2 high and HCO3 low)'; } else { r = x.c < 35 && x.h <= 26 ? 'Respiratory alkalosis' : x.h > 26 && x.c >= 35 ? 'Metabolic alkalosis' : 'Mixed alkalosis'; } return r + '<br><span style="font-weight:400;font-size:13px">Method: pH shows acid or alkali. CO2 shows the respiratory cause. HCO3 shows the metabolic cause.</span>'; }]
+    }, cur = 'drip';
+    function render() {
+      C.innerHTML = '<div class="nfp-tabs">' + Object.keys(T).map(function (k) { return '<button data-k="' + k + '" class="' + (k === cur ? 'a' : '') + '">' + T[k][0] + '</button>'; }).join('') + '</div><div class="nfp-card nfp-up"><h3 class="nfp-h">' + T[cur][0] + '</h3>' +
+        T[cur][1].map(function (f) { return '<label class="nfp-lbl">' + f[0] + '</label><input class="nfp-in" data-f="' + f[1] + '" ' + (f[3] === 'date' ? 'type="date"' : 'type="number" inputmode="decimal" step="any"') + (f[2] !== undefined && f[2] !== '' ? ' value="' + f[2] + '"' : '') + '>'; }).join('') + '<button class="nfp-btn pri" style="width:100%" id="nfp-go">Calculate</button><div id="nfp-cr"></div></div><p class="nfp-note">Study aid only. Always double check doses against the order, the label and hospital policy.</p>';
+      [].forEach.call(C.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { cur = b.dataset.k; render(); }; });
+      $('#nfp-go').onclick = function () { var x = {}; [].forEach.call(C.querySelectorAll('[data-f]'), function (i) { x[i.dataset.f] = i.type === 'date' ? i.value : (i.value === '' ? '' : parseFloat(i.value)); }); var r = T[cur][2](x); if (r) { S.calcs++; save(); } $('#nfp-cr').innerHTML = '<div class="nfp-res">' + (r || 'Please fill every box with valid values.') + '</div>'; };
+    }
+    render();
+  }
+
+  function listView(name, data, ph) {
+    title(name);
+    C.innerHTML = '<input class="nfp-in" id="nfp-q" placeholder="' + ph + '" aria-label="Search"><div class="nfp-card nfp-up" id="nfp-l"></div>';
+    function draw(q) { q = q.toLowerCase(); var r = data.filter(function (d) { return !q || (d[0] + ' ' + d[1]).toLowerCase().indexOf(q) > -1; }); $('#nfp-l').innerHTML = r.length ? r.map(function (d) { return '<div class="nfp-tr"><span>' + esc(d[0]) + '</span><b>' + esc(d[1]) + '</b></div>'; }).join('') : '<p class="nfp-sub">Nothing found.</p>'; }
+    draw(''); $('#nfp-q').oninput = function () { draw(this.value); };
+  }
+  function links() { title('Important Links'); var L = (cfg().links || []).filter(function (x) { return x && x.t && /^https?:\/\//i.test(x.u); }); C.innerHTML = '<div class="nfp-card nfp-up">' + (L.length ? L.map(function (x) { return '<a class="nfp-btn" style="display:flex;justify-content:space-between;margin-bottom:8px;text-decoration:none" target="_blank" rel="noopener noreferrer" href="' + esc(x.u) + '"><span>' + esc(x.t) + '</span><span>&#8599;</span></a>'; }).join('') : '<p class="nfp-sub">No links yet.</p>') + '</div>'; }
+  function labs() { listView('Normal Values', LABS, 'Search sodium, ABG, heart rate...'); }
+  function notes() { listView('Mnemonics', NOTES, 'Search CPR, APGAR, stroke...'); }
+
+  function focus() {
+    title('Study Timer');
+    var len = 25 * 60, left = len, run = 0, R = 84, circ = 2 * Math.PI * R;
+    C.innerHTML = '<div class="nfp-card nfp-up" style="text-align:center"><p class="nfp-sub">25 minutes of focus, then a short break. Sessions completed: <b id="nfp-s">' + S.sessions + '</b></p><div class="nfp-ring"><svg width="190" height="190"><circle cx="95" cy="95" r="' + R + '" fill="none" stroke="var(--nl)" stroke-width="10"/><circle id="nfp-p" cx="95" cy="95" r="' + R + '" fill="none" stroke="var(--ng)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg><div id="nfp-t">25:00</div></div><div class="nfp-row"><button class="nfp-btn pri" id="nfp-st">Start</button><button class="nfp-btn" id="nfp-rs">Reset</button></div></div>';
+    function draw() { $('#nfp-t').textContent = pad(Math.floor(left / 60)) + ':' + pad(left % 60); $('#nfp-p').style.strokeDashoffset = circ * (1 - left / len); }
+    $('#nfp-st').onclick = function () {
+      if (run) { run = 0; clearInterval(fcTimer); this.textContent = 'Resume'; return; } run = 1; this.textContent = 'Pause';
+      fcTimer = setInterval(function () { left--; draw(); if (left <= 0) { clearInterval(fcTimer); run = 0; S.sessions++; S.xp += 15; save(); $('#nfp-s').textContent = S.sessions; $('#nfp-st').textContent = 'Start'; left = len; draw(); confetti(); try { if (navigator.vibrate) navigator.vibrate(300); } catch (e) {} } }, 1000);
+    };
+    $('#nfp-rs').onclick = function () { clearInterval(fcTimer); run = 0; left = len; draw(); $('#nfp-st').textContent = 'Start'; };
+  }
+})();
+
+</script>
+<script id="nfl-control">
+/* NFL Control: remote config from admin, share-link tools, announcement, maintenance, forced update. */
+(function () {
+  if (window.__nflCtl) return; window.__nflCtl = 1;
+  var DEF_BASE = 'https://nursing-first-live-nfl.vercel.app';
+  var ADMIN = false; try { ADMIN = typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin'; } catch (e) {}
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var okUrl = function (u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
+  function ctl() { try { return (STATE.siteContent || {}).ctl || {}; } catch (e) { return {}; } }
+  window.__nflCtlGet = ctl;
+  function base() { var b = okUrl(ctl().base) || DEF_BASE; return b.replace(/\/+$/, ''); }
+  window.__nflBase = base;
+  window.__nflLink = function (params) { return base() + '/' + (params ? '?' + params : ''); };
+
+  /* custom links also appear in the existing Important Links list */
+  (function () {
+    var orig = window.__nflLinksHtml;
+    window.__nflLinksHtml = function () {
+      var h = typeof orig === 'function' ? orig() : '', L = (ctl().links || []).filter(function (x) { return x && x.t && okUrl(x.u); });
+      if (!L.length) return h;
+      var extra = L.map(function (x) { return '<a href="' + esc(okUrl(x.u)) + '" target="_blank" rel="noopener noreferrer" class="btn btn-soft" style="justify-content:space-between;"><span>' + esc(x.t) + '</span><span>↗</span></a>'; }).join('');
+      return h ? h.replace(/<\/div>\s*$/, extra + '</div>') : '<div class="stack-sm">' + extra + '</div>';
+    };
+  })();
+
+  function box(id, css, html) { var d = document.getElementById(id); if (!d) { d = document.createElement('div'); d.id = id; document.body.appendChild(d); } d.style.cssText = css; d.innerHTML = html; return d; }
+
+  /* ================= student side ================= */
+  function strictFilter() {
+    var c = ctl(); if (!c.strict || !Array.isArray(c.tests) || !c.tests.length) return;
+    try {
+      if (!Array.isArray(STATE.tests)) return;
+      var n0 = STATE.tests.length;
+      STATE.tests = STATE.tests.filter(function (t) { return t && c.tests.indexOf(t.title) > -1; });
+      if (STATE.tests.length !== n0) {
+        try { if (typeof K !== 'undefined' && K.TESTS && typeof safeJsonSet === 'function') safeJsonSet(K.TESTS, STATE.tests); } catch (e) {}
+        try { if (typeof renderTestsView === 'function') renderTestsView(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  var lastKey = '';
+  function applyStudent() {
+    var key = JSON.stringify([ctl().ann, ctl().maint]); if (key === lastKey) { checkUpdate(); return; } lastKey = key;
+    var c = ctl(), a = c.ann || {}, hash = (a.text || '') + (a.url || '');
+    var dis = ''; try { dis = localStorage.getItem('nfl_ann_x') || ''; } catch (e) {}
+    var old = document.getElementById('nfc-ann');
+    if (a.on && a.text && dis !== hash) {
+      var b = box('nfc-ann', 'position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:99990;background:#0b2545;color:#f6e7bf;border:1px solid #b8892b;border-radius:10px;padding:10px 12px;font:600 13.5px/1.4 system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:nfcIn .4s ease',
+        '<span style="flex:1">' + esc(a.text) + (okUrl(a.url) ? ' <a href="' + esc(okUrl(a.url)) + '" target="_blank" rel="noopener noreferrer" style="color:#d9b45e;text-decoration:underline">Open</a>' : '') + '</span><button aria-label="Dismiss" style="background:none;border:0;color:#f6e7bf;font-size:20px;min-width:36px;min-height:36px">×</button>');
+      b.querySelector('button').onclick = function () { try { localStorage.setItem('nfl_ann_x', hash); } catch (e) {} b.remove(); };
+    } else if (old) old.remove();
+    var m = c.maint || {}, mo = document.getElementById('nfc-maint');
+    if (m.on) box('nfc-maint', 'position:fixed;inset:0;z-index:2147483500;background:#0b2545;color:#f6e7bf;display:grid;place-items:center;text-align:center;padding:24px;font:16px/1.5 Georgia,serif', '<div><div style="font-size:42px">🛠</div><h2 style="font:700 24px Georgia,serif;margin:8px 0">Under maintenance</h2><p style="max-width:320px;margin:0 auto">' + esc(m.msg || 'We are improving the app. Please check back soon.') + '</p></div>');
+    else if (mo) mo.remove();
+    checkUpdate();
+  }
+  var updShown = 0;
+  function checkUpdate() {
+    var u = ctl().upd || {}, min = parseInt(u.min, 10);
+    if (!min || updShown || !window.Capacitor || !Capacitor.isNativePlatform || !Capacitor.isNativePlatform()) return;
+    var A = (Capacitor.Plugins || {}).App; if (!A || !A.getInfo) return;
+    A.getInfo().then(function (i) {
+      if (parseInt(i.build, 10) >= min || updShown) return; updShown = 1;
+      var b = box('nfc-upd', 'position:fixed;inset:0;z-index:2147483400;background:#0b2545;color:#f6e7bf;display:grid;place-items:center;text-align:center;padding:24px;font:16px/1.5 Georgia,serif',
+        '<div><div style="font-size:42px">⬆️</div><h2 style="font:700 24px Georgia,serif;margin:8px 0">Update required</h2><p style="max-width:320px;margin:0 auto 16px">' + esc(u.msg || 'A new version of Nursing First Live is available. Please update to continue.') + '</p><button id="nfc-upb" style="background:#d9b45e;color:#0b2545;border:0;border-radius:10px;padding:14px 26px;font:700 16px system-ui,sans-serif;min-height:48px">Update now</button></div>');
+      $('#nfc-upb').onclick = function () { var l = okUrl(u.apk) || okUrl(window.STATE && STATE.apkUrl); if (l) window.open(l, '_system'); };
+    }).catch(function () {});
+  }
+
+  /* ================= admin side ================= */
+  var TK = [['quiz', 'Daily Quiz'], ['cards', 'Flashcards'], ['mist', 'Mistake Book'], ['calc', 'Calculators'], ['drugs', 'Drug Guide'], ['emerg', 'Emergency protocols'], ['skills', 'Nursing Skills'], ['labs', 'Normal Values'], ['notes', 'Mnemonics'], ['ref', 'Quick Tables'], ['plan', 'Study Planner'], ['focus', 'Study Timer'], ['badge', 'Achievements']];
+  function adminUI() {
+    var st = document.createElement('style');
+    st.textContent = '@keyframes nfcIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}#nfc-fab{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:90;height:48px;padding:0 16px;border-radius:24px;border:2px solid #d9b45e;background:#0b2545;color:#f6e7bf;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px rgba(11,37,69,.35);cursor:pointer}' +
+      '#nfc-ov{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#f7f2e8);color:var(--text,#1d2433);display:none;flex-direction:column;font:15px/1.45 system-ui,sans-serif}#nfc-ov.on{display:flex;animation:nfcIn .3s}' +
+      '#nfc-ov .t{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#0b2545;color:#f6e7bf;border-bottom:3px solid #b8892b}#nfc-ov .t h2{flex:1;margin:0;font:700 19px Georgia,serif}' +
+      '#nfc-ov .b{flex:1;overflow:auto;padding:14px 14px 90px}#nfc-ov .w{max-width:640px;margin:0 auto}' +
+      '#nfc-ov .k{background:var(--card,#fff);border:1px solid var(--border,#e3d7bd);border-radius:12px;padding:14px;margin-bottom:12px}#nfc-ov h3{margin:0 0 8px;font:700 16px Georgia,serif;color:var(--navy,#0b2545)}' +
+      '#nfc-ov input[type=text],#nfc-ov input[type=url],#nfc-ov input[type=number],#nfc-ov input[type=date],#nfc-ov textarea,#nfc-ov select{width:100%;padding:11px;border:1px solid var(--border,#cfd8e6);border-radius:8px;background:var(--bg,#fff);color:inherit;font:16px system-ui,sans-serif;margin:4px 0 8px}' +
+      '#nfc-ov label{font-weight:700;font-size:13px;display:block;margin-top:4px}#nfc-ov .sw{display:flex;align-items:center;gap:10px;font-weight:600;margin:6px 0}#nfc-ov .sw input{width:22px;height:22px}' +
+      '#nfc-ov button.x{border:1px solid #0b2545;background:#fff;color:#0b2545;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:700;cursor:pointer}#nfc-ov button.p{background:#0b2545;color:#f6e7bf;border-color:#b8892b}' +
+      '#nfc-ov .r{display:flex;gap:8px}#nfc-ov .r>*{flex:1}#nfc-ov .sv{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-top:1px solid var(--border,#ddd)}#nfc-ov .n{font-size:12px;opacity:.7}#nfc-ov .lk{display:flex;gap:6px;align-items:center;margin-bottom:6px}#nfc-ov .lk input{margin:0}';
+    document.head.appendChild(st);
+    var fab = document.createElement('button'); fab.id = 'nfc-fab'; fab.textContent = '🎛 Control'; document.body.appendChild(fab);
+    var ov = document.createElement('div'); ov.id = 'nfc-ov'; document.body.appendChild(ov);
+    fab.onclick = function () { render(); ov.classList.add('on'); };
+    function toastIt(m, t) { try { if (typeof toast === 'function') toast(m, t || 'success'); else alert(m); } catch (e) {} }
+    function render() {
+      var c = ctl(), a = c.ann || {}, m = c.maint || {}, u = c.upd || {}, ex = c.exam || {}, tk = c.tk || {}, L = (c.links || []);
+      var apk = u.apk || (window.STATE && STATE.apkUrl) || '';
+      ov.innerHTML = '<div class="t"><button class="x" id="nfc-cl" aria-label="Close" style="min-width:44px">✕</button><h2>App Control Center</h2></div><div class="b"><div class="w">' +
+        '<div class="k"><h3>Share links</h3><p class="n">App base link. All share buttons in the student app use this. Leave it as it is unless you move to a new domain.</p><label>Base link</label><input type="url" id="nfc-base" value="' + esc(c.base || DEF_BASE) + '">' +
+        '<label>Link builder</label><select id="nfc-lt"><option value="go=home">Home</option><option value="go=qbank">QBank</option><option value="go=tests">Tests</option><option value="go=buy">Buy</option><option value="exam=">Exam portal (type exam name)</option><option value="subject=">Subject tests (type subject name)</option><option value="install=1">Install page</option></select><input type="text" id="nfc-lv" placeholder="Exam or subject name" style="display:none">' +
+        '<input type="text" id="nfc-lo" readonly><div class="r"><button class="x" id="nfc-cp">Copy</button><button class="x" id="nfc-wa">WhatsApp</button><button class="x" id="nfc-tg">Telegram</button></div></div>' +
+        '<div class="k"><h3>My links</h3><p class="n">Add any link you want. They show in the student app under Important Links and in the toolkit.</p><div id="nfc-ll"></div><button class="x" id="nfc-al">+ Add link</button></div>' +
+        '<div class="k"><h3>Announcement bar</h3><div class="sw"><input type="checkbox" id="nfc-an"' + (a.on ? ' checked' : '') + '><span>Show on students\' screens</span></div><label>Message</label><input type="text" id="nfc-at" value="' + esc(a.text) + '"><label>Link (optional)</label><input type="url" id="nfc-au" value="' + esc(a.url) + '"></div>' +
+        '<div class="k"><h3>NORCET 12 countdown</h3><p class="n">Defaults: 10 April 2027 and 30 April 2027 (AIIMS calendar). Change if AIIMS revises the dates.</p><label>Stage I date</label><input type="date" id="nfc-e1" value="' + esc(ex.s1 || '2027-04-10') + '"><label>Stage II date</label><input type="date" id="nfc-e2" value="' + esc(ex.s2 || '2027-04-30') + '"></div>' +
+        '<div class="k"><h3>Toolkit switches</h3>' + TK.map(function (x) { return '<div class="sw"><input type="checkbox" data-tk="' + x[0] + '"' + (tk[x[0]] === false ? '' : ' checked') + '><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
+        '<div class="k"><h3>Tests students can see</h3><p class="n">Switch this on to show students only the ' + titles().length + ' tests that exist in this admin app. Old or ghost tests (for example one that keeps coming back) will be hidden. New tests you publish are added automatically.</p><div class="sw"><input type="checkbox" id="nfc-st"' + (c.strict ? ' checked' : '') + '><span>Only show tests that exist in admin</span></div></div>' +
+        '<div class="k"><h3>Maintenance mode</h3><div class="sw"><input type="checkbox" id="nfc-mn"' + (m.on ? ' checked' : '') + '><span>Block the student app</span></div><label>Message</label><input type="text" id="nfc-mm" value="' + esc(m.msg) + '"></div>' +
+        '<div class="k"><h3>Force update (installed app)</h3><p class="n">Apps with a build number lower than this will be asked to update. Current build is shown in Bitrise as the version code. Leave 0 to switch off.</p><label>Minimum build number</label><input type="number" id="nfc-um" value="' + esc(u.min || 0) + '"><label>Message</label><input type="text" id="nfc-ut" value="' + esc(u.msg) + '"><label>APK download link</label><input type="url" id="nfc-ua" value="' + esc(apk) + '"></div>' +
+        '</div></div><div class="sv"><div class="w r" style="max-width:640px;margin:0 auto"><button class="x p" id="nfc-sv">Save and publish to students</button></div></div>';
+      $('#nfc-cl').onclick = function () { ov.classList.remove('on'); };
+      var rows = L.slice();
+      function drawL() { $('#nfc-ll').innerHTML = rows.map(function (x, i) { return '<div class="lk"><input type="text" data-lt="' + i + '" placeholder="Title" value="' + esc(x.t) + '"><input type="url" data-lu="' + i + '" placeholder="https://" value="' + esc(x.u) + '"><button class="x" data-ld="' + i + '" aria-label="Remove">✕</button></div>'; }).join(''); }
+      function syncL() { [].forEach.call(ov.querySelectorAll('[data-lt]'), function (e) { rows[+e.dataset.lt].t = e.value; }); [].forEach.call(ov.querySelectorAll('[data-lu]'), function (e) { rows[+e.dataset.lu].u = e.value; }); }
+      drawL();
+      $('#nfc-ll').onclick = function (e) { var d = e.target.closest('[data-ld]'); if (d) { syncL(); rows.splice(+d.dataset.ld, 1); drawL(); } };
+      $('#nfc-al').onclick = function () { syncL(); rows.push({ t: '', u: '' }); drawL(); };
+      function out() { var b = okUrl($('#nfc-base').value) || DEF_BASE; b = b.replace(/\/+$/, ''); var t = $('#nfc-lt').value, v = $('#nfc-lv').value.trim(); $('#nfc-lv').style.display = /=$/.test(t) ? '' : 'none'; $('#nfc-lo').value = b + '/?' + (/=$/.test(t) ? t + encodeURIComponent(v) : t); }
+      $('#nfc-lt').onchange = out; $('#nfc-lv').oninput = out; $('#nfc-base').oninput = out; out();
+      $('#nfc-cp').onclick = function () { try { navigator.clipboard.writeText($('#nfc-lo').value).then(function () { toastIt('Link copied'); }); } catch (e) { $('#nfc-lo').select(); } };
+      $('#nfc-wa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent('Nursing First Live: ' + $('#nfc-lo').value), '_blank'); };
+      $('#nfc-tg').onclick = function () { window.open('https://t.me/share/url?url=' + encodeURIComponent($('#nfc-lo').value), '_blank'); };
+      $('#nfc-sv').onclick = function () {
+        syncL(); var tkv = {}; [].forEach.call(ov.querySelectorAll('[data-tk]'), function (e) { tkv[e.dataset.tk] = e.checked; });
+        var n = {
+          base: okUrl($('#nfc-base').value) || DEF_BASE,
+          links: rows.filter(function (x) { return x.t.trim() && okUrl(x.u); }).map(function (x) { return { t: x.t.trim(), u: okUrl(x.u) }; }),
+          ann: { on: $('#nfc-an').checked, text: $('#nfc-at').value.trim(), url: okUrl($('#nfc-au').value) },
+          exam: { s1: $('#nfc-e1').value, s2: $('#nfc-e2').value }, tk: tkv,
+          maint: { on: $('#nfc-mn').checked, msg: $('#nfc-mm').value.trim() },
+          strict: $('#nfc-st').checked, tests: titles(),
+          upd: { min: parseInt($('#nfc-um').value, 10) || 0, msg: $('#nfc-ut').value.trim(), apk: okUrl($('#nfc-ua').value) }
+        };
+        try { STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: n }); } catch (e) { toastIt('Could not save', 'error'); return; }
+        try { localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent)); } catch (e) {}
+        try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) { console.warn(e); }
+        toastIt('Saved. Students get the changes automatically.'); ov.classList.remove('on');
+      };
+    }
+  }
+
+  function titles() { try { return (STATE.tests || []).map(function (t) { return t && t.title; }).filter(Boolean); } catch (e) { return []; } }
+  function syncTitles() {
+    var c = ctl(); if (!c.strict) return;
+    var t = titles(); if (JSON.stringify(t) === JSON.stringify(c.tests || [])) return;
+    var n = Object.assign({}, c, { tests: t });
+    try { STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { ctl: n }); localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent)); if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+  }
+  var tm = setInterval(function () { try { if (typeof STATE !== 'undefined' && STATE) { clearInterval(tm); init(); } } catch (e) {} }, 400);
+  function init() { if (ADMIN) { adminUI(); setInterval(syncTitles, 15000); } else { applyStudent(); strictFilter(); setInterval(function () { applyStudent(); strictFilter(); }, 4000); } }
+})();
+
+</script>
 </body>
 </html>
