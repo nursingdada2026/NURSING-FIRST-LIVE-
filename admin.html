@@ -2682,6 +2682,10 @@
               </div>
 
               <div id="pubTestFileStatus" style="font-size:12px;font-weight:700;color:var(--emerald-dark);">Ready: Upload a .PDF / .CSV / .JSON paper or add MCQs manually.</div>
+              <label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(2,132,199,0.08);border:1.5px solid #0284c7;font-size:13px;font-weight:800;color:var(--navy);cursor:pointer;">
+                <input type="checkbox" id="pubTestAlsoWebsite" checked style="width:18px;height:18px;accent-color:#059669;" />
+                <span>🌐 Direct Website (nfl-website) par bhi Live Publish karein</span>
+              </label>
               <button type="button" data-action="publish-test-now" class="btn btn-emerald">🚀 Publish Test / Paper Now</button>
             </div>
 
@@ -9311,6 +9315,24 @@
             function finalizeTestPublish(finalObj) {
               STATE.tests.unshift(finalObj);
               safeJsonSet(K.TESTS, STATE.tests);
+              try {
+                var webChk = document.getElementById('pubTestAlsoWebsite');
+                var alsoWeb = !webChk || !!webChk.checked;
+                var scW = (STATE.siteContent && typeof STATE.siteContent === 'object') ? STATE.siteContent : {};
+                var wcW = (scW.websiteCfg && typeof scW.websiteCfg === 'object') ? Object.assign({}, scW.websiteCfg) : {};
+                var hidW = Array.isArray(wcW.hiddenTestIds) ? wcW.hiddenTestIds.slice() : [];
+                if (alsoWeb) {
+                  hidW = hidW.filter(function (x) { return x !== finalObj.id; });
+                  if (wcW.showLiveTests === false) wcW.showLiveTests = true;
+                } else {
+                  if (hidW.indexOf(finalObj.id) === -1) hidW.push(finalObj.id);
+                }
+                wcW.hiddenTestIds = hidW;
+                wcW.updatedAt = Date.now();
+                STATE.siteContent = Object.assign({}, scW, { websiteCfg: wcW });
+                safeJsonSet('nfl_v15_site', STATE.siteContent);
+                if (webChk) webChk.checked = true;
+              } catch (e) { console.warn('[NFL WebSync]', e); }
 
               // If Subject Test with MCQs, also sync those MCQs into that Subject's QBank
               if (false && finalObj.testMode === 'Subject' && finalObj.subjectName && Array.isArray(finalObj.qs) && finalObj.qs.length) { // disabled: no auto-copy into QBank
@@ -15353,7 +15375,7 @@ try { (function nflColorfulSync() {
       wCard.innerHTML =
         '<div style="font-size:24px;margin-bottom:4px;">🌐</div>' +
         '<div style="font-weight:900;font-size:14px;color:#bae6fd;">Website Live Editor</div>' +
-        '<div style="font-size:11.5px;color:#e0f2fe;margin-top:2px;">Update nfl-website banner, APK link &amp; notice live</div>' +
+        '<div style="font-size:11.5px;color:#e0f2fe;margin-top:2px;">Publish tests to nfl-website, update banner &amp; notice live</div>' +
         '<div style="font-size:11px;font-weight:800;color:#fde68a;margin-top:4px;">GitHub Website • Live Sync</div>';
       wCard.onclick = function () { openWebsiteLiveEditor(); };
       grid.appendChild(wCard);
@@ -15364,46 +15386,209 @@ try { (function nflColorfulSync() {
     if (typeof STATE === 'undefined' || !STATE.adminUnlocked) { if (typeof toast === 'function') toast('Pehle Owner Admin unlock karein.', 'error'); return; }
     var sc = (STATE.siteContent && typeof STATE.siteContent === 'object') ? STATE.siteContent : {};
     var wc = (sc.websiteCfg && typeof sc.websiteCfg === 'object') ? sc.websiteCfg : {};
-    var rawCurApk = wc.apkUrl || STATE.apkUrl || '';
-    var curApk = (/^https?:\/\//i.test(rawCurApk) && !/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(rawCurApk)) ? rawCurApk : 'https://github.com/nursingdada2026/nfl-app/releases/latest/download/NursingFirstLive.apk';
-    openModal('🌐 Website Live Editor (nfl-website)',
+    var hiddenIds = Array.isArray(wc.hiddenTestIds) ? wc.hiddenTestIds : [];
+    var allMcqTests = (Array.isArray(STATE.tests) ? STATE.tests : []).filter(function (t) {
+      return t && !t.isPdfPaper && Array.isArray(t.qs) && t.qs.length > 0;
+    });
+    var visibleCount = allMcqTests.filter(function (t) { return hiddenIds.indexOf(t.id) === -1; }).length;
+    var allAlerts = Array.isArray(STATE.alerts) ? STATE.alerts : [];
+
+    var testListHtml = '';
+    if (!allMcqTests.length) {
+      testListHtml = '<div style="font-size:12px;color:var(--muted);padding:10px;border-radius:10px;background:var(--soft);">Abhi koi MCQ test nahi hai. Normal Test Publisher se file upload karke publish karein — wo seedha website par Subject folder me live ho jayega.</div>';
+    } else {
+      testListHtml = '<div style="max-height:200px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;border:1px solid var(--border);background:var(--soft);">' +
+        allMcqTests.map(function (t) {
+          var isShown = hiddenIds.indexOf(t.id) === -1;
+          var shareLink = 'https://nursingdada2026.github.io/nfl-website/?t=' + encodeURIComponent(t.id);
+          var subjLabel = t.subjectName || t.category || t.testMode || '';
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:var(--card,#fff);border:1px solid var(--border);">' +
+            '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;flex:1;min-width:0;">' +
+              '<input type="checkbox" class="wmTestVisChk" data-tid="' + esc(t.id) + '" ' + (isShown ? 'checked' : '') + ' />' +
+              '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(t.title || 'Untitled Test') + ' <span style="font-weight:600;color:var(--muted);font-size:11px;">(' + esc(subjLabel) + ' • ' + t.qs.length + 'Q)</span></span>' +
+            '</label>' +
+            '<button type="button" class="btn btn-soft wmCopyTestLink" data-url="' + esc(shareLink) + '" style="padding:4px 8px;font-size:11px;min-height:28px;flex-shrink:0;">🔗 Copy</button>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    }
+
+    var vacListHtml = !allAlerts.length
+      ? '<div style="font-size:12px;color:var(--muted);padding:8px;border-radius:9px;background:var(--soft);">Abhi koi vacancy update nahi hai. Upar "➕ Add Vacancy" se nayi vacancy post karein.</div>'
+      : '<div style="max-height:200px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;border:1px solid var(--border);background:var(--soft);">' +
+          allAlerts.map(function (a, idx) {
+            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:9px;background:var(--card,#fff);border:1px solid var(--border);">' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div style="font-size:11px;font-weight:800;color:#059669;">' + esc(a.tag || 'VACANCY') + ' • ' + esc(a.time || '') + '</div>' +
+                '<div style="font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(a.title || '') + '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-soft wmVacEdit" data-vidx="' + idx + '" style="padding:4px 8px;font-size:11px;min-height:28px;">✏️</button>' +
+              '<button type="button" class="btn btn-soft wmVacDel" data-vidx="' + idx + '" style="padding:4px 8px;font-size:11px;min-height:28px;color:#dc2626;">🗑️</button>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+
+    openModal('🌐 Website Live Editor, Tests & Vacancies',
       '<div class="stack-sm">' +
-        '<div style="padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--border);font-size:12px;color:var(--muted);">Yahan se save karte hi aapki website <b>nursingdada2026.github.io/nfl-website</b> par live update ho jayega.</div>' +
+        '<div style="padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--border);font-size:12px;color:var(--muted);">Naya test upload karne ke liye normal <b>Publish Test / Paper</b> me file upload karein (website par Subject folder me auto-group ho jayega). Yahan se Tests, Vacancies aur Banner live control karein.</div>' +
+
+        '<div style="padding:12px;border-radius:14px;border:1.5px solid #10b981;background:rgba(16,185,129,0.06);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+            '<div style="font-weight:900;font-size:13.5px;color:#065f46;">📢 Live Vacancy Updates (' + allAlerts.length + ')</div>' +
+            '<button type="button" id="wmVacToggleForm" class="btn btn-emerald" style="padding:5px 10px;font-size:11.5px;min-height:30px;">➕ Add Vacancy</button>' +
+          '</div>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:12.5px;margin-bottom:8px;"><input type="checkbox" id="wmShowVacancies" ' + (wc.showVacancies !== false ? 'checked' : '') + ' /> Show Vacancy Updates Section on Website</label>' +
+          '<div id="wmVacFormBox" style="display:none;margin:8px 0 10px;padding:10px;border-radius:12px;background:var(--card,#fff);border:1.5px dashed #10b981;">' +
+            '<input type="hidden" id="wmVacEditIdx" value="-1" />' +
+            '<div id="wmVacFormTitle" style="font-weight:800;font-size:12.5px;color:#059669;margin-bottom:6px;">Post New Vacancy Update Live</div>' +
+            '<div class="stack-sm">' +
+              '<input type="text" id="wmVacTag" class="input" placeholder="Exam / Org Tag (e.g. AIIMS • NORCET 12)" />' +
+              '<input type="text" id="wmVacHead" class="input" placeholder="Vacancy Headline (e.g. AIIMS NORCET 12 Notification Out — 3500 Posts)" />' +
+              '<textarea id="wmVacBody" class="textarea" rows="2" placeholder="Short summary (Last date, eligibility, posts...)"></textarea>' +
+              '<textarea id="wmVacDetail" class="textarea" rows="3" placeholder="Full details (optional — exam date, age limit, fee, selection process)"></textarea>' +
+              '<input type="url" id="wmVacLink" class="input" placeholder="Official Notice / Apply Link (https://... optional)" />' +
+              '<button type="button" id="wmVacSaveBtn" class="btn btn-emerald" style="width:100%;min-height:40px;">🚀 Save &amp; Publish Vacancy Live</button>' +
+            '</div>' +
+          '</div>' +
+          vacListHtml +
+        '</div>' +
+
+        '<div style="padding:12px;border-radius:14px;border:1.5px solid #0284c7;background:rgba(2,132,199,0.06);">' +
+          '<div style="font-weight:900;font-size:13.5px;color:var(--navy);margin-bottom:6px;">📝 Live Website Tests (' + visibleCount + '/' + allMcqTests.length + ' Live)</div>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:12.5px;margin-bottom:8px;"><input type="checkbox" id="wmShowLiveTests" ' + (wc.showLiveTests !== false ? 'checked' : '') + ' /> Show Subject-Wise Tests Live on Website</label>' +
+          testListHtml +
+        '</div>' +
+
         '<label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;"><input type="checkbox" id="wmBannerOn" ' + (wc.bannerOn !== false ? 'checked' : '') + ' /> Show Top Live Announcement Bar</label>' +
-        '<div><label class="label">TOP ANNOUNCEMENT TEXT</label><input type="text" id="wmBannerText" class="input" value="' + esc(wc.bannerText || '🔥 AIIMS NORCET 12 Pre-Board 100Q Live Test is LIVE inside NFL App — Download Free!') + '" /></div>' +
+        '<div><label class="label">TOP ANNOUNCEMENT TEXT</label><input type="text" id="wmBannerText" class="input" value="' + esc(wc.bannerText || '🔥 AIIMS NORCET 12 Free Live CBT Mock Tests are LIVE on Nursing First Live!') + '" /></div>' +
         '<div><label class="label">HERO HEADLINE (OPTIONAL OVERRIDE)</label><input type="text" id="wmHeroTitle" class="input" placeholder="Leave blank to keep default headline" value="' + esc(wc.heroTitle || '') + '" /></div>' +
         '<div><label class="label">HERO SUBTITLE (OPTIONAL OVERRIDE)</label><input type="text" id="wmHeroSub" class="input" placeholder="Leave blank to keep default subtitle" value="' + esc(wc.heroSub || '') + '" /></div>' +
-        '<div><label class="label">DIRECT ANDROID APK DOWNLOAD URL</label><input type="url" id="wmApkUrl" class="input" value="' + esc(curApk) + '" /></div>' +
         '<label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;"><input type="checkbox" id="wmNoticeOn" ' + (wc.noticeOn ? 'checked' : '') + ' /> Show Live Update / Exam Notice Card</label>' +
         '<div><label class="label">NOTICE CARD TITLE</label><input type="text" id="wmNoticeTitle" class="input" placeholder="e.g. Saturday-Sunday All-India Live Test" value="' + esc(wc.noticeTitle || '') + '" /></div>' +
-        '<div><label class="label">NOTICE CARD DETAILS</label><textarea id="wmNoticeBody" class="textarea" rows="3" placeholder="e.g. 100 MCQs • 90 Mins • Free All-India Rank inside NFL App">' + esc(wc.noticeBody || '') + '</textarea></div>' +
+        '<div><label class="label">NOTICE CARD DETAILS</label><textarea id="wmNoticeBody" class="textarea" rows="3" placeholder="e.g. 100 MCQs • 90 Mins • Free CBT Test with Clinical Rationales">' + esc(wc.noticeBody || '') + '</textarea></div>' +
         '<button type="button" id="wmSaveBtn" class="btn btn-emerald" style="width:100%;min-height:46px;">💾 Save &amp; Push Live to Website</button>' +
       '</div>',
       '<button type="button" data-action="close-modal" class="btn btn-soft">Close</button>'
     );
+
     setTimeout(function () {
+      document.querySelectorAll('.wmCopyTestLink').forEach(function (b) {
+        b.onclick = function () {
+          var u = b.getAttribute('data-url') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(u).then(function () {
+              if (typeof toast === 'function') toast('🔗 Website test link copied!', 'success');
+            }).catch(function () {});
+          }
+        };
+      });
+
+      var vTog = document.getElementById('wmVacToggleForm');
+      var vBox = document.getElementById('wmVacFormBox');
+      if (vTog && vBox) {
+        vTog.onclick = function () {
+          document.getElementById('wmVacEditIdx').value = '-1';
+          document.getElementById('wmVacFormTitle').textContent = 'Post New Vacancy Update Live';
+          document.getElementById('wmVacTag').value = '';
+          document.getElementById('wmVacHead').value = '';
+          document.getElementById('wmVacBody').value = '';
+          document.getElementById('wmVacDetail').value = '';
+          document.getElementById('wmVacLink').value = '';
+          vBox.style.display = (vBox.style.display === 'none') ? 'block' : 'none';
+        };
+      }
+
+      document.querySelectorAll('.wmVacEdit').forEach(function (eb) {
+        eb.onclick = function () {
+          var i = parseInt(eb.getAttribute('data-vidx'), 10);
+          var item = (STATE.alerts || [])[i];
+          if (!item || !vBox) return;
+          document.getElementById('wmVacEditIdx').value = String(i);
+          document.getElementById('wmVacFormTitle').textContent = 'Edit Vacancy Update #' + (i + 1);
+          document.getElementById('wmVacTag').value = item.tag || '';
+          document.getElementById('wmVacHead').value = item.title || '';
+          document.getElementById('wmVacBody').value = item.body || '';
+          document.getElementById('wmVacDetail').value = item.detail || '';
+          document.getElementById('wmVacLink').value = item.link || '';
+          vBox.style.display = 'block';
+        };
+      });
+
+      document.querySelectorAll('.wmVacDel').forEach(function (db) {
+        db.onclick = function () {
+          var i = parseInt(db.getAttribute('data-vidx'), 10);
+          if (!Array.isArray(STATE.alerts) || !STATE.alerts[i]) return;
+          if (!window.confirm('Delete vacancy "' + (STATE.alerts[i].title || '') + '"?')) return;
+          STATE.alerts.splice(i, 1);
+          try { if (typeof safeJsonSet === 'function' && typeof K !== 'undefined' && K.ALERTS) safeJsonSet(K.ALERTS, STATE.alerts); } catch (e) {}
+          try { if (typeof renderHomeAlerts === 'function') renderHomeAlerts(); } catch (e) {}
+          try { if (typeof renderAdminNewsList === 'function') renderAdminNewsList(); } catch (e) {}
+          try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+          if (typeof toast === 'function') toast('🗑️ Vacancy deleted & synced live!', 'success');
+          openWebsiteLiveEditor();
+        };
+      });
+
+      var vSave = document.getElementById('wmVacSaveBtn');
+      if (vSave) {
+        vSave.onclick = function () {
+          var editIdx = parseInt(document.getElementById('wmVacEditIdx').value, 10);
+          var tag = (document.getElementById('wmVacTag').value || 'NURSING VACANCY').trim();
+          var head = (document.getElementById('wmVacHead').value || '').trim();
+          var body = (document.getElementById('wmVacBody').value || '').trim();
+          var detail = (document.getElementById('wmVacDetail').value || '').trim();
+          var link = (document.getElementById('wmVacLink').value || '').trim();
+          if (!head || !body) { if (typeof toast === 'function') toast('Vacancy Headline aur Short Summary zaroori hai.', 'error'); return; }
+          if (!Array.isArray(STATE.alerts)) STATE.alerts = [];
+          var rec = {
+            tag: tag,
+            title: head,
+            body: body,
+            detail: detail,
+            link: link,
+            time: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+          };
+          if (editIdx >= 0 && STATE.alerts[editIdx]) {
+            STATE.alerts[editIdx] = Object.assign({}, STATE.alerts[editIdx], rec);
+          } else {
+            STATE.alerts.unshift(rec);
+          }
+          try { if (typeof safeJsonSet === 'function' && typeof K !== 'undefined' && K.ALERTS) safeJsonSet(K.ALERTS, STATE.alerts); } catch (e) {}
+          try { if (typeof renderHomeAlerts === 'function') renderHomeAlerts(); } catch (e) {}
+          try { if (typeof renderAdminNewsList === 'function') renderAdminNewsList(); } catch (e) {}
+          try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
+          if (typeof toast === 'function') toast('📢 Vacancy update website par live publish ho gaya!', 'success');
+          openWebsiteLiveEditor();
+        };
+      }
+
       var btn = document.getElementById('wmSaveBtn');
       if (!btn) return;
       btn.onclick = function () {
+        var newHidden = [];
+        document.querySelectorAll('.wmTestVisChk').forEach(function (chk) {
+          if (!chk.checked) newHidden.push(chk.getAttribute('data-tid'));
+        });
         var newWc = {
+          showLiveTests: !!document.getElementById('wmShowLiveTests').checked,
+          showVacancies: !!document.getElementById('wmShowVacancies').checked,
+          hiddenTestIds: newHidden,
           bannerOn: !!document.getElementById('wmBannerOn').checked,
           bannerText: (document.getElementById('wmBannerText').value || '').trim(),
           heroTitle: (document.getElementById('wmHeroTitle').value || '').trim(),
           heroSub: (document.getElementById('wmHeroSub').value || '').trim(),
-          apkUrl: (document.getElementById('wmApkUrl').value || '').trim(),
           noticeOn: !!document.getElementById('wmNoticeOn').checked,
           noticeTitle: (document.getElementById('wmNoticeTitle').value || '').trim(),
           noticeBody: (document.getElementById('wmNoticeBody').value || '').trim(),
           updatedAt: Date.now()
         };
         STATE.siteContent = Object.assign({}, STATE.siteContent || {}, { websiteCfg: newWc });
-        if (/^https?:\/\//i.test(newWc.apkUrl)) STATE.apkUrl = newWc.apkUrl;
         try {
           if (typeof safeJsonSet === 'function') safeJsonSet('nfl_v15_site', STATE.siteContent);
           else localStorage.setItem('nfl_v15_site', JSON.stringify(STATE.siteContent));
         } catch (e) {}
         try { if (typeof pushCloudState === 'function') pushCloudState(true); } catch (e) {}
-        if (typeof toast === 'function') toast('🌐 Website updated & synced live!', 'success');
+        if (typeof toast === 'function') toast('🌐 Website tests, vacancies & settings live sync ho gaye!', 'success');
         if (typeof closeModal === 'function') closeModal();
       };
     }, 60);
