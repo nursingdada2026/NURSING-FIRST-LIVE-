@@ -1,8 +1,8 @@
 [{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.nursingfirstlive.app",
-    "sha256_cert_fingerprints": ["79:9A:08:EC:27:EC:AC:EF:3F:A0:ED:3E:33:CF:58:E6:D9:75:62:9F:74:98:26:B1:EA:BC:FA:E7:81:96:44:20"]
-  }
-}]
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.nursingfirstlive.app",
+        "sha256_cert_fingerprints": ["E3:90:64:13:59:75:BE:53:BB:E3:DD:B7:70:74:27:F2:71:45:A4:30:4E:5C:0F:DA:83:2B:47:20:D4:C2:DE:17"]
+      }
+    }]
