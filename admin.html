@@ -8723,7 +8723,7 @@
             var shT = null;
             for (var shI = 0; shI < STATE.tests.length; shI++) { if (getTestUniqueId(STATE.tests[shI], shI) === val) { shT = STATE.tests[shI]; break; } }
             if (!shT) break;
-            var shUrl = 'https://nursingdada2026.github.io/nfl-website/?t=' + encodeURIComponent(val);
+            var shUrl = (typeof window.__nflLink === 'function') ? window.__nflLink('t=' + encodeURIComponent(val)) : ('https://nursingdada2026.github.io/nfl-website/?t=' + encodeURIComponent(val));
             var shQ = shT.isPdfPaper ? (shT.qCount || 100) : (shT.qs ? shT.qs.length : (shT.qCount || 20));
             var shTxt = '📝 *' + shT.title + '*\n' + shQ + ' Questions • ' + shT.duration + ' Mins\nAttempt this test now on Nursing First Live 👇';
             window.__nflShareTest(shT.title, shTxt, shUrl);
@@ -10533,13 +10533,15 @@
             return;
           }
           if (/^(www\.)?t\.me/i.test(stripped)) {
-            var tgIntent = 'intent://' + stripped + '#Intent;scheme=https;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
-            window.location.href = tgIntent;
+            var tgWin = null;
+            try { tgWin = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+            if (!tgWin) window.location.href = url;
             return;
           }
           if (/^(www\.|api\.)?(whatsapp\.com|wa\.me)/i.test(stripped)) {
-            var waIntent = 'intent://' + stripped + '#Intent;scheme=https;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
-            window.location.href = waIntent;
+            var waWin = null;
+            try { waWin = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+            if (!waWin) window.location.href = url;
             return;
           }
         }
@@ -11685,8 +11687,12 @@
         var customSite = '';
         try {
           var ui = (typeof __nflUiCfg === 'function') ? __nflUiCfg() : {};
-          if (ui && ui.downloadPage && /^https?:\/\//i.test(ui.downloadPage)) customSite = ui.downloadPage.trim();
+          if (ui && ui.downloadPage && /^https?:\/\//i.test(ui.downloadPage) && !/nursing-first-live-nfl\.vercel\.app/i.test(ui.downloadPage)) customSite = ui.downloadPage.trim();
         } catch (e) {}
+        if (!customSite && typeof window.__nflBase === 'function') {
+          var b = window.__nflBase();
+          if (b) customSite = b.replace(/\/+$/, '') + '/';
+        }
         return customSite || 'https://nursingdada2026.github.io/nfl-website/';
       }
 
@@ -11788,7 +11794,7 @@
               .catch(function () {});
           } catch (e) { console.warn('[NFL]', e); }
         }
-        var waShare = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+        var waShare = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText);
         var tgShare = 'https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(shareText);
         openModal('Share App Download Link',
           '<div class="stack-sm">' +
@@ -14012,6 +14018,13 @@ window.__nflGo = function (href) {
   catch (e) { window.location.href = href; }
 };
 window.__nflLink = function (params) { return 'https://nursingdada2026.github.io/nfl-website/' + (params ? '?' + params : ''); };
+window.__nflOpenWhatsAppShare = function (text) {
+  var cleanText = String(text || '').trim();
+  var waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(cleanText);
+  var win = null;
+  try { win = window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
+  if (!win) { window.location.href = waUrl; }
+};
 window.__nflOpenTelegramShare = function (url, text) {
   var q = 'url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text || '');
   var web = 'https://t.me/share/url?' + q;
@@ -14029,7 +14042,7 @@ window.__nflShare = function (title, text, url) {
   var h = document.createElement('strong'); h.textContent = 'Share: ' + (title || 'Nursing First Live'); card.appendChild(h);
   var u = document.createElement('input'); u.className = 'input'; u.readOnly = true; u.value = url; card.appendChild(u);
   function add(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', fn); card.appendChild(b); return b; }
-  add('💬 WhatsApp', 'btn-emerald', function () { window.__nflGo('https://wa.me/?text=' + encodeURIComponent(full)); box.remove(); });
+  add('💬 WhatsApp', 'btn-emerald', function () { window.__nflOpenWhatsAppShare(full); box.remove(); });
   add('✈️ Telegram', 'btn-navy', function () { window.__nflOpenTelegramShare(url, text); box.remove(); });
   add('📋 Copy link', 'btn-soft', function () {
     function manual() { u.select(); try { document.execCommand('copy'); toast('Link copied', 'success'); } catch (e) { toast('Press and hold the link to copy it', 'info'); } }
@@ -15033,7 +15046,7 @@ try { (function nflColorfulSync() {
   var okUrl = function (u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
   function ctl() { try { return (STATE.siteContent || {}).ctl || {}; } catch (e) { return {}; } }
   window.__nflCtlGet = ctl;
-  function base() { var b = okUrl(ctl().base) || DEF_BASE; return b.replace(/\/+$/, ''); }
+  function base() { var b = okUrl(ctl().base); if (!b || /nursing-first-live-nfl\.vercel\.app/i.test(b)) b = DEF_BASE; return b.replace(/\/+$/, ''); }
   window.__nflBase = base;
   window.__nflLink = function (params) { return base() + '/' + (params ? '?' + params : ''); };
 
@@ -15127,8 +15140,8 @@ try { (function nflColorfulSync() {
       var L = ((STATE.siteContent || {}).links || []).map(function (x) { return Object.assign({}, x); });
       (c.links || []).forEach(function (x) { if (x && okUrl(x.u) && !L.some(function (y) { return y.u === x.u; })) L.push({ t: x.t, u: x.u }); });
       ov.innerHTML = '<div class="t"><button class="x" id="nfc-cl" aria-label="Close" style="min-width:44px">✕</button><h2>App Control Center</h2></div><div class="b"><div class="w">' +
-        '<details class="k" open><summary>Share links</summary><div class="in"><p class="n">All share buttons in the student app use this base link. Change it only if you move to a new domain.</p><label>Base link</label><input type="url" id="nfc-base" value="' + esc(c.base || DEF_BASE) + '">' +
-        '<label>Link builder</label><select id="nfc-lt"><option value="go=home">Home</option><option value="go=qbank">QBank</option><option value="go=tests">Tests</option><option value="go=buy">Buy</option><option value="exam=">Exam portal (type exam name)</option><option value="subject=">Subject tests (type subject name)</option><option value="install=1">Install page</option></select><input type="text" id="nfc-lv" placeholder="Exam or subject name" style="display:none">' +
+        '<details class="k" open><summary>Share links</summary><div class="in"><p class="n">All share buttons in the student app use this base link. Change it only if you move to a new domain.</p><label>Base link</label><input type="url" id="nfc-base" value="' + esc(base()) + '">' +
+        '<label>Link builder</label><select id="nfc-lt"><option value="go=home">Home</option><option value="go=qbank">QBank</option><option value="go=tests">Tests</option><option value="t=">Specific Test Share Link (type Test ID)</option><option value="go=buy">Buy</option><option value="exam=">Exam portal (type exam name)</option><option value="subject=">Subject tests (type subject name)</option><option value="install=1">Install page</option></select><input type="text" id="nfc-lv" placeholder="Exam or subject name" style="display:none">' +
         '<input type="text" id="nfc-lo" readonly><div class="r"><button class="x" id="nfc-cp">Copy</button><button class="x" id="nfc-wa">WhatsApp</button><button class="x" id="nfc-tg">Telegram</button></div></div></details>' +
         '<details class="k"><summary>My links (Important Links)</summary><div class="in"><p class="n">This is the same Important Links list that students already see. Add, change or remove links here.</p><div id="nfc-ll"></div><button class="x" id="nfc-al">+ Add link</button></div></details>' +
         '<details class="k"><summary>Announcement bar</summary><div class="in"><div class="sw"><input type="checkbox" id="nfc-an"' + (a.on ? ' checked' : '') + '><span>Show on students\' screens</span></div><label>Message</label><input type="text" id="nfc-at" value="' + esc(a.text) + '"><label>Link (optional)</label><input type="url" id="nfc-au" value="' + esc(a.url) + '"></div></details>' +
@@ -15150,7 +15163,7 @@ try { (function nflColorfulSync() {
       function out() { var b = okUrl($('#nfc-base').value) || DEF_BASE; b = b.replace(/\/+$/, ''); var t = $('#nfc-lt').value, v = $('#nfc-lv').value.trim(); $('#nfc-lv').style.display = /=$/.test(t) ? '' : 'none'; $('#nfc-lo').value = (t === 'install=1') ? WEB_DL_URL : (b + '/?' + (/=$/.test(t) ? t + encodeURIComponent(v) : t)); }
       $('#nfc-lt').onchange = out; $('#nfc-lv').oninput = out; $('#nfc-base').oninput = out; out();
       $('#nfc-cp').onclick = function () { try { navigator.clipboard.writeText($('#nfc-lo').value).then(function () { toastIt('Link copied'); }); } catch (e) { $('#nfc-lo').select(); } };
-      $('#nfc-wa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent('Nursing First Live: ' + $('#nfc-lo').value), '_blank'); };
+      $('#nfc-wa').onclick = function () { if (typeof window.__nflOpenWhatsAppShare === 'function') window.__nflOpenWhatsAppShare('Nursing First Live: ' + $('#nfc-lo').value); else window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent('Nursing First Live: ' + $('#nfc-lo').value), '_blank'); };
       $('#nfc-tg').onclick = function () { window.open('https://t.me/share/url?url=' + encodeURIComponent($('#nfc-lo').value), '_blank'); };
       function counts() { var q = parseQz($('#nfc-qz').value), f = parseFc($('#nfc-fc').value); $('#nfc-qs').textContent = q.items.length + ' questions ready' + (q.bad ? ', ' + q.bad + ' lines skipped (check the format)' : ''); $('#nfc-fs').textContent = f.items.length + ' flashcards ready' + (f.bad ? ', ' + f.bad + ' lines skipped' : ''); }
       $('#nfc-qz').oninput = counts; $('#nfc-fc').oninput = counts; counts();
@@ -15413,7 +15426,9 @@ try { (function nflColorfulSync() {
           '<div class="sw"><span>Offline Solved Paper PDF Button (My Analytics)</span><input type="checkbox" id="umPaperPdf"' + (ui.paperPdf !== false ? ' checked' : '') + '></div>' +
         '</div></details>' +
 
-        '<details class="sec"><summary>2. Premium Share Sheet (Edit / Toggle)</summary><div class="inner">' +
+        '<details class="sec" open><summary>2. Test Share Link &amp; Premium Share Sheet</summary><div class="inner">' +
+          '<label class="lbl">Test &amp; App Share Link Base URL (Live Sync)</label><input type="url" id="umShareBase" placeholder="https://nursingdada2026.github.io/nfl-website" value="' + esc((typeof window.__nflBase === 'function' ? window.__nflBase() : '') || 'https://nursingdada2026.github.io/nfl-website') + '">' +
+          '<div style="font-size:11.5px;color:#64748b;margin:-4px 0 8px;">All Test Share links (?t=...) in Admin &amp; Student apps use this URL automatically.</div>' +
           '<label class="lbl">Top Gold Badge</label><input type="text" id="umShBadge" value="' + esc(ui.shareBadge || '🎯 NURSING FIRST LIVE') + '">' +
           '<label class="lbl">Share Subtitle</label><input type="text" id="umShSub" value="' + esc(ui.shareSub || 'Invite nursing friends to attempt & compare All-India Rank!') + '">' +
           '<label class="lbl">Custom Invite Message (optional)</label><textarea id="umShMsg" rows="2" placeholder="Leave blank for default test message">' + esc(ui.shareMsg || '') + '</textarea>' +
@@ -15558,7 +15573,9 @@ try { (function nflColorfulSync() {
         congratsSub: ov.querySelector('#umCgSub').value.trim(),
         congratsBtn: ov.querySelector('#umCgBtn').value.trim()
       };
-      saveCtl({ ui: uiObj, tk: tkObj, links: cleanLinks, qz: cleanQz, fc: cleanFc });
+      var rawBase = (ov.querySelector('#umShareBase') ? ov.querySelector('#umShareBase').value : '').trim();
+      var cleanBase = (/^https?:\/\//i.test(rawBase) ? rawBase : 'https://nursingdada2026.github.io/nfl-website').replace(/\/+$/, '');
+      saveCtl({ base: cleanBase, ui: uiObj, tk: tkObj, links: cleanLinks, qz: cleanQz, fc: cleanFc });
       ov.classList.remove('on');
     };
   }
