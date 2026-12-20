@@ -11671,15 +11671,23 @@
         }
       }
 
+      var NFL_CANONICAL_APK = 'https://github.com/nursingdada2026/nfl-app/releases/latest/download/NursingFirstLive.apk';
       function sanitizeApkUrl(u) {
         var clean = String(u || '').trim();
+        if (/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(clean)) clean = '';
+        if (!clean) {
+          try {
+            var wcApk = (STATE.siteContent && STATE.siteContent.websiteCfg) ? STATE.siteContent.websiteCfg.apkUrl : '';
+            if (wcApk && !/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(wcApk)) clean = String(wcApk).trim();
+          } catch (e) {}
+        }
         if (!clean) {
           try {
             var ctlUpd = (STATE.siteContent && STATE.siteContent.ctl && STATE.siteContent.ctl.upd) ? STATE.siteContent.ctl.upd.apk : '';
-            clean = String(ctlUpd || '').trim();
+            if (ctlUpd && !/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(ctlUpd)) clean = String(ctlUpd).trim();
           } catch (e) {}
         }
-        if (!/^https?:\/\//i.test(clean)) return '';
+        if (!/^https?:\/\//i.test(clean)) return NFL_CANONICAL_APK;
         return clean;
       }
 
@@ -11777,7 +11785,6 @@
               '<div style="font-size:12.5px;color:#e2e8f0;margin-top:8px;">Tap <b>Download App</b> to grant permissions and download the app directly to your device.</div>' +
             '</div>' +
             '<button type="button" data-action="download-shared-apk" data-val="' + esc(apkLink) + '" class="btn btn-emerald" style="width:100%;font-size:15px;min-height:48px;">📲 Download App</button>' +
-            '<button type="button" data-action="continue-to-web" class="btn btn-soft" style="width:100%;min-height:44px;">🌐 Continue in browser</button>' +
           '</div>',
           ''
         );
@@ -14028,9 +14035,9 @@ window.__nflOpenWhatsAppShare = function (text) {
 window.__nflOpenTelegramShare = function (url, text) {
   var q = 'url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text || '');
   var web = 'https://t.me/share/url?' + q;
-  if (/Android/i.test(navigator.userAgent || '')) {
-    window.__nflGo('intent://t.me/share/url?' + q + '#Intent;scheme=https;package=org.telegram.messenger;S.browser_fallback_url=' + encodeURIComponent(web) + ';end');
-  } else { window.__nflGo(web); }
+  var win = null;
+  try { win = window.open(web, '_blank', 'noopener,noreferrer'); } catch (e) {}
+  if (!win) { window.location.href = web; }
 };
 window.__nflShare = function (title, text, url) {
   var full = text + '\n' + url;
@@ -15357,7 +15364,8 @@ try { (function nflColorfulSync() {
     if (typeof STATE === 'undefined' || !STATE.adminUnlocked) { if (typeof toast === 'function') toast('Pehle Owner Admin unlock karein.', 'error'); return; }
     var sc = (STATE.siteContent && typeof STATE.siteContent === 'object') ? STATE.siteContent : {};
     var wc = (sc.websiteCfg && typeof sc.websiteCfg === 'object') ? sc.websiteCfg : {};
-    var curApk = wc.apkUrl || STATE.apkUrl || 'https://github.com/nursingdada2026/nfl-app/releases/latest/download/Nursing-First-Live.apk';
+    var rawCurApk = wc.apkUrl || STATE.apkUrl || '';
+    var curApk = (/^https?:\/\//i.test(rawCurApk) && !/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(rawCurApk)) ? rawCurApk : 'https://github.com/nursingdada2026/nfl-app/releases/latest/download/NursingFirstLive.apk';
     openModal('🌐 Website Live Editor (nfl-website)',
       '<div class="stack-sm">' +
         '<div style="padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--border);font-size:12px;color:var(--muted);">Yahan se save karte hi aapki website <b>nursingdada2026.github.io/nfl-website</b> par live update ho jayega.</div>' +

@@ -25,7 +25,7 @@
       var host = (window.location.hostname || '').toLowerCase();
       var inApp = /NFLAndroidApp|; wv\)/i.test(ua) || !!window.Android || !!window.AndroidApp || !!window.NFLApp ||
         !!window.Capacitor ||
-        !!window.navigator.standalone || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        !!window.navigator.standalone || !!(window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) ||
         /^android-app:/i.test(document.referrer || '') ||
         window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1';
       if (!inApp && !isOwner) {
@@ -9755,15 +9755,13 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             return;
           }
           if (/^(www\.)?t\.me/i.test(stripped)) {
-            var tgWin = null;
-            try { tgWin = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
-            if (!tgWin) window.location.href = url;
+            if (typeof window.__nflOpenExternalNative === 'function') { window.__nflOpenExternalNative(url, null); return; }
+            nflOpenInBrowser(url);
             return;
           }
           if (/^(www\.|api\.)?(whatsapp\.com|wa\.me)/i.test(stripped)) {
-            var waWin = null;
-            try { waWin = window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
-            if (!waWin) window.location.href = url;
+            if (typeof window.__nflOpenExternalNative === 'function') { window.__nflOpenExternalNative(url, null); return; }
+            nflOpenInBrowser(url);
             return;
           }
         }
@@ -10673,15 +10671,23 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
       }
 
       function __nflUiCfg() { try { return ((STATE.siteContent || {}).ctl || {}).ui || {}; } catch (e) { return {}; } }
+      var NFL_CANONICAL_APK = 'https://github.com/nursingdada2026/nfl-app/releases/latest/download/NursingFirstLive.apk';
       function sanitizeApkUrl(u) {
         var clean = String(u || '').trim();
+        if (/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(clean)) clean = '';
+        if (!clean) {
+          try {
+            var wcApk = (STATE.siteContent && STATE.siteContent.websiteCfg) ? STATE.siteContent.websiteCfg.apkUrl : '';
+            if (wcApk && !/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(wcApk)) clean = String(wcApk).trim();
+          } catch (e) {}
+        }
         if (!clean) {
           try {
             var ctlUpd = (STATE.siteContent && STATE.siteContent.ctl && STATE.siteContent.ctl.upd) ? STATE.siteContent.ctl.upd.apk : '';
-            clean = String(ctlUpd || '').trim();
+            if (ctlUpd && !/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(ctlUpd)) clean = String(ctlUpd).trim();
           } catch (e) {}
         }
-        if (!/^https?:\/\//i.test(clean)) return '';
+        if (!/^https?:\/\//i.test(clean)) return NFL_CANONICAL_APK;
         return clean;
       }
 
@@ -11155,17 +11161,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           }
           case 'share-app-link': openShareAppModal(); break;
           case 'preview-share-landing': closeModal(); openSharedLandingChoiceModal(); break;
-          case 'continue-to-web': {
-            closeModal();
-            try {
-              if (window.history && window.history.replaceState) {
-                var cleanUrl = window.location.href.split('?')[0];
-                window.history.replaceState({}, '', cleanUrl);
-              }
-            } catch (e) { console.warn('[NFL]', e); }
-            toast('Welcome to Nursing First Live Web!', 'success');
-            break;
-          }
+          /* continue-to-web removed: student portal runs exclusively in official NFL App */
           case 'download-shared-apk': {
             var apkLink = sanitizeApkUrl(val || STATE.apkUrl);
             startAppDownloadWithPermissions(apkLink);
@@ -13605,21 +13601,74 @@ window.__nflGo = function (href) {
   }
 };
 window.__nflLink = function (params) { return 'https://nursingdada2026.github.io/nfl-website/' + (params ? '?' + params : ''); };
+window.__nflIsCapacitorNative = function () {
+  try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; }
+};
+window.__nflOpenExternalNative = function (webUrl, appSchemeUrl) {
+  var cap = window.Capacitor || null;
+  var plugins = (cap && cap.Plugins) ? cap.Plugins : {};
+  if (window.__nflIsCapacitorNative()) {
+    if (appSchemeUrl && plugins.AppLauncher && typeof plugins.AppLauncher.openUrl === 'function') {
+      try {
+        Promise.resolve(plugins.AppLauncher.openUrl({ url: appSchemeUrl })).catch(function () {
+          if (plugins.Browser && typeof plugins.Browser.open === 'function') {
+            plugins.Browser.open({ url: webUrl }).catch(function () { window.location.href = webUrl; });
+          } else if (typeof nflOpenInBrowser === 'function') {
+            nflOpenInBrowser(webUrl);
+          } else {
+            window.location.href = webUrl;
+          }
+        });
+        return;
+      } catch (e) {}
+    }
+    if (plugins.Browser && typeof plugins.Browser.open === 'function') {
+      try {
+        Promise.resolve(plugins.Browser.open({ url: webUrl })).catch(function () {
+          if (appSchemeUrl) { window.location.href = appSchemeUrl; }
+          else if (typeof nflOpenInBrowser === 'function') { nflOpenInBrowser(webUrl); }
+          else { window.location.href = webUrl; }
+        });
+        return;
+      } catch (e2) {}
+    }
+    if (appSchemeUrl) {
+      var leftApp = false;
+      var onHide = function () { leftApp = true; };
+      document.addEventListener('visibilitychange', onHide, { once: true });
+      window.addEventListener('blur', onHide, { once: true });
+      try { window.location.href = appSchemeUrl; } catch (e3) {}
+      setTimeout(function () {
+        if (!leftApp && !document.hidden) {
+          if (typeof nflOpenInBrowser === 'function') nflOpenInBrowser(webUrl);
+          else window.location.href = webUrl;
+        }
+      }, 1100);
+      return;
+    }
+    if (typeof nflOpenInBrowser === 'function') { nflOpenInBrowser(webUrl); return; }
+  }
+  var win = null;
+  try { win = window.open(webUrl, '_blank', 'noopener,noreferrer'); } catch (e4) {}
+  if (!win) {
+    if (typeof nflOpenInBrowser === 'function' && /Android/i.test(navigator.userAgent || '')) nflOpenInBrowser(webUrl);
+    else window.location.href = webUrl;
+  }
+};
 window.__nflOpenWhatsAppShare = function (text) {
   var cleanText = String(text || '').trim();
-  var waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(cleanText);
-  var win = null;
-  try { win = window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (e) {}
-  if (!win) { window.location.href = waUrl; }
+  var enc = encodeURIComponent(cleanText);
+  var waWeb = 'https://api.whatsapp.com/send?text=' + enc;
+  var waScheme = 'whatsapp://send?text=' + enc;
+  window.__nflOpenExternalNative(waWeb, waScheme);
 };
 window.__nflOpenTelegramShare = function (url, text) {
   var cleanUrl = String(url || 'https://nursingdada2026.github.io/nfl-website/').trim();
   var cleanText = String(text || '').trim();
   var q = 'url=' + encodeURIComponent(cleanUrl) + (cleanText ? '&text=' + encodeURIComponent(cleanText) : '');
   var web = 'https://t.me/share/url?' + q;
-  var win = null;
-  try { win = window.open(web, '_blank', 'noopener,noreferrer'); } catch (e) {}
-  if (!win) { window.__nflGo(web); }
+  var tgScheme = 'tg://msg_url?' + q;
+  window.__nflOpenExternalNative(web, tgScheme);
 };
 window.__nflShare = function (title, text, url) {
   var full = text + '\n' + url;
@@ -13662,8 +13711,10 @@ window.__nflShare = function (title, text, url) {
   });
   urlRow.appendChild(u); urlRow.appendChild(cpBtn); card.appendChild(urlRow);
 
+  var _capShare = (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share && typeof Capacitor.Plugins.Share.share === 'function') ? Capacitor.Plugins.Share : null;
+  var _canNativeShare = !!(navigator.share || _capShare);
   var grid = document.createElement('div');
-  grid.style.cssText = 'display:grid;grid-template-columns:' + (navigator.share ? 'repeat(3,1fr)' : 'repeat(2,1fr)') + ';gap:10px;';
+  grid.style.cssText = 'display:grid;grid-template-columns:' + (_canNativeShare ? 'repeat(3,1fr)' : 'repeat(2,1fr)') + ';gap:10px;';
   function addTile(icon, label, bg, fg, fn) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -13674,7 +13725,13 @@ window.__nflShare = function (title, text, url) {
   }
   if (_shUi.shareWa !== false) addTile('💬', 'WhatsApp', 'linear-gradient(135deg,#16a34a,#059669)', '#ffffff', function () { window.__nflOpenWhatsAppShare(_shMsg); box.remove(); });
   if (_shUi.shareTg !== false) addTile('✈️', 'Telegram', 'linear-gradient(135deg,#0284c7,#0b2545)', '#ffffff', function () { window.__nflOpenTelegramShare(url, _shUi.shareMsg || text); box.remove(); });
-  if (navigator.share && _shUi.shareMore !== false) addTile('📤', 'More Apps', 'linear-gradient(135deg,#b8892b,#0b2545)', '#ffffff', function () { navigator.share({ title: title, text: _shUi.shareMsg || text, url: url }).then(function () { box.remove(); }, function () { }); });
+  if (_canNativeShare && _shUi.shareMore !== false) addTile('📤', 'More Apps', 'linear-gradient(135deg,#b8892b,#0b2545)', '#ffffff', function () {
+    if (_capShare) {
+      Promise.resolve(_capShare.share({ title: title || 'Nursing First Live', text: _shUi.shareMsg || text, url: url, dialogTitle: 'Share via' })).then(function () { box.remove(); }, function () { });
+    } else if (navigator.share) {
+      navigator.share({ title: title, text: _shUi.shareMsg || text, url: url }).then(function () { box.remove(); }, function () { });
+    }
+  });
   card.appendChild(grid);
   box.addEventListener('click', function (e) { if (e.target === box) box.remove(); });
   box.appendChild(card); document.body.appendChild(box);
@@ -15653,7 +15710,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var host = (window.location.hostname || '').toLowerCase();
   var inApp = /NFLAndroidApp|; wv\)/i.test(ua) || !!window.Android || !!window.AndroidApp || !!window.NFLApp ||
     !!window.Capacitor ||
-    !!window.navigator.standalone || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    !!window.navigator.standalone || !!(window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) ||
     /^android-app:/i.test(document.referrer || '') ||
     window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1';
 
@@ -15683,7 +15740,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var target = OFFICIAL_DL_SITE;
     try {
       var saved = (localStorage.getItem('nfl_v9_apk_url') || '').trim();
-      if (/^https?:\/\//i.test(saved) && saved.indexOf('Nursing-First-Live-App.html') === -1) target = saved;
+      if (/^https?:\/\//i.test(saved) && !/NFL-Android-App|Nursing-First-Live\.apk|Nursing-First-Live-App\.html/i.test(saved)) target = saved;
     } catch (e) {}
     window.location.href = target;
   };
@@ -16299,6 +16356,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
             }).catch(function (err) {
               if (err && err.name !== 'AbortError') {
                 if (typeof copyText === 'function') copyText(url, 'Link copied! Paste in any app to share.');
+                else if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(url).then(function () {
+                    if (typeof toast === 'function') toast('Link copied! Paste in any app to share.', 'success');
+                  }).catch(function () {});
+                }
               }
             });
           } else {
@@ -16317,7 +16379,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 
-<script src="native-bridge.js" defer></script>
+<!-- native-bridge.js removed (not present in repo; PWABuilder/TWA runs standalone) -->
 
 
 
