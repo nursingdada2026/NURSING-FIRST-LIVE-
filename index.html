@@ -3436,7 +3436,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           }
         ]),
         liveNoteFilter: 'All',
-        socials: safeJsonGet(K.SOCIALS, { website: 'https://nursing-first-live-nfl.vercel.app', youtube: 'https://www.youtube.com/@Nursing_First_Live', telegram: 'https://t.me/NFL_NursingOfficer', instagram: 'https://www.instagram.com/nursing_first_live/', whatsapp: 'https://whatsapp.com/channel/0029VbEcIED05MUixTMzsA2s' }),
+        socials: safeJsonGet(K.SOCIALS, { website: 'https://nursingdada2026.github.io/nfl-website', youtube: 'https://www.youtube.com/@Nursing_First_Live', telegram: 'https://t.me/NFL_NursingOfficer', instagram: 'https://www.instagram.com/nursing_first_live/', whatsapp: 'https://whatsapp.com/channel/0029VbEcIED05MUixTMzsA2s' }),
         brand: safeJsonGet(K.BRAND, { title: 'Nursing First Live', sub: 'NORCET • PGIMER • RRB' }),
         parsedTestQs: [],
         draftPdfDataUrl: '',
@@ -3972,7 +3972,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
       }
 
 
-      var NFL_APP_URL = 'https://nursing-first-live-nfl.vercel.app/';
+      var NFL_APP_URL = 'https://nursingdada2026.github.io/nfl-website/';
       var NFL_BUILTIN_ALERTS = [
         { builtin: true, until: '2026-12-15', tag: 'BHU • LAST DATE AAJ', time: '15 Dec 2026', title: 'BHU Nursing Officer (Advt. 06/2026-27): 381 Posts - Aaj Last Date',
           body: 'Online application last date is 15 Dec 2026, 5:00 PM. Submit your form now.',
@@ -7323,7 +7323,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
                   '<span class="badge badge-emerald">VERIFIED APP</span>' +
                 '</div>' +
                 '<h2 style="margin:4px 0;font-size:17.5px;font-weight:900;color:var(--navy);">Privacy Policy &amp; Terms of Use — Nursing First Live (NFL)</h2>' +
-                '<div style="font-size:11.5px;color:var(--muted);">Effective Date: November 2026 • Operated by <b>Nursing First Live (NFL) Admin Team</b> • Official Portal: <b>nursing-first-live-nfl.vercel.app</b></div>' +
+                '<div style="font-size:11.5px;color:var(--muted);">Effective Date: November 2026 • Operated by <b>Nursing First Live (NFL) Admin Team</b> • Official Portal: <b>nursingdada2026.github.io/nfl-website</b></div>' +
 
                 '<div style="padding:10px;border-radius:10px;background:var(--soft);border-left:4px solid var(--navy);">' +
                   '<b>1. Information We Collect &amp; Purpose:</b> When you register as a student on Nursing First Live (NFL), we collect only your <b>Full Name</b>, <b>Academic Course/Year</b>, <b>10-Digit Mobile Number</b>, and <b>Test Performance Scores</b>. This information is used exclusively to generate your Digital Student ID Card, save your CBT test answer keys, and synchronize your learning progress across devices.' +
@@ -7868,7 +7868,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             var shT = null;
             for (var shI = 0; shI < STATE.tests.length; shI++) { if (getTestUniqueId(STATE.tests[shI], shI) === val) { shT = STATE.tests[shI]; break; } }
             if (!shT) break;
-            var shUrl = 'https://nursing-first-live-nfl.vercel.app/?t=' + encodeURIComponent(val);
+            var shUrl = 'https://nursingdada2026.github.io/nfl-website/?t=' + encodeURIComponent(val);
             var shQ = shT.isPdfPaper ? (shT.qCount || 100) : (shT.qs ? shT.qs.length : (shT.qCount || 20));
             var shTxt = '📝 *' + shT.title + '*\n' + shQ + ' Questions • ' + shT.duration + ' Mins\nAttempt this test now on Nursing First Live 👇';
             window.__nflShareTest(shT.title, shTxt, shUrl);
@@ -12815,7 +12815,7 @@ try { (function nflV13HomeHub() {
         summary: n.summary || '',
         body: n.body || n.summary || '',
         img: n.img || '',
-        link: /^https:\/\//.test(n.link || '') ? n.link : 'https://nursing-first-live-nfl.vercel.app',
+        link: /^https:\/\//.test(n.link || '') ? n.link : 'https://nursingdada2026.github.io/nfl-website',
         source: 'Website Live Sync'
       });
     });
@@ -12829,8 +12829,8 @@ try { (function nflV13HomeHub() {
         summary: a.body || '',
         body: a.detail || a.body || '',
         img: (a.images && a.images[0]) || '',
-        link: /^https:\/\//.test(a.link || '') ? a.link : 'https://nursing-first-live-nfl.vercel.app',
-        source: 'nursing-first-live-nfl.vercel.app'
+        link: /^https:\/\//.test(a.link || '') ? a.link : 'https://nursingdada2026.github.io/nfl-website',
+        source: 'nursingdada2026.github.io/nfl-website'
       });
     });
     return items;
@@ -13040,7 +13040,7 @@ try { (function nflV13HomeHub() {
               '<span style="font-size:15px;font-weight:900;">🌐 Website Live Updates (Auto-Sync)</span>' +
               '<button type="button" data-v13-sync-now="1" class="btn btn-sm" style="background:#ffffff;color:#065f46;min-height:28px;padding:3px 9px;font-size:11px;font-weight:900;"><span class="nfl-live-dot"></span>' + esc(LAST_SYNC_TIME) + '</button>' +
             '</div>' +
-            '<div style="font-size:11.5px;color:#ecfdf5;margin-top:3px;">Any new news or update posted on the website (<b>nursing-first-live-nfl.vercel.app</b>) will appear here automatically.</div>' +
+            '<div style="font-size:11.5px;color:#ecfdf5;margin-top:3px;">Any new news or update posted on the website (<b>nursingdada2026.github.io/nfl-website</b>) will appear here automatically.</div>' +
           '</div>' +
           (webNews.length ? webNews.map(function (w) {
             return '<div class="card stack-sm" style="cursor:pointer;border-left:4px solid #059669;" data-v13-wnews="' + esc(w.id) + '">' +
@@ -13055,7 +13055,7 @@ try { (function nflV13HomeHub() {
                 '<a class="btn btn-sm btn-soft" style="min-height:28px;padding:3px 9px;font-size:11px;" target="_blank" rel="noopener noreferrer" data-external-link="' + esc(w.link) + '" href="' + esc(w.link) + '">🔗 Website Link</a>' +
               '</div>' +
             '</div>';
-          }).join('') : '<div class="card stack-sm" style="border-left:4px solid #059669;"><div style="font-size:13px;font-weight:800;color:#0f172a;">✅ Connected to Nursing First Live Website</div><div style="font-size:12px;color:#475569;">As soon as a new post is published on the website, it will update here automatically.</div><a class="btn btn-sm btn-emerald" target="_blank" rel="noopener noreferrer" data-external-link="https://nursing-first-live-nfl.vercel.app" href="https://nursing-first-live-nfl.vercel.app">🌐 Open Official Website (nursing-first-live-nfl.vercel.app)</a></div>') +
+          }).join('') : '<div class="card stack-sm" style="border-left:4px solid #059669;"><div style="font-size:13px;font-weight:800;color:#0f172a;">✅ Connected to Nursing First Live Website</div><div style="font-size:12px;color:#475569;">As soon as a new post is published on the website, it will update here automatically.</div><a class="btn btn-sm btn-emerald" target="_blank" rel="noopener noreferrer" data-external-link="https://nursingdada2026.github.io/nfl-website" href="https://nursingdada2026.github.io/nfl-website">🌐 Open Official Website (nursingdada2026.github.io/nfl-website)</a></div>') +
         '</div>';
 
       var agenciesHtml =
@@ -13601,7 +13601,7 @@ window.__nflGo = function (href) {
 };
 window.__nflLink = function (params) { return 'https://nursingdada2026.github.io/nfl-website/' + (params ? '?' + params : ''); };
 window.__nflOpenTelegramShare = function (url, text) {
-  var cleanUrl = String(url || 'https://nursing-first-live-nfl.vercel.app/').trim();
+  var cleanUrl = String(url || 'https://nursingdada2026.github.io/nfl-website/').trim();
   var cleanText = String(text || '').trim();
   var q = 'url=' + encodeURIComponent(cleanUrl) + (cleanText ? '&text=' + encodeURIComponent(cleanText) : '');
   var web = 'https://t.me/share/url?' + q;
@@ -14544,7 +14544,7 @@ try {
           uOverlay.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,0.92);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;';
           document.body.appendChild(uOverlay);
         }
-        var uLink = sc.updateUrl || 'https://nursing-first-live-nfl.vercel.app';
+        var uLink = sc.updateUrl || 'https://nursingdada2026.github.io/nfl-website';
         uOverlay.innerHTML = '<div style="max-width:380px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);border-radius:20px;padding:26px 20px;">' +
           '<div style="font-size:42px;margin-bottom:10px;">📲</div>' +
           '<h2 style="margin:0 0 8px;font-size:19px;font-weight:900;color:#fff;">Update Required (v' + escH(minV) + ')</h2>' +
@@ -14947,7 +14947,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
     countUp($('#n1'), S.xp); countUp($('#n2'), S.streak); countUp($('#n3'), acc);
     setTimeout(function () { var b = $('#nfp-gb'); if (b) b.style.width = Math.min(100, g / 20 * 100) + '%'; b = $('#nfp-lb'); if (b) b.style.width = lv.pct + '%'; }, 120);
     $('#nfp-share').onclick = function () {
-      var u = (window.__nflBase ? window.__nflBase() : 'https://nursing-first-live-nfl.vercel.app') + '/', t = 'I am a ' + lv.n + ' on Nursing First Live with a ' + S.streak + ' day streak and ' + S.xp + ' XP. Practise for NORCET with me: ' + u;
+      var u = (window.__nflBase ? window.__nflBase() : 'https://nursingdada2026.github.io/nfl-website') + '/', t = 'I am a ' + lv.n + ' on Nursing First Live with a ' + S.streak + ' day streak and ' + S.xp + ' XP. Practise for NORCET with me: ' + u;
       try { if (navigator.share) { navigator.share({ text: t }); return; } } catch (e) {}
       window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
     };
@@ -15154,7 +15154,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
         head.push('1 1 1 rg BT /F2 9.5 Tf 38 ' + (PH - 43) + ' Td (NURSING FIRST LIVE  -  ' + nfpPdfEsc(rec.title || 'Mock Test').slice(0, 56) + '  (Page ' + (p + 1) + '/' + totalP + ')) Tj ET');
       }
       var foot = [
-        '0.45 0.50 0.58 rg BT /F1 7.8 Tf 28 22 Td (Nursing First Live  |  https://nursing-first-live-nfl.vercel.app  |  Telegram: @NFL_NursingOfficer) Tj ET',
+        '0.45 0.50 0.58 rg BT /F1 7.8 Tf 28 22 Td (Nursing First Live  |  https://nursingdada2026.github.io/nfl-website  |  Telegram: @NFL_NursingOfficer) Tj ET',
         '0.45 0.50 0.58 rg BT /F2 7.8 Tf 515 22 Td (Page ' + (p + 1) + ' of ' + totalP + ') Tj ET'
       ];
       streams.push(head.concat(pages[p], foot).join('\n'));
@@ -15275,7 +15275,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 /* NFL Control: remote config from admin, share-link tools, announcement, maintenance, forced update, practice content. */
 (function () {
   if (window.__nflCtl) return; window.__nflCtl = 1;
-  var DEF_BASE = 'https://nursing-first-live-nfl.vercel.app';
+  var DEF_BASE = 'https://nursingdada2026.github.io/nfl-website';
   var WEB_DL_URL = 'https://nursingdada2026.github.io/nfl-website/';
   var ADMIN = false; try { ADMIN = typeof APP_ROLE !== 'undefined' && APP_ROLE === 'admin'; } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -16277,7 +16277,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           e.preventDefault();
           var url = (typeof getShareableLandingUrl === 'function')
             ? getShareableLandingUrl()
-            : 'https://nursing-first-live-nfl.vercel.app/?install=1';
+            : 'https://nursingdada2026.github.io/nfl-website/?install=1';
           var shareText = 'Download Nursing First Live (NFL) App for AIIMS NORCET, PGIMER, RRB & CHO Mock Tests and Notes: ' + url;
           if (navigator.share) {
             navigator.share({
