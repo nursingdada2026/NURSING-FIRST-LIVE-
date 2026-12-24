@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "com.nursingfirstlive.app",
-        "sha256_cert_fingerprints": ["E3:90:64:13:59:75:BE:53:BB:E3:DD:B7:70:74:27:F2:71:45:A4:30:4E:5C:0F:DA:83:2B:47:20:D4:C2:DE:17"]
+        "package_name": "app.vercel.nursing_first_live_nfl.twa",
+        "sha256_cert_fingerprints": ["26:47:EB:97:A4:1F:C4:F5:D8:FF:3C:3E:88:C5:54:C8:ED:FB:86:CA:0B:D0:4C:6C:5A:69:FD:ED:5E:F2:F4:BC"]
       }
     }]
