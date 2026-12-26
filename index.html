@@ -28,7 +28,8 @@
         !!window.navigator.standalone || !!(window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) ||
         /^android-app:/i.test(document.referrer || '') ||
         window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1';
-      if (!inApp && !isOwner) {
+      var isOAuthReturn = /(?:[#&?])(?:access_token|error_description)=/i.test((window.location.hash || '') + (window.location.search || ''));
+      if (!inApp && !isOwner && !isOAuthReturn) {
         window.location.replace('https://nursingdada2026.github.io/nfl-website/' + (window.location.search || ''));
       }
     } catch (e) {}
@@ -2837,6 +2838,25 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             </div>
           </div>
 
+          <div class="card stack-sm nfl-google-card">
+            <div class="nfl-google-badge-row">
+              <span class="badge badge-emerald">⚡ FASTEST • NO OTP NEEDED</span>
+            </div>
+            <button type="button" id="nflGoogleOAuthBtn" data-action="google-oauth-login" class="nfl-google-btn">
+              <svg class="nfl-google-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.12 3.57-8.59z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.28v3.08C3.25 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.25 14.29A7.18 7.18 0 0 1 4.88 12c0-.79.14-1.56.37-2.29V6.63H1.28A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.28 5.37l3.97-3.08z"/>
+                <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.28 6.63l3.97 3.08c.95-2.85 3.61-4.96 6.75-4.96z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+            <div class="nfl-google-sub">1-tap login for both New &amp; Existing students — works even if your Gmail storage is full.</div>
+            <div id="nflGoogleWvHint" class="nfl-google-wv-hint hidden">Note: If Google Login does not open on this device, use Email OTP or Password login below.</div>
+          </div>
+
+          <div class="nfl-auth-divider"><span>or use Email / OTP below</span></div>
+
           <div class="pill-tabs nfl-auth-tabs hidden" aria-hidden="true">
             <button type="button" id="stuTabLogin" data-action="stu-auth-tab" data-val="login" class="pill-tab active">🔑 Student Login</button>
             <button type="button" id="stuTabRegister" data-action="stu-auth-tab" data-val="register" class="pill-tab">✨ New Registration</button>
@@ -2893,6 +2913,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
                   <span id="regOtpTimerText" style="font-size:11.5px;font-weight:700;color:var(--muted);">Didn't get OTP?</span>
                   <button type="button" id="regResendOtpBtn" data-action="send-reg-email-otp" class="btn btn-sm btn-soft" style="min-height:30px;padding:4px 10px;font-size:11.5px;" disabled>⏱️ Resend in 45s</button>
                 </div>
+                <div class="nfl-otp-storage-tip">💡 <b>OTP nahi aa raha?</b> Check karein aapka Gmail 15 GB storage full toh nahi hai, ya upar <b>Continue with Google</b> se bina OTP ke direct login karein.</div>
               </div>
               <div id="regEmailVerifiedBadge" class="hidden badge badge-emerald" style="justify-content:center;padding:8px;">✅ Email OTP Verified</div>
 
@@ -8815,6 +8836,9 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             document.getElementById('stuRegisterWrapper').classList.toggle('hidden', isLog);
             break;
           }
+          case 'google-oauth-login':
+            startGoogleOAuthLogin(actEl);
+            break;
           case 'reg-step-next': {
             var yr = document.getElementById('regYearSelect').value;
             if (!yr) { toast('Please select your B.Sc. Nursing Year first.', 'error'); return; }
@@ -12058,6 +12082,193 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
         }
       });
 
+      function startGoogleOAuthLogin(triggerBtn) {
+        try {
+          if (STATE.ctrl && STATE.ctrl.allowLogin === false && STATE.ctrl.allowReg === false) {
+            toast('Student login & registration are temporarily paused by Admin.', 'error');
+            return;
+          }
+          var cfg = getSupaConfig();
+          if (!cfg || !cfg.url) {
+            toast('Cloud login service is not configured right now. Please use Email login below.', 'error');
+            return;
+          }
+          if (triggerBtn) {
+            triggerBtn.disabled = true;
+            var sp = triggerBtn.querySelector('span');
+            if (sp) sp.textContent = 'Connecting to Google...';
+            setTimeout(function () {
+              triggerBtn.disabled = false;
+              if (sp) sp.textContent = 'Continue with Google';
+            }, 8000);
+          }
+          var redirectUrl = window.location.origin + window.location.pathname;
+          var authUrl = cfg.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectUrl);
+          vibrate(20);
+          window.location.href = authUrl;
+        } catch (err) {
+          console.error('[NFL Google OAuth]', err);
+          toast('Could not start Google login. Please use Email login below.', 'error');
+        }
+      }
+
+      function handleGoogleOAuthCallback() {
+        try {
+          var rawHash = String(window.location.hash || '');
+          var rawSearch = String(window.location.search || '');
+          var hashParams = new URLSearchParams(rawHash.charAt(0) === '#' ? rawHash.slice(1) : rawHash);
+          var searchParams = new URLSearchParams(rawSearch.charAt(0) === '?' ? rawSearch.slice(1) : rawSearch);
+
+          var oauthErr = hashParams.get('error_description') || hashParams.get('error') || searchParams.get('error_description') || searchParams.get('error');
+          if (oauthErr) {
+            try {
+              if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, '', window.location.pathname);
+              }
+            } catch (eCleanErr) {}
+            toast('Google Sign-In cancelled or failed: ' + decodeURIComponent(String(oauthErr).replace(/\+/g, ' ')), 'error');
+            return false;
+          }
+
+          var accessToken = hashParams.get('access_token');
+          if (!accessToken) return false;
+
+          try {
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, '', window.location.pathname + window.location.search);
+            }
+          } catch (eClean) {}
+
+          var cfg = getSupaConfig();
+          if (!cfg || !cfg.url || !cfg.key) {
+            toast('Cloud config missing. Please sign in with Email below.', 'error');
+            return false;
+          }
+
+          toast('Completing Google Sign-In...', 'info');
+          fetch(cfg.url + '/auth/v1/user', {
+            method: 'GET',
+            headers: {
+              'apikey': cfg.key,
+              'Authorization': 'Bearer ' + accessToken
+            }
+          }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          }).then(function (user) {
+            var emailVal = String((user && user.email) || '').trim().toLowerCase();
+            if (!emailVal) {
+              toast('Google account did not return an email address. Please use Email login.', 'error');
+              return;
+            }
+            var meta = (user && user.user_metadata) || {};
+            var fullName = String(meta.full_name || meta.name || emailVal.split('@')[0] || 'Nursing Student').trim();
+            var photoUrl = String(meta.avatar_url || meta.picture || '').trim();
+
+            var finalized = false;
+            function finalizeGoogleLogin() {
+              if (finalized) return;
+              finalized = true;
+              var nowStr = new Date().toLocaleString();
+              var existing = null;
+              for (var k = 0; k < STATE.students.length; k++) {
+                if (String(STATE.students[k].email || '').trim().toLowerCase() === emailVal) {
+                  existing = STATE.students[k];
+                  break;
+                }
+              }
+
+              if (existing && existing.blocked === true) {
+                toast('Your account is currently blocked. Please contact Admin.', 'error');
+                return;
+              }
+
+              if (existing) {
+                if (STATE.ctrl && STATE.ctrl.allowLogin === false) {
+                  toast('Student login is temporarily paused by Admin.', 'error');
+                  return;
+                }
+                existing.lastLogin = nowStr;
+                if (!existing.authProvider) existing.authProvider = 'google';
+                if (!existing.photo && photoUrl) existing.photo = photoUrl;
+                if (!existing.name && fullName) existing.name = fullName;
+                STATE.curStu = existing;
+                safeJsonSet(K.CUR_STU, existing);
+                safeJsonSet(K.STUDENTS, STATE.students);
+                document.body.classList.remove('nfl-auth-gate');
+                syncStudentProfileUI();
+                pushCloudState(false);
+                if (typeof window.linkStudentPush === 'function') window.linkStudentPush(existing.email);
+                vibrate(25);
+                toast('Welcome back, ' + existing.name + '!', 'success');
+                if (typeof STATE._resumeAfterAuth === 'function') {
+                  var nextFn = STATE._resumeAfterAuth;
+                  STATE._resumeAfterAuth = null;
+                  setTimeout(nextFn, 150);
+                } else {
+                  switchView('home');
+                }
+                return;
+              }
+
+              if (STATE.ctrl && STATE.ctrl.allowReg === false) {
+                toast('New student registration is temporarily paused by Admin.', 'error');
+                return;
+              }
+
+              var stu = {
+                id: nextStudentId(),
+                name: fullName,
+                year: 'Nursing Aspirant',
+                mobile: '',
+                email: emailVal,
+                targetExam: '',
+                avatar: '👩‍⚕️',
+                photo: photoUrl,
+                authProvider: 'google',
+                passHash: '',
+                tests: 0,
+                history: [],
+                joined: new Date().toLocaleDateString(),
+                lastLogin: nowStr
+              };
+              setStudentPass(stu, 'g_' + secureRandHex(12));
+              STATE.students.unshift(stu);
+              STATE.curStu = stu;
+              safeJsonSet(K.STUDENTS, STATE.students);
+              safeJsonSet(K.CUR_STU, stu);
+              document.body.classList.remove('nfl-auth-gate');
+              syncStudentProfileUI();
+              pushCloudState(false);
+              if (typeof window.linkStudentPush === 'function') window.linkStudentPush(stu.email);
+              sendTelegramMessage('🎓 New NFL Student Registered (Google Login)\nName: ' + stu.name + '\nEmail: ' + stu.email + '\nID: ' + stu.id);
+              vibrate(30);
+              toast('Signed in with Google! Welcome, ' + stu.name + '!', 'success');
+              if (window.nflShowFeatureTour) window.nflShowFeatureTour(stu.name);
+              if (typeof STATE._resumeAfterAuth === 'function') {
+                var nextFn2 = STATE._resumeAfterAuth;
+                STATE._resumeAfterAuth = null;
+                if (window.nflAfterTour) window.nflAfterTour(nextFn2);
+                else setTimeout(nextFn2, 150);
+              } else {
+                if (window.nflAfterTour) window.nflAfterTour(function () { switchView('home'); });
+                else switchView('home');
+              }
+            }
+
+            pullCloudState(false, finalizeGoogleLogin);
+            setTimeout(finalizeGoogleLogin, 6500);
+          }).catch(function (err) {
+            console.error('[NFL Google OAuth user fetch]', err);
+            toast('Google Sign-In verification failed. Please try again or use Email login.', 'error');
+          });
+          return true;
+        } catch (err) {
+          console.error('[NFL Google OAuth callback]', err);
+          return false;
+        }
+      }
+
       function boot() {
         try {
           setTheme(STATE.theme);
@@ -12110,7 +12321,17 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           try { nflInAppNow = !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone || /; wv\)/i.test(navigator.userAgent || '')); } catch (eIA) { }
           var openedDeepLink = APP_ROLE === 'student' && !nflInAppNow && /[?&](t|exam|subject|go)=/i.test(searchStr);
 
-          if (openedFromShare || openedDeepLink) {
+          try {
+            var wvHintEl = document.getElementById('nflGoogleWvHint');
+            if (wvHintEl && /; wv\)/i.test(navigator.userAgent || '')) {
+              wvHintEl.classList.remove('hidden');
+            }
+          } catch (eWv) {}
+          var isGoogleOAuthReturn = handleGoogleOAuthCallback();
+
+          if (isGoogleOAuthReturn) {
+            switchView('home');
+          } else if (openedFromShare || openedDeepLink) {
             if (openedFromShare) switchView('home');
             setTimeout(openSharedLandingChoiceModal, 250);
           } else if (!STATE.curStu && safeGet('nfl_v9_first_reg_shown', '') !== '1') {
@@ -16596,7 +16817,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     /^android-app:/i.test(document.referrer || '') ||
     window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1';
 
-  if (inApp || isOwnerBypass) return;
+  var isOAuthReturn = /(?:[#&?])(?:access_token|error_description)=/i.test((window.location.hash || '') + (window.location.search || ''));
+  if (inApp || isOwnerBypass || isOAuthReturn) return;
 
   function el(tag, css, text) {
     var n = document.createElement(tag);
@@ -16773,6 +16995,83 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       max-width: 480px;
       margin: 0 auto;
       gap: 14px !important;
+    }
+    .nfl-google-card {
+      padding: 14px 16px !important;
+      border-radius: 18px !important;
+      border: 1.5px solid var(--border) !important;
+      text-align: center;
+      gap: 8px !important;
+    }
+    .nfl-google-badge-row {
+      display: flex;
+      justify-content: center;
+    }
+    .nfl-google-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .nfl-google-btn:active {
+      transform: scale(0.985);
+    }
+    .nfl-google-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+    .nfl-google-svg {
+      flex-shrink: 0;
+      display: block;
+    }
+    .nfl-google-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    .nfl-google-wv-hint {
+      font-size: 11px;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 6px 10px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .nfl-otp-storage-tip {
+      margin-top: 6px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    [data-theme="dark"] .nfl-google-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="dark"] .nfl-otp-storage-tip,
+    [data-theme="dark"] .nfl-google-wv-hint {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
     }
     .nfl-auth-hero {
       display: flex;
