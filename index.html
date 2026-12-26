@@ -10781,7 +10781,7 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
       function pullCloudState(manual, onDone) {
         var cfg = getSupaConfig();
         function attemptPull(keyToUse, allowFallback) {
-          fetch(cfg.url + '/rest/v1/nfl_app_state?id=in.(main,content)&select=id,payload', {
+          fetch(cfg.url + '/rest/v1/nfl_app_state?id=in.(main,content)&select=id,payload,updated_at', {
             method: 'GET',
             headers: buildSupaHeaders(keyToUse, {})
           })
@@ -10794,6 +10794,15 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
             })
             .then(function (rows) {
               if (!rows) { if (typeof onDone === 'function') onDone(); return; }
+              try {
+                if (Array.isArray(rows) && rows.length) {
+                  var _sigNow = rows.map(function (x) { return (x.id || '') + ':' + (x.updated_at || ''); }).sort().join('|');
+                  if (_sigNow) {
+                    STATE._cloudUpdSig = _sigNow;
+                    safeSet('nfl_cloud_upd_sig_v1', _sigNow);
+                  }
+                }
+              } catch (eSig) {}
               rows = window.__nflJoin ? window.__nflJoin(rows) : rows;
               if (!rows.length || !rows[0].payload) {
                 if (manual) toast('No cloud state found yet. Push from Admin first.', 'info');
@@ -12342,13 +12351,13 @@ details.nfl-set>.nfl-menu{padding:8px;display:flex;flex-direction:column;gap:6px
           } else {
             switchView('home');
           }
-          pullCloudState(false);
+          setTimeout(function () { pullCloudState(false); }, 600);
           setInterval(function () {
             if (document.hidden) return;
             if (STATE.view === 'community' || (STATE.view === 'admin' && STATE.adminUnlocked)) {
               pullCloudState(false);
             }
-          }, 20000);
+          }, 120000);
         } catch (err) {
           console.error(err);
         }
@@ -13958,10 +13967,18 @@ try { (function nflV13HomeHub() {
     }
   }
 
-  // Smart Low-Bandwidth Cloud Sync (99% egress reduction for 10,000+ concurrent students)
+  // Smart Low-Bandwidth Cloud Sync (persistent updated_at cache + in-flight dedupe -> ~85-95% Supabase Egress savings)
   var _origPull13 = pullCloudState;
   var _lastPullCheckTs = 0;
+  var _pullInFlight = false;
+  var _pullWaiters = [];
   var _lastUpdSig = '';
+  try { _lastUpdSig = safeGet('nfl_cloud_upd_sig_v1', '') || ''; } catch (eLoadSig) {}
+  function _hasWarmLocalCache() {
+    try {
+      return !!(_lastUpdSig && ((Array.isArray(STATE.tests) && STATE.tests.length > 0) || (Array.isArray(STATE.students) && STATE.students.length > 0)));
+    } catch (eW) { return false; }
+  }
   function _isTakingTestNow() {
     try {
       if (STATE.cbt || STATE.pdfOmr) return true;
@@ -13972,65 +13989,70 @@ try { (function nflV13HomeHub() {
     } catch (e) {}
     return false;
   }
+  function _flushPullWaiters() {
+    _pullInFlight = false;
+    LAST_SYNC_TIME = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    try { renderSketchHome(); } catch (eR) {}
+    var cbs = _pullWaiters.splice(0, _pullWaiters.length);
+    for (var i = 0; i < cbs.length; i++) {
+      try { cbs[i](); } catch (eCb) {}
+    }
+  }
   pullCloudState = function (manual, onDone) {
-    function finishCb() {
-      LAST_SYNC_TIME = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      renderSketchHome();
+    if (!manual && _isTakingTestNow()) {
       if (typeof onDone === 'function') onDone();
+      return;
     }
-    if (!manual) {
-      if (_isTakingTestNow()) { if (typeof onDone === 'function') onDone(); return; }
-      var nowTs = Date.now();
-      if (STATE._cloudPullOnce && (nowTs - _lastPullCheckTs) < 45000) {
-        if (typeof onDone === 'function') onDone();
-        return;
-      }
-      _lastPullCheckTs = nowTs;
-      if (STATE._cloudPullOnce) {
-        try {
-          var cfg0 = getSupaConfig();
-          if (cfg0 && cfg0.url && cfg0.key) {
-            fetch(cfg0.url + '/rest/v1/nfl_app_state?id=in.(main,content)&select=id,updated_at', {
-              method: 'GET',
-              headers: buildSupaHeaders(cfg0.key, {})
-            }).then(function (r) { return r.ok ? r.json() : null; }).then(function (meta) {
-              if (Array.isArray(meta) && meta.length) {
-                var sig = meta.map(function (x) { return (x.id || '') + ':' + (x.updated_at || ''); }).sort().join('|');
-                if (_lastUpdSig && sig === _lastUpdSig) {
-                  if (typeof onDone === 'function') onDone();
-                  return;
-                }
-                _lastUpdSig = sig;
+    if (_pullInFlight) {
+      if (typeof onDone === 'function') _pullWaiters.push(onDone);
+      return;
+    }
+    var nowTs = Date.now();
+    // Skip redundant background checks within 5 minutes (unless manual or auth callback passes onDone)
+    if (!manual && typeof onDone !== 'function' && STATE._cloudPullOnce && (nowTs - _lastPullCheckTs) < 300000) {
+      return;
+    }
+    _pullInFlight = true;
+    _lastPullCheckTs = nowTs;
+    if (typeof onDone === 'function') _pullWaiters.push(onDone);
+
+    // Check lightweight updated_at (~150 bytes) BEFORE downloading full multi-MB payload
+    if (!manual && (STATE._cloudPullOnce || _hasWarmLocalCache())) {
+      try {
+        var cfg0 = getSupaConfig();
+        if (cfg0 && cfg0.url && cfg0.key) {
+          fetch(cfg0.url + '/rest/v1/nfl_app_state?id=in.(main,content)&select=id,updated_at', {
+            method: 'GET',
+            headers: buildSupaHeaders(cfg0.key, {})
+          }).then(function (r) { return r.ok ? r.json() : null; }).then(function (meta) {
+            STATE._cloudPullOnce = true;
+            if (Array.isArray(meta) && meta.length) {
+              var sig = meta.map(function (x) { return (x.id || '') + ':' + (x.updated_at || ''); }).sort().join('|');
+              var cachedSig = STATE._cloudUpdSig || _lastUpdSig;
+              if (cachedSig && sig === cachedSig) {
+                _flushPullWaiters();
+                return;
               }
-              _origPull13.call(window, false, finishCb);
-            }).catch(function () {
-              if (typeof onDone === 'function') onDone();
-            });
-            return;
-          }
-        } catch (e) {}
-      }
+              _lastUpdSig = sig;
+              STATE._cloudUpdSig = sig;
+              try { safeSet('nfl_cloud_upd_sig_v1', sig); } catch (eSaveSig) {}
+            }
+            _origPull13.call(window, false, _flushPullWaiters);
+          }).catch(function () {
+            _flushPullWaiters();
+          });
+          return;
+        }
+      } catch (e) {}
     }
+
     STATE._cloudPullOnce = true;
-    try {
-      var cfg1 = getSupaConfig();
-      if (cfg1 && cfg1.url && cfg1.key) {
-        fetch(cfg1.url + '/rest/v1/nfl_app_state?id=in.(main,content)&select=id,updated_at', {
-          method: 'GET',
-          headers: buildSupaHeaders(cfg1.key, {})
-        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (meta) {
-          if (Array.isArray(meta) && meta.length) {
-            _lastUpdSig = meta.map(function (x) { return (x.id || '') + ':' + (x.updated_at || ''); }).sort().join('|');
-          }
-        }).catch(function () {});
-      }
-    } catch (e) {}
-    return _origPull13.call(this, manual, finishCb);
+    return _origPull13.call(this, manual, _flushPullWaiters);
   };
 
   setInterval(function () {
     if (!document.hidden && !_isTakingTestNow()) pullCloudState(false);
-  }, 180000);
+  }, 300000);
 
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && !_isTakingTestNow()) pullCloudState(false);
@@ -14042,7 +14064,6 @@ try { (function nflV13HomeHub() {
   renderSketchHome();
   setTimeout(renderSketchHome, 400);
   setTimeout(renderSketchHome, 1600);
-  setTimeout(function () { pullCloudState(false); }, 2500);
   var _prevAp13 = window.__nflV2Apply;
   window.__nflV2Apply = function () { if (_prevAp13) _prevAp13(); renderSketchHome(); };
 })(); } catch (e) { console.warn('[NFL v13]', e); }
